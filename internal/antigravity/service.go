@@ -61,6 +61,10 @@ func UninstallService() (string, error) {
 		appData := os.Getenv("APPDATA")
 		vbsPath := filepath.Join(appData, "Microsoft", "Windows", "Start Menu", "Programs", "Startup", "elivagar-agy.vbs")
 		_ = os.Remove(vbsPath)
+		if ps1, err := windowsStartupLauncherPath(); err == nil {
+			_ = os.Remove(ps1)
+		}
+		_, _ = runServiceCmd("reg", "delete", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, "/v", "ElivagarAGY", "/f")
 		return "Removed Windows Startup launcher: " + vbsPath + " (stop any running elivagar-agy.exe from Task Manager if needed)", nil
 	default:
 		return "", fmt.Errorf("unsupported OS %q", runtime.GOOS)
@@ -102,8 +106,15 @@ func serviceInstalledForOS(goos string) bool {
 		if appData == "" {
 			return false
 		}
-		_, err := os.Stat(filepath.Join(appData, "Microsoft", "Windows", "Start Menu", "Programs", "Startup", "elivagar-agy.vbs"))
-		return err == nil
+		if _, err := os.Stat(filepath.Join(appData, "Microsoft", "Windows", "Start Menu", "Programs", "Startup", "elivagar-agy.vbs")); err == nil {
+			return true
+		}
+		if ps1, err := windowsStartupLauncherPath(); err == nil {
+			if _, err := os.Stat(ps1); err == nil {
+				return true
+			}
+		}
+		return false
 	default:
 		return false
 	}
@@ -196,17 +207,32 @@ func restartWindowsStartup() (bool, error) {
 		return false, nil
 	}
 	vbsPath := filepath.Join(appData, "Microsoft", "Windows", "Start Menu", "Programs", "Startup", "elivagar-agy.vbs")
-	if _, err := os.Stat(vbsPath); err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			return false, nil
+	ps1Path, psErr := windowsStartupLauncherPath()
+	havePS1 := psErr == nil
+	if havePS1 {
+		if _, err := os.Stat(ps1Path); err != nil {
+			havePS1 = false
 		}
-		return false, err
+	}
+	if !havePS1 {
+		if _, err := os.Stat(vbsPath); err != nil {
+			if errors.Is(err, os.ErrNotExist) {
+				return false, nil
+			}
+			return false, err
+		}
 	}
 	// Best-effort stop the running gateway before relaunching it via the Startup
 	// launcher, so the new instance can bind port 24180. Only `serve` processes:
 	// Antigravity's hub keeps `elivagar-agy mcp` children alive, and killing those
 	// drops the elivagar-agy tools from the open IDE.
 	_, _ = runServiceCmd("powershell", "-NoProfile", "-NonInteractive", "-Command", windowsStopServeScript(os.Getpid()))
+	if havePS1 {
+		if err := startServiceCmd("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", ps1Path); err != nil {
+			return false, fmt.Errorf("relaunch Windows Startup launcher %s: %w", ps1Path, err)
+		}
+		return true, nil
+	}
 	if err := startServiceCmd("wscript.exe", vbsPath); err != nil {
 		return false, fmt.Errorf("relaunch Windows Startup launcher %s: %w", vbsPath, err)
 	}
@@ -637,26 +663,91 @@ func installWindowsStartup(absBin string) (string, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
+	ps1Path, psErr := windowsStartupLauncherPath()
+	if psErr != nil {
+		return "", psErr
+	}
+	if err := os.MkdirAll(filepath.Dir(ps1Path), 0o755); err != nil {
+		return "", err
+	}
+	if err := os.WriteFile(ps1Path, []byte(buildWindowsStartupPS1(absBin)), 0o644); err != nil {
+		return "", err
+	}
 	vbsPath := filepath.Join(dir, "elivagar-agy.vbs")
-	content := buildWindowsStartupVBS(absBin)
+	content := buildWindowsStartupVBS(ps1Path)
 	if err := os.WriteFile(vbsPath, []byte(content), 0o644); err != nil {
 		return "", err
+	}
+	// The Startup folder entry alone is unreliable after a reboot (Windows can
+	// disable it in Startup Apps, and WScript may be blocked by policy). The
+	// HKCU Run entry launches the same PowerShell launcher without WScript; both
+	// paths check for a running `serve` so only one gateway starts.
+	runKeyErr := registerWindowsStartupRun(ps1Path)
+	if runKeyErr != nil {
+		fmt.Fprintf(os.Stderr, "! Could not register Windows Run key (Startup folder fallback remains): %v\n", runKeyErr)
 	}
 	// Stop any older gateway before launching the new binary: an update replaces the
 	// executable on disk while the previous `serve` process keeps running and holding
 	// port 24180, which would leave the UI on the old API and make new routes 404.
 	_, _ = runServiceCmd("powershell", "-NoProfile", "-NonInteractive", "-Command", windowsStopServeScript(os.Getpid()))
-	time.Sleep(300 * time.Millisecond)
+	time.Sleep(600 * time.Millisecond)
 	// Start background gateway immediately so Windows users don't need to log out/in first.
-	if err := exec.Command("wscript.exe", vbsPath).Start(); err != nil {
-		_ = exec.Command(absBin, "serve").Start()
+	if err := exec.Command("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", ps1Path).Start(); err != nil {
+		if err := exec.Command(absBin, "serve").Start(); err != nil {
+			return "", fmt.Errorf("start elivagar-agy gateway: %w", err)
+		}
 	}
-	return fmt.Sprintf("Installed and started Windows Startup launcher at %s", vbsPath), nil
+	if runKeyErr != nil {
+		return fmt.Sprintf("Installed and started Windows Startup launcher at %s (Run key unavailable; Startup folder only)", vbsPath), nil
+	}
+	return fmt.Sprintf("Installed and started Windows Startup launcher at %s (Run key + Startup folder)", vbsPath), nil
 }
 
-func buildWindowsStartupVBS(absBin string) string {
-	escaped := strings.ReplaceAll(absBin, `"`, `""`)
-	return fmt.Sprintf("Set WshShell = CreateObject(\"WScript.Shell\")\r\nWshShell.Run \"\"\"%s\"\" serve\", 0, False\r\n", escaped)
+// windowsStartupLauncherPath is the hidden PowerShell launcher shared by the
+// HKCU Run entry and the Startup-folder VBS fallback.
+func windowsStartupLauncherPath() (string, error) {
+	localApp := strings.TrimSpace(os.Getenv("LOCALAPPDATA"))
+	if localApp == "" {
+		appData := strings.TrimSpace(os.Getenv("APPDATA"))
+		if appData == "" {
+			return "", fmt.Errorf("LOCALAPPDATA/APPDATA environment variable not set")
+		}
+		localApp = filepath.Join(filepath.Dir(appData), "Local")
+	}
+	return filepath.Join(localApp, "elivagar-agy", "startup.ps1"), nil
+}
+
+func windowsStartupRunCommand(ps1Path string) string {
+	return fmt.Sprintf("powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"%s\"", ps1Path)
+}
+
+func registerWindowsStartupRun(ps1Path string) error {
+	_, err := runServiceCmd("reg", "add", `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`,
+		"/v", "ElivagarAGY", "/t", "REG_SZ", "/d", windowsStartupRunCommand(ps1Path), "/f")
+	return err
+}
+
+// buildWindowsStartupPS1 starts the gateway hidden unless a serve process is
+// already running, then retries once if it exited immediately. It avoids
+// depending on WScript at logon.
+func buildWindowsStartupPS1(exe string) string {
+	quoted := "'" + strings.ReplaceAll(exe, "'", "''") + "'"
+	return fmt.Sprintf(`$ErrorActionPreference = 'SilentlyContinue'
+$exe = %s
+$serve = { Get-CimInstance Win32_Process -Filter "Name='elivagar-agy.exe'" | Where-Object { $_.CommandLine -match '\sserve(\s|$)' } }
+if (& $serve) { exit 0 }
+Start-Process -FilePath $exe -ArgumentList 'serve' -WindowStyle Hidden
+Start-Sleep -Milliseconds 1500
+if (-not (& $serve)) {
+  Start-Process -FilePath $exe -ArgumentList 'serve' -WindowStyle Hidden
+}
+exit 0
+`, quoted)
+}
+
+func buildWindowsStartupVBS(launcherPath string) string {
+	escaped := strings.ReplaceAll(launcherPath, `"`, `""`)
+	return fmt.Sprintf("Set WshShell = CreateObject(\"WScript.Shell\")\r\nWshShell.Run \"powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"\"%s\"\"\", 0, False\r\n", escaped)
 }
 
 func quoteSystemdArg(s string) string {

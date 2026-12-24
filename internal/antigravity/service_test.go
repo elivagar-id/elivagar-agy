@@ -505,3 +505,66 @@ func TestServiceInstalledForOS(t *testing.T) {
 		}
 	}
 }
+
+func TestRestartServiceWindowsPrefersPowerShellLauncher(t *testing.T) {
+	home := t.TempDir()
+	appData := filepath.Join(home, "AppData")
+	t.Setenv("APPDATA", appData)
+	t.Setenv("LOCALAPPDATA", filepath.Join(home, "LocalAppData"))
+	ps1, err := windowsStartupLauncherPath()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Dir(ps1), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(ps1, []byte("exit 0\r\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	var calls [][]string
+	mockServiceRunner(t, func(name string, args ...string) ([]byte, error) {
+		calls = append(calls, append([]string{name}, args...))
+		return nil, nil
+	})
+	mockServiceStarter(t, func(name string, args ...string) error {
+		calls = append(calls, append([]string{name}, args...))
+		return nil
+	})
+	restarted, err := restartServiceForOS("windows")
+	if err != nil || !restarted {
+		t.Fatalf("restartServiceForOS(windows) = (%v, %v), want (true, nil)", restarted, err)
+	}
+	want := [][]string{
+		{"powershell", "-NoProfile", "-NonInteractive", "-Command", windowsStopServeScript(os.Getpid())},
+		{"powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", ps1},
+	}
+	if !reflect.DeepEqual(calls, want) {
+		t.Fatalf("calls = %#v, want %#v", calls, want)
+	}
+
+	script := buildWindowsStartupPS1(`C:\Users\O'Brien\AppData\Local\elivagar-agy\bin\elivagar-agy.exe`)
+	if !strings.Contains(script, `'C:\Users\O''Brien\AppData\Local\elivagar-agy\bin\elivagar-agy.exe'`) || !strings.Contains(script, "WindowStyle Hidden") {
+		t.Fatalf("unexpected startup PS1: %q", script)
+	}
+}
+
+func TestServiceInstalledForOSWindowsPS1(t *testing.T) {
+	home := t.TempDir()
+	appData := filepath.Join(home, "AppData")
+	t.Setenv("APPDATA", appData)
+	t.Setenv("LOCALAPPDATA", filepath.Join(home, "LocalAppData"))
+	ps1, err := windowsStartupLauncherPath()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Dir(ps1), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(ps1, []byte("exit 0"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if !serviceInstalledForOS("windows") {
+		t.Fatal("windows should report true when the PowerShell launcher exists")
+	}
+}
