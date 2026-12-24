@@ -1,4 +1,4 @@
 // Package version exposes the single source of truth for the application version.
 package version
 
-const Version = "0.2.1"
+const Version = "0.2.2"

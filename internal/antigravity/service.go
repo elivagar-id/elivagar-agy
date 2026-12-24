@@ -11,6 +11,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"time"
 
 	"agy-byom/internal/config"
 )
@@ -641,6 +642,11 @@ func installWindowsStartup(absBin string) (string, error) {
 	if err := os.WriteFile(vbsPath, []byte(content), 0o644); err != nil {
 		return "", err
 	}
+	// Stop any older gateway before launching the new binary: an update replaces the
+	// executable on disk while the previous `serve` process keeps running and holding
+	// port 24180, which would leave the UI on the old API and make new routes 404.
+	_, _ = runServiceCmd("powershell", "-NoProfile", "-NonInteractive", "-Command", windowsStopServeScript(os.Getpid()))
+	time.Sleep(300 * time.Millisecond)
 	// Start background gateway immediately so Windows users don't need to log out/in first.
 	if err := exec.Command("wscript.exe", vbsPath).Start(); err != nil {
 		_ = exec.Command(absBin, "serve").Start()
