@@ -45,7 +45,7 @@ elivagar-agy add-provider --preset elivagar --api-key-env ELIVAGAR_API_KEY --syn
 Default catalog notes:
 
 - Base URL: `https://api.elivagar.id/v1` (OpenAI-compatible, bearer auth).
-- `deepseek-v4.1-flash-1214-fast` — 1M context, reasoning (`low`/`medium`/`high`), tools.
+- `deepseek-v4.1-flash-1017-fast` — 1M context, reasoning (`low`/`medium`/`high`), tools, vision. (Use this as the coding default; `deepseek-v4.1-flash-1214-fast` accepts auto tool choice but its upstream currently rejects forced `tool_choice`.)
 - `elivagar-flash` — cheaper, no reasoning, tools.
 - More models, pricing and cached-input rates: <https://elivagar.id/models>.
 

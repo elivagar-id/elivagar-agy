@@ -1196,6 +1196,17 @@ func parseDiscoveredModel(raw any, kind string, isGoogleAI bool) (discoveredMode
 				continue
 			}
 			switch strings.ToLower(strings.TrimSpace(capability)) {
+			case "text":
+				hasText := false
+				for _, existing := range model.Inputs {
+					if existing == "text" {
+						hasText = true
+						break
+					}
+				}
+				if !hasText {
+					model.Inputs = append(model.Inputs, "text")
+				}
 			case "tools":
 				if model.SupportsTools == nil {
 					tools := true

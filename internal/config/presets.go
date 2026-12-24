@@ -36,8 +36,8 @@ func ProviderPresets() map[string]PresetDefinition {
 		BaseURL:  "https://api.elivagar.id/v1",
 		DefaultModels: []ModelConfig{
 			{
-				ID: "deepseek-v4.1-flash-1214-fast", Alias: "deepseek-v4.1-flash-1214-fast",
-				Name: "DeepSeek V4.1 Flash 1214 (Fast)", Enabled: true,
+				ID: "deepseek-v4.1-flash-1017-fast", Alias: "deepseek-v4.1-flash-1017-fast",
+				Name: "DeepSeek V4.1 Flash 1017 (Fast)", Enabled: true,
 				Inputs: []string{"text"}, Reasoning: true,
 				Thinking:      ThinkingConfig{Mode: "enabled", Efforts: []string{"low", "medium", "high"}, DefaultLevel: "high"},
 				ContextWindow: 1048576, MaxTokens: 393216, DefaultMaxOut: 32768, SupportsTools: true,
