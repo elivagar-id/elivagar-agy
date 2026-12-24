@@ -21,7 +21,6 @@ jobs:
         with:
           node-version: "24"
           registry-url: "https://registry.npmjs.org"
-          package-manager-cache: false
       - name: Ensure npm CLI supports trusted publishing
         run: npm install -g npm@latest
       - name: Set package version from tag
