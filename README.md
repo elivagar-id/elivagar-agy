@@ -1,4 +1,4 @@
-# Élivagar Connector for Antigravity
+# Elivagar AGY for Google Antigravity
 
 **Use Élivagar models inside Google Antigravity — App, IDE and the `agy` CLI.**
 
@@ -28,14 +28,29 @@ irm https://raw.githubusercontent.com/elivagar-id/elivagar-agy/main/get.ps1 | ie
 
 Downloads the release for your OS, verifies its SHA-256, installs the background service and the Antigravity plugin, and syncs the integration. Run it again to update; your configuration is kept.
 
-## Connect Élivagar
+## Connect Élivagar (panduan singkat, tanpa API key)
 
-1. Create an API key in the Élivagar dashboard: <https://elivagar.id/dashboard> → API keys.
-2. Open **Élivagar Connector** inside Antigravity (Plugins), or open `http://127.0.0.1:24180/studio`.
-3. In **Connect**, the **Élivagar** preset is already selected — paste your API key; the panel then fetches the live catalogue, pick your models and **Save & Apply**.
-4. Quit Antigravity completely and reopen it. Pick a `byom/...` model in the model picker, or in Orchestrator/Executor settings.
+Paling mudah — login lewat browser:
 
-Or from the CLI:
+1. **Pasang** di komputer kamu (sekali saja): `npx -y elivagar-agy@latest install`, lalu buka/tutup ulang Antigravity.
+2. Di Antigravity buka **Plugins → Elivagar AGY → Open in Side Pane**.
+3. Klik **Connect with Élivagar**. Browser terbuka ke halaman Élivagar.
+4. Login (kalau belum), pastikan kodenya sama dengan yang di panel, lalu klik **Hubungkan perangkat**.
+5. Kembali ke panel — status berubah **Connected** dan model Élivagar otomatis tersinkron. Kalau model belum muncul, tutup dan buka lagi Antigravity.
+
+Panduan bergambar/langkah lengkap ada di dashboard: <https://elivagar.id/dashboard/antigravity> (menu **Elivagar AGY**), setelah login. Halaman itu juga menampilkan ringkasan saldo, pemakaian, daftar perangkat, dan tombol cabut akses.
+
+Dari terminal (tanpa membuka panel):
+
+```bash
+npx -y elivagar-agy@latest connect
+```
+
+Panel **Account** menampilkan saldo, pemakaian 30 hari, paket aktif, dan perangkat yang terhubung. Koneksi ini hanya memberi akses inference + baca akun, dan bisa dicabut kapan pun dari dashboard.
+
+### Cara manual (API key)
+
+Kalau lebih suka API key sendiri: buat di <https://elivagar.id/dashboard> → **Kunci API**, lalu di panel **Connect** pilih preset **Élivagar**, tempel key, dan **Save & Apply**. Atau:
 
 ```bash
 export ELIVAGAR_API_KEY="elv_..."

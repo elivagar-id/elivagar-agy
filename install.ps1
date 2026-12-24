@@ -38,7 +38,7 @@ if (-not ($UserPath -split ";" | Where-Object { $_ -eq $BinDir })) {
 Write-Host "==> Installing Startup launcher & Antigravity integration..."
 & $BinPath install --sync
 
-Write-Host "==> Installing Antigravity plugin (Élivagar Connector, MCP, Hooks)..."
+Write-Host "==> Installing Antigravity plugin (Elivagar AGY, MCP, Hooks)..."
 & $BinPath install-plugin --source (Join-Path $RepoDir "plugin")
 
 Write-Host "==> Running diagnostics..."
@@ -46,5 +46,5 @@ Write-Host "==> Running diagnostics..."
 
 Write-Host ""
 Write-Host "Ready!"
-Write-Host "  1. Open Antigravity IDE -> right pane -> Élivagar Connector"
+Write-Host "  1. Open Antigravity IDE -> right pane -> Elivagar AGY"
 Write-Host "  2. Add a provider, paste your Base URL & API key, pick or fetch models, and click Save & Apply."

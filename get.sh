@@ -7,7 +7,7 @@ set -euo pipefail
 #
 # Downloads the latest release binary (no Go toolchain needed), installs the
 # background service + Antigravity integration (App 2.0, IDE, CLI), and the
-# Élivagar Connector plugin (embedded in the binary). Falls back to a source build
+# Elivagar AGY plugin (embedded in the binary). Falls back to a source build
 # only when no release binary matches this platform and Go is available.
 #
 # Env overrides:
@@ -101,7 +101,7 @@ fi
 say "==> Installing background service & Antigravity integration (App 2.0 / IDE / CLI)..."
 "${BIN_PATH}" install --sync
 
-say "==> Installing Élivagar Connector plugin..."
+say "==> Installing Elivagar AGY plugin..."
 "${BIN_PATH}" install-plugin
 
 say "==> Running diagnostics..."
@@ -109,7 +109,7 @@ say "==> Running diagnostics..."
 
 say ""
 say "Ready!"
-say "  1. Open Antigravity (App 2.0 or IDE) -> Élivagar Connector sidecar"
+say "  1. Open Antigravity (App 2.0 or IDE) -> Elivagar AGY sidecar"
 say "  2. Pick a provider preset, click Detect Local (Ollama/LM Studio), or Sign in with ChatGPT."
 say "  3. Save & Apply and restart Antigravity once — your models appear in the picker, Orchestrator, and Executor."
 if [[ ":${PATH}:" != *":${BIN_DIR}:"* ]]; then

@@ -245,6 +245,11 @@ func (s *Server) registerRoutes() {
 	})))
 	s.mux.HandleFunc("/api/v1/update/status", s.protectAdminAPI(requireMethod(http.MethodGet, s.handleUpdateStatus)))
 	s.mux.HandleFunc("/api/v1/update/check", s.protectAdminAPI(requireMethod(http.MethodPost, s.handleUpdateCheck)))
+	// Élivagar device login + read-only account monitor (key never leaves the vault).
+	s.mux.HandleFunc("/api/v1/elivagar/device/start", s.protectAdminAPI(requireMethod(http.MethodPost, s.handleElivagarDeviceStart)))
+	s.mux.HandleFunc("/api/v1/elivagar/device/poll", s.protectAdminAPI(requireMethod(http.MethodPost, s.handleElivagarDevicePoll)))
+	s.mux.HandleFunc("/api/v1/elivagar/account", s.protectAdminAPI(requireMethod(http.MethodGet, s.handleElivagarAccount)))
+	s.mux.HandleFunc("/api/v1/elivagar/disconnect", s.protectAdminAPI(requireMethod(http.MethodPost, s.handleElivagarDisconnect)))
 	s.mux.HandleFunc("/api/v1/update/apply", s.protectAdminAPI(requireMethod(http.MethodPost, s.handleUpdateApply)))
 	s.mux.HandleFunc("/api/v1/config", s.protectAdminAPI(func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
@@ -340,7 +345,7 @@ func (s *Server) registerRoutes() {
 			writeJSON(w, http.StatusOK, map[string]any{
 				"ok":      true,
 				"service": "elivagar-agy",
-				"ui":      "Use the Elivagar Connector plugin inside Antigravity, or open /studio in a browser",
+				"ui":      "Use the Elivagar AGY plugin inside Antigravity, or open /studio in a browser",
 				"studio":  "/studio",
 				"health":  "/healthz",
 			})

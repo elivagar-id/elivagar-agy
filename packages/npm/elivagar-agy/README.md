@@ -15,9 +15,9 @@ What it does:
 1. Downloads the release binary for your platform from the matching [GitHub release](https://github.com/elivagar-id/elivagar-agy/releases).
 2. Verifies its SHA-256 against the release's `SHA256SUMS.txt`. A missing or mismatching checksum aborts the install (override only with `ELIVAGAR_AGY_SKIP_CHECKSUM=1`, not recommended).
 3. Installs it to `~/.local/bin` (`%LOCALAPPDATA%\elivagar-agy\bin` on Windows), the same place as `get.sh` and `get.ps1`.
-4. Runs `elivagar-agy install --sync`, `elivagar-agy install-plugin`, `elivagar-agy fix` and `elivagar-agy doctor`: background service, Antigravity integration, Élivagar Connector plugin, then a check that repairs what is safe to repair.
+4. Runs `elivagar-agy install --sync`, `elivagar-agy install-plugin`, `elivagar-agy fix` and `elivagar-agy doctor`: background service, Antigravity integration, Elivagar AGY plugin, then a check that repairs what is safe to repair.
 
-Then open Antigravity and run `elivagar-agy verify` to check that your models show up. Running the same command again updates elivagar-agy and keeps your config. If something cannot be repaired automatically, `elivagar-agy report` prepares a redacted report you can send (nothing is sent automatically).
+Then open Antigravity: **Plugins → Elivagar AGY → Open in Side Pane**, click **Connect with Élivagar**, and approve the code in the browser. Full step-by-step guide: <https://elivagar.id/dashboard/antigravity>. Run `elivagar-agy verify` to check that your models show up. Running the same command again updates elivagar-agy and keeps your config. If something cannot be repaired automatically, `elivagar-agy report` prepares a redacted report you can send (nothing is sent automatically).
 
 | Option / variable | Effect |
 | --- | --- |

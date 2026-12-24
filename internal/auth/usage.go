@@ -33,7 +33,7 @@ type QuotaWindow struct {
 }
 
 // ChatGPTAccountUsage is the secret-free per-account quota snapshot surfaced
-// to Elivagar Connector's Usage tab and CLI/API callers.
+// to Elivagar AGY's Usage tab and CLI/API callers.
 type ChatGPTAccountUsage struct {
 	AccountID          string                 `json:"accountId"`
 	Email              string                 `json:"email,omitempty"`

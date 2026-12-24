@@ -29,7 +29,7 @@ Redact before you paste: API keys, OAuth tokens, cookies, personal email address
 
 ### What happened
 
-<!-- The exact error text. In Élivagar Connector, use "Copy debug info" and paste it here. -->
+<!-- The exact error text. In Elivagar AGY, use "Copy debug info" and paste it here. -->
 
 ```
 

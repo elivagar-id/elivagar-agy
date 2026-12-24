@@ -3,7 +3,7 @@
 #   irm https://raw.githubusercontent.com/elivagar-id/elivagar-agy/main/get.ps1 | iex
 #
 # Downloads the latest release binary (no Go needed), installs the background
-# service + Antigravity integration and the Élivagar Connector plugin.
+# service + Antigravity integration and the Elivagar AGY plugin.
 #
 # Env overrides:
 #   $env:ELIVAGAR_AGY_VERSION         pin a tag (default: latest)
@@ -140,7 +140,7 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Get-ChildItem -Path $BinDir -Filter "elivagar-agy.exe.old*" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
 
-Write-Host "==> Installing Élivagar Connector plugin..."
+Write-Host "==> Installing Elivagar AGY plugin..."
 & $BinPath install-plugin
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
@@ -149,6 +149,6 @@ Write-Host "==> Running diagnostics..."
 
 Write-Host ""
 Write-Host "Ready!"
-Write-Host "  1. Open Antigravity (App 2.0 or IDE) -> Élivagar Connector sidecar"
+Write-Host "  1. Open Antigravity (App 2.0 or IDE) -> Elivagar AGY sidecar"
 Write-Host "  2. Pick a provider preset, click Detect Local (Ollama/LM Studio), or Sign in with ChatGPT."
 Write-Host "  3. Save & Apply and restart Antigravity once - your models appear in the picker, Orchestrator, and Executor."

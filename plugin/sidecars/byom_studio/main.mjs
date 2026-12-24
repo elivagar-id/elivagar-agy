@@ -50,6 +50,10 @@ app.page('/', () => new Response(loadHTML(), { contentType: 'text/html; charset=
 
 app.api('/api/overview', () => proxyGateway('/api/v1/overview'), 'GET');
 app.api('/api/presets', () => proxyGateway('/api/v1/presets'), 'GET');
+app.api('/api/elivagar/device/start', () => proxyGateway('/api/v1/elivagar/device/start', { method: 'POST', body: '{}' }), 'POST');
+app.api('/api/elivagar/device/poll', (data) => proxyGateway('/api/v1/elivagar/device/poll', { method: 'POST', body: JSON.stringify(data || {}) }), 'POST');
+app.api('/api/elivagar/account', () => proxyGateway('/api/v1/elivagar/account'), 'GET');
+app.api('/api/elivagar/disconnect', () => proxyGateway('/api/v1/elivagar/disconnect', { method: 'POST', body: '{}' }), 'POST');
 app.api('/api/config/export', () => proxyGateway('/api/v1/config/export?format=json'), 'GET');
 app.api('/api/config/export/base64', () => proxyGateway('/api/v1/config/export?format=base64'), 'GET');
 app.api('/api/config/import', (data) => proxyGateway('/api/v1/config/import', { method: 'POST', body: JSON.stringify(data || {}) }), 'POST');

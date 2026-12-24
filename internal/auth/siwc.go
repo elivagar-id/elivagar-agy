@@ -909,7 +909,7 @@ func (m *SIWCManager) tokenForAccount(ctx context.Context, accountID string, for
 		}
 	}
 	if idx < 0 {
-		return TokenInfo{}, errors.New("no connected ChatGPT account found; sign in from Elivagar Connector or `elivagar-agy chatgpt login`")
+		return TokenInfo{}, errors.New("no connected ChatGPT account found; sign in from Elivagar AGY or `elivagar-agy chatgpt login`")
 	}
 	targetID := accounts[idx].ID
 

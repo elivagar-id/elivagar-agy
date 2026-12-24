@@ -3,7 +3,7 @@ set -euo pipefail
 
 # One-command installer for elivagar-agy on Linux and macOS.
 # Builds the binary, installs the background service + Antigravity desktop hook,
-# installs the Élivagar Connector Antigravity plugin, and verifies gateway health.
+# installs the Elivagar AGY Antigravity plugin, and verifies gateway health.
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BIN_DIR="${HOME}/.local/bin"
@@ -29,7 +29,7 @@ echo "✓ Installed binary: ${BIN_PATH}"
 echo "==> Installing background service & Antigravity integration..."
 "${BIN_PATH}" install --sync
 
-echo "==> Installing Antigravity plugin (Élivagar Connector, MCP, Hooks)..."
+echo "==> Installing Antigravity plugin (Elivagar AGY, MCP, Hooks)..."
 "${BIN_PATH}" install-plugin --source "${REPO_DIR}/plugin"
 
 echo "==> Running diagnostics..."
@@ -37,7 +37,7 @@ echo "==> Running diagnostics..."
 
 echo ""
 echo "Ready!"
-echo "  1. Open Antigravity IDE -> right pane -> Élivagar Connector"
+echo "  1. Open Antigravity IDE -> right pane -> Elivagar AGY"
 echo "  2. Add a provider, paste your Base URL & API key, pick or fetch models, and click Save & Apply."
 if [[ ":${PATH}:" != *":${BIN_DIR}:"* ]]; then
   echo ""

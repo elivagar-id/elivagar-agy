@@ -1,4 +1,4 @@
-// Package plugin embeds the Elivagar Connector Antigravity plugin so a standalone
+// Package plugin embeds the Elivagar AGY Antigravity plugin so a standalone
 // binary (downloaded from GitHub Releases, no repo checkout) can install the
 // plugin with `elivagar-agy install-plugin`.
 package plugin

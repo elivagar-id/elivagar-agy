@@ -54,6 +54,8 @@ func main() {
 	switch cmd {
 	case "serve":
 		err = cmdServe(args)
+	case "connect":
+		err = cmdConnect(args)
 	case "add-provider":
 		err = cmdAddProvider(args)
 	case "presets":
@@ -126,7 +128,8 @@ func printUsage() {
 	fmt.Printf(`elivagar-agy v%s — Local model gateway & panel for Google Antigravity
 
 Usage:
-  elivagar-agy serve [--port 24180] [--config path]      Start loopback gateway (UI: Elivagar Connector plugin)
+  elivagar-agy serve [--port 24180] [--config path]      Start loopback gateway (UI: Elivagar AGY plugin)
+  elivagar-agy connect [--no-browser]                     Log in with an Élivagar account in the browser (no API key copy)
   elivagar-agy add-provider [flags] [--account-id id]    Add or update a provider & model (great for scripts/agents)
   elivagar-agy presets [--json]                          List provider preset keys
   elivagar-agy settings [--proxy-url url|--clear-proxy] [--fallback-on-statuses list] [--hide|--unhide provider/model] [--sync] [--json]  Show or change proxy, fallback statuses & hidden models
@@ -147,7 +150,7 @@ Usage:
   elivagar-agy restart-antigravity [--yes]                          Quit Antigravity normally and reopen it so it loads your models, then confirm the catalog request arrived
   elivagar-agy report [--print]                                     Prepare a redacted problem report you can send (nothing is sent automatically)
   elivagar-agy install [--sync] [--unlock-orchestrator] [--vscode]  Install background service, refresh the Studio plugin & optionally enable Orchestrator mode / VS Code extension routing
-  elivagar-agy install-plugin [--source ./plugin]        Install Elivagar Connector plugin (Sidecar UI, MCP, Rules, Skill)
+  elivagar-agy install-plugin [--source ./plugin]        Install Elivagar AGY plugin (Sidecar UI, MCP, Rules, Skill)
   elivagar-agy uninstall [--keep-settings] [--purge]     Remove service (--purge also deletes vault, metrics & plugin)
   elivagar-agy mcp                                       Run read-only stdio MCP server for Antigravity
     Tools: byom_status, byom_stats, byom_routes, byom_models
@@ -257,7 +260,7 @@ func serveUntilSignalled(ctx context.Context, httpServer *http.Server, ln net.Li
 	}()
 
 	fmt.Printf("elivagar-agy v%s listening on http://%s\n", version.Version, addr)
-	fmt.Printf("  Elivagar Connector   : Open the Elivagar Connector panel in Antigravity\n")
+	fmt.Printf("  Elivagar AGY   : Open the Elivagar AGY panel in Antigravity\n")
 	fmt.Printf("  Gemini Proxy  : http://%s/v1beta/models\n", addr)
 	fmt.Printf("  Config Vault  : %s\n", vaultPath)
 
@@ -427,7 +430,7 @@ func cmdStatus(args []string) error {
 	}
 	pretty, _ := json.MarshalIndent(map[string]any{
 		"endpoint":    ov["endpoint"],
-		"ui":          "Elivagar Connector plugin",
+		"ui":          "Elivagar AGY plugin",
 		"uptimeSec":   ov["uptimeSec"],
 		"inFlight":    ov["inFlight"],
 		"health":      ov["health"],
@@ -714,7 +717,7 @@ func cmdDoctor(args []string) error {
 	}
 
 	if gatewayOnline {
-		fmt.Printf("[Gateway]          ✓ Running at %s (UI: Elivagar Connector plugin)\n", base)
+		fmt.Printf("[Gateway]          ✓ Running at %s (UI: Elivagar AGY plugin)\n", base)
 		for _, res := range probes {
 			if ok, _ := res["ok"].(bool); ok {
 				fmt.Printf("  ✓ Probe %v/%v OK (%vms)\n", res["providerId"], res["modelId"], res["latencyMs"])
@@ -1060,7 +1063,7 @@ func danglingRoutingRefs(cfg config.Config) []string {
 	return out
 }
 
-// pluginStatus describes the Elivagar Connector plugin installed for Antigravity next
+// pluginStatus describes the Elivagar AGY plugin installed for Antigravity next
 // to the copy embedded in this binary, so `doctor` can spot version drift.
 type pluginStatus struct {
 	Path             string `json:"path"`
@@ -1099,7 +1102,7 @@ func installedPluginStatus() pluginStatus {
 	st.Path = installedPluginDir(home)
 	raw, err := os.ReadFile(filepath.Join(st.Path, "plugin.json"))
 	if err != nil {
-		st.Note = "run `elivagar-agy install-plugin` to install the Elivagar Connector plugin"
+		st.Note = "run `elivagar-agy install-plugin` to install the Elivagar AGY plugin"
 		return st
 	}
 	st.Installed = true
@@ -1199,7 +1202,7 @@ func cleanupStaleUpdateFilesOnStartup() {
 	version.CleanupStaleUpdateFiles(exe)
 }
 
-// syncInstalledPluginOnStartup keeps an already-installed Elivagar Connector plugin
+// syncInstalledPluginOnStartup keeps an already-installed Elivagar AGY plugin
 // aligned with release binaries when `elivagar-agy serve` starts. It never fails
 // server startup.
 func syncInstalledPluginOnStartup() {
@@ -1213,7 +1216,7 @@ func syncInstalledPluginOnStartup() {
 	refreshInstalledPlugin()
 }
 
-// refreshInstalledPlugin keeps an already-installed Elivagar Connector plugin in step
+// refreshInstalledPlugin keeps an already-installed Elivagar AGY plugin in step
 // with this binary. `install` used to leave it alone, so upgrading elivagar-agy
 // silently kept an old sidecar UI and MCP config until install-plugin was run
 // by hand. A first-time install is left to `install-plugin` (or the user's
@@ -1543,7 +1546,7 @@ func copyDir(src, dst string) error {
 
 // extractEmbeddedPlugin writes the plugin copy embedded in this binary
 // (internal/plugin/dist) to dstDir, so release-binary users get the full
-// Elivagar Connector plugin without cloning the repository.
+// Elivagar AGY plugin without cloning the repository.
 func extractEmbeddedPlugin(dstDir string) error {
 	assets, err := fs.Sub(byomplugin.Assets, "dist")
 	if err != nil {

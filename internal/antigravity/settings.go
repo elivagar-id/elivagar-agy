@@ -464,7 +464,7 @@ func needsCloudCodeHook(cfg config.Config) bool {
 // Linux and macOS it follows needsCloudCodeHook. On Windows the hook is the
 // launcher plus the user environment, which Antigravity reads only when it
 // starts, so it stays even before the first Elivagar model exists: otherwise
-// models added later in Elivagar Connector stay hidden until Antigravity is quit and
+// models added later in Elivagar AGY stay hidden until Antigravity is quit and
 // reopened. The user environment still follows the gateway (winenv.go).
 func desktopHookWanted(goos string, cfg config.Config) bool {
 	return goos == "windows" || needsCloudCodeHook(cfg)

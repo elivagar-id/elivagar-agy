@@ -45,7 +45,7 @@ func realRemoveSync() (antigravity.SyncStatus, error) {
 	return antigravity.RemoveSync(store.Get())
 }
 
-// defaultPluginDir is where the Elivagar Connector plugin lives.
+// defaultPluginDir is where the Elivagar AGY plugin lives.
 func defaultPluginDir() (string, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {

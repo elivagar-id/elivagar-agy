@@ -214,7 +214,7 @@ func fixRouting(e fixEnv, cfg config.Config) []fixResult {
 	if len(manual) == 0 {
 		return append(out, fixResult{Name: "routing-refs"})
 	}
-	return append(out, fixResult{"routing-refs", fixManual, strings.Join(manual, "; ") + " (choose the model in Elivagar Connector; changing it automatically could change which model answers)"})
+	return append(out, fixResult{"routing-refs", fixManual, strings.Join(manual, "; ") + " (choose the model in Elivagar AGY; changing it automatically could change which model answers)"})
 }
 
 // runFixes checks every known failure and repairs the safe ones. A step never
@@ -289,7 +289,7 @@ func realFixEnv(store *config.Store) fixEnv {
 			st := installedPluginStatus()
 			switch {
 			case !st.Installed:
-				return true, "Elivagar Connector plugin is not installed"
+				return true, "Elivagar AGY plugin is not installed"
 			case !st.UpToDate:
 				return true, fmt.Sprintf("plugin v%s does not match this binary (v%s)", st.InstalledVersion, st.EmbeddedVersion)
 			}

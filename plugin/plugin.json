@@ -1,7 +1,28 @@
 {
   "name": "elivagar-agy",
-  "version": "0.1.2",
-  "description": "Élivagar Connector for Antigravity — sidecar panel, local gateway and read-only MCP tools that connect Google Antigravity to Élivagar models.",
+  "version": "0.2.0",
+  "description": "Elivagar AGY for Antigravity — browser account login, live account & usage monitoring, local gateway and read-only MCP tools for Élivagar models.",
   "logo": "assets/logo.png",
-  "mcpConfig": "./mcp_config.json"
+  "mcpConfig": "./mcp_config.json",
+  "displayName": "Elivagar AGY",
+  "author": {
+    "name": "Elivagar",
+    "url": "https://elivagar.id"
+  },
+  "homepage": "https://elivagar.id",
+  "repository": "https://github.com/elivagar-id/elivagar-agy",
+  "license": "MIT",
+  "keywords": [
+    "elivagar",
+    "antigravity",
+    "byom",
+    "llm",
+    "gateway",
+    "monitoring"
+  ],
+  "suggestedPrompts": [
+    "Connect Elivagar to Antigravity",
+    "Show my Elivagar usage and balance",
+    "Check which Elivagar models are available"
+  ]
 }

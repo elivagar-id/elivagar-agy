@@ -33,7 +33,7 @@ import (
 // They are written even before the first Elivagar model exists. Antigravity reads
 // its environment only when it starts, so an Antigravity opened right after
 // install without them never asks the gateway for its catalog, and the models
-// then added in Elivagar Connector stay hidden until it is quit and reopened. With
+// then added in Elivagar AGY stay hidden until it is quit and reopened. With
 // them in place the picker's refresh shows new models at once. All of them
 // are needed: the catalog comes through CLOUD_CODE_URL, but a Elivagar chat also
 // needs the key in Antigravity's environment. The cost is that, while the

@@ -396,7 +396,7 @@ func (m *KiroSignIn) handleCallback(w http.ResponseWriter, r *http.Request) {
 	flow := m.flow
 	m.mu.Unlock()
 	if st.State != "waiting" {
-		kiroSignInPage(w, false, "This sign-in is over", "Start it again from Elivagar Connector.")
+		kiroSignInPage(w, false, "This sign-in is over", "Start it again from Elivagar AGY.")
 		return
 	}
 	fail := func(msg string) {
@@ -422,7 +422,7 @@ func (m *KiroSignIn) handleCallback(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if !m.claim() {
-			kiroSignInPage(w, false, "This sign-in is already finishing", "Elivagar Connector shows the account when it's done.")
+			kiroSignInPage(w, false, "This sign-in is already finishing", "Elivagar AGY shows the account when it's done.")
 			return
 		}
 		var tok struct {
@@ -443,7 +443,7 @@ func (m *KiroSignIn) handleCallback(w http.ResponseWriter, r *http.Request) {
 		saved = kiroSaved{AccessToken: tok.AccessToken, RefreshToken: tok.RefreshToken, ExpiresAt: kiroExpiry(tok.ExpiresIn),
 			AuthMethod: "IdC", Provider: flow.provider, Region: flow.region, ClientID: flow.clientID, ClientSecret: flow.clientSecret}
 	case q.Get("state") != flow.portalState:
-		kiroSignInPage(w, false, "This link isn't from Elivagar Connector's sign-in", "Start it again from Elivagar Connector.")
+		kiroSignInPage(w, false, "This link isn't from Elivagar AGY's sign-in", "Start it again from Elivagar AGY.")
 		return
 	default:
 		switch opt := q.Get("login_option"); opt {
@@ -453,7 +453,7 @@ func (m *KiroSignIn) handleCallback(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			if !m.claim() {
-				kiroSignInPage(w, false, "This sign-in is already finishing", "Elivagar Connector shows the account when it's done.")
+				kiroSignInPage(w, false, "This sign-in is already finishing", "Elivagar AGY shows the account when it's done.")
 				return
 			}
 			var tok struct {
@@ -513,10 +513,10 @@ func (m *KiroSignIn) handleCallback(w http.ResponseWriter, r *http.Request) {
 			http.Redirect(w, r, kiroOIDC(region)+"/authorize?"+a.Encode(), http.StatusFound)
 			return
 		case "external_idp":
-			fail("Elivagar Connector can't sign in with a company's own identity provider yet; run `kiro-cli login`, and the Kiro provider uses that sign-in")
+			fail("Elivagar AGY can't sign in with a company's own identity provider yet; run `kiro-cli login`, and the Kiro provider uses that sign-in")
 			return
 		default:
-			fail(fmt.Sprintf("Kiro's page came back with a sign-in Elivagar Connector doesn't know (%q)", opt))
+			fail(fmt.Sprintf("Kiro's page came back with a sign-in Elivagar AGY doesn't know (%q)", opt))
 			return
 		}
 	}
@@ -532,7 +532,7 @@ func (m *KiroSignIn) handleCallback(w http.ResponseWriter, r *http.Request) {
 		// Cancel() or expire() ended the flow while Kiro was being asked who
 		// signed in. That verdict stands; "done" must not overwrite it.
 		m.mu.Unlock()
-		kiroSignInPage(w, false, "This sign-in is over", "Start it again from Elivagar Connector.")
+		kiroSignInPage(w, false, "This sign-in is over", "Start it again from Elivagar AGY.")
 		return
 	}
 	m.st = KiroSignInStatus{State: "done", User: user, Plan: plan, Warning: warning, SignedIn: true}
@@ -542,7 +542,7 @@ func (m *KiroSignIn) handleCallback(w http.ResponseWriter, r *http.Request) {
 	if who == "" {
 		who = "your Kiro account"
 	}
-	kiroSignInPage(w, true, "You're signed in", who+" is added to Elivagar Connector. You can close this tab.")
+	kiroSignInPage(w, true, "You're signed in", who+" is added to Elivagar AGY. You can close this tab.")
 }
 
 // kiroSignInIdentity names the account that just signed in, best effort: a

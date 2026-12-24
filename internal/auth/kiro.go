@@ -280,7 +280,7 @@ func KiroAuthFor(ctx context.Context, key string, stale bool) (KiroAuth, error) 
 	read, ok := readKiroAt(key)
 	if !ok {
 		delete(kiroAuthCache.m, id)
-		return KiroAuth{}, errors.New("Kiro isn't signed in: use Connect → Kiro Sign-in in Elivagar Connector, run `kiro-cli login`, or save a Kiro API key (ksk_…) on the provider")
+		return KiroAuth{}, errors.New("Kiro isn't signed in: use Connect → Kiro Sign-in in Elivagar AGY, run `kiro-cli login`, or save a Kiro API key (ksk_…) on the provider")
 	}
 	if kiroAuthCache.m == nil {
 		kiroAuthCache.m = map[string]kiroCred{}
