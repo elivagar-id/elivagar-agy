@@ -1,6 +1,6 @@
-// Package plugin embeds the BYOM Studio Antigravity plugin so a standalone
+// Package plugin embeds the Elivagar Connector Antigravity plugin so a standalone
 // binary (downloaded from GitHub Releases, no repo checkout) can install the
-// plugin with `agy-byom install-plugin`.
+// plugin with `elivagar-agy install-plugin`.
 package plugin
 
 import "embed"

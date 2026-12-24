@@ -31,7 +31,7 @@ func openCodeGoSession(u *url.URL, providerID, sessionID string) string {
 		return ""
 	}
 	if sid := strings.TrimSpace(sessionID); sid != "" {
-		digest := sha256.Sum256([]byte("agy-byom/opencode-go\x00" + providerID + "\x00" + sid))
+		digest := sha256.Sum256([]byte("elivagar-agy/opencode-go\x00" + providerID + "\x00" + sid))
 		return fmt.Sprintf("agy-%x", digest[:16])
 	}
 	// A request without conversation context (including a Studio probe) gets
@@ -42,6 +42,6 @@ func openCodeGoSession(u *url.URL, providerID, sessionID string) string {
 func applyOpenCodeGoHeaders(req *http.Request, session string) {
 	if session != "" {
 		req.Header.Set(openCodeGoSessionHeader, session)
-		req.Header.Set("User-Agent", "agy-byom/"+version.Version)
+		req.Header.Set("User-Agent", "elivagar-agy/"+version.Version)
 	}
 }

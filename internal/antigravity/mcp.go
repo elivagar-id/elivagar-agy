@@ -32,7 +32,7 @@ type rpcError struct {
 }
 
 // RunMCPServer implements a minimal, zero-dependency stdio MCP server exposing
-// agy-byom telemetry and routing tools to Antigravity agents.
+// elivagar-agy telemetry and routing tools to Antigravity agents.
 func RunMCPServer(gatewayBaseURL string) error {
 	gatewayBaseURL = strings.TrimRight(gatewayBaseURL, "/")
 	client := &http.Client{Timeout: 4 * time.Second}
@@ -68,7 +68,7 @@ func RunMCPServer(gatewayBaseURL string) error {
 					"tools": map[string]any{},
 				},
 				"serverInfo": map[string]any{
-					"name":    "agy-byom-telemetry",
+					"name":    "elivagar-agy-telemetry",
 					"version": "1.0.0",
 				},
 			}
@@ -78,12 +78,12 @@ func RunMCPServer(gatewayBaseURL string) error {
 				"tools": []map[string]any{
 					{
 						"name":        "byom_status",
-						"description": "Get live status, active providers, circuit breaker health, configured models, and Antigravity sync state of agy-byom.",
+						"description": "Get live status, active providers, circuit breaker health, configured models, and Antigravity sync state of elivagar-agy.",
 						"inputSchema": map[string]any{"type": "object", "properties": map[string]any{}},
 					},
 					{
 						"name":        "byom_stats",
-						"description": "Get token usage, cache hit rate, average latency, per-model/account/subagent breakdown, and recent requests from agy-byom.",
+						"description": "Get token usage, cache hit rate, average latency, per-model/account/subagent breakdown, and recent requests from elivagar-agy.",
 						"inputSchema": map[string]any{"type": "object", "properties": map[string]any{}},
 					},
 					{
@@ -142,7 +142,7 @@ func handleMCPToolWithArgs(client *http.Client, baseURL, name string, args map[s
 	endpoint := baseURL + "/api/v1/overview"
 	res, err := client.Get(endpoint)
 	if err != nil {
-		return fmt.Sprintf("agy-byom gateway not reachable at %s: %v. Start it with `agy-byom serve`.", baseURL, err), true
+		return fmt.Sprintf("elivagar-agy gateway not reachable at %s: %v. Start it with `elivagar-agy serve`.", baseURL, err), true
 	}
 	defer res.Body.Close()
 	body, err := io.ReadAll(io.LimitReader(res.Body, 1<<20))
@@ -325,7 +325,7 @@ func compactAntigravityStatus(raw any) map[string]any {
 	return out
 }
 
-// compactUpdateStatus surfaces a pending agy-byom upgrade so the Antigravity
+// compactUpdateStatus surfaces a pending elivagar-agy upgrade so the Antigravity
 // agent can proactively notify the user. It returns nil when no update is
 // available so the payload stays lean for up-to-date installations.
 func compactUpdateStatus(raw any) map[string]any {
@@ -483,7 +483,7 @@ func RunPreToolUseHook() {
 		if reason := detectInteractiveHangRisk(cmdLine); reason != "" {
 			_ = json.NewEncoder(os.Stdout).Encode(map[string]any{
 				"decision": "ask",
-				"reason":   "[agy-byom PreToolUse guard] " + reason,
+				"reason":   "[elivagar-agy PreToolUse guard] " + reason,
 			})
 			return
 		}

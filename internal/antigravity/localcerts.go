@@ -41,7 +41,7 @@ var systemCABundleCandidates = []string{
 	"/etc/ssl/cert.pem",                                 // macOS / Alpine / BSD
 }
 
-// DefaultCertsDir returns ~/.config/agy-byom/certs (or the platform config dir).
+// DefaultCertsDir returns ~/.config/elivagar-agy/certs (or the platform config dir).
 func DefaultCertsDir(configDir string) string {
 	return filepath.Join(configDir, "certs")
 }
@@ -102,8 +102,8 @@ func loadOrCreateCA(certPath, keyPath string) (*x509.Certificate, *ecdsa.Private
 	tmpl := &x509.Certificate{
 		SerialNumber: serial,
 		Subject: pkix.Name{
-			CommonName:   "agy-byom Local CA",
-			Organization: []string{"agy-byom"},
+			CommonName:   "elivagar-agy Local CA",
+			Organization: []string{"elivagar-agy"},
 		},
 		NotBefore:             now,
 		NotAfter:              now.Add(10 * 365 * 24 * time.Hour),
@@ -179,7 +179,7 @@ func ensureLeafCert(certPath, keyPath string, caCert *x509.Certificate, caKey *e
 		SerialNumber: serial,
 		Subject: pkix.Name{
 			CommonName:   "127.0.0.1",
-			Organization: []string{"agy-byom"},
+			Organization: []string{"elivagar-agy"},
 		},
 		NotBefore:   now,
 		NotAfter:    now.Add(825 * 24 * time.Hour),

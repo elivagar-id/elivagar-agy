@@ -13,7 +13,7 @@ import (
 
 // TestCustomModelsFileStatusFlagsMalformedFile makes sure a settings file
 // that exists but cannot be parsed is reported as NOT synced. Reporting it
-// as "nothing pending" is what made `agy-byom verify` claim success while
+// as "nothing pending" is what made `elivagar-agy verify` claim success while
 // the settings were broken.
 func TestCustomModelsFileStatusFlagsMalformedFile(t *testing.T) {
 	dir := t.TempDir()
@@ -97,7 +97,7 @@ func TestCustomModelsFileStatusMissingFileIsPending(t *testing.T) {
 }
 
 // TestCustomModelsFileStatusBlocksRepairForBrokenFiles makes sure a file
-// that cannot be parsed is marked as "repair blocked": `agy-byom fix` must
+// that cannot be parsed is marked as "repair blocked": `elivagar-agy fix` must
 // not rewrite it, because the bytes may be the only copy of what the user
 // put there.
 func TestCustomModelsFileStatusBlocksRepairForBrokenFiles(t *testing.T) {
@@ -157,7 +157,7 @@ func TestGetSyncStatusMarksHookRequired(t *testing.T) {
 		Models: []config.ModelConfig{{ID: "m1", Name: "M1", Enabled: true}},
 	}}
 	if st := GetSyncStatus(cfg); !st.HookRequired {
-		t.Fatal("an enabled BYOM model needs the shell hook")
+		t.Fatal("an enabled Elivagar model needs the shell hook")
 	}
 
 	empty := config.Config{}
@@ -226,7 +226,7 @@ func TestGetSyncStatusDemandsOnlyTheApplicableSurfaces(t *testing.T) {
 		t.Fatalf("an idle configuration demands no model key: %+v", idle)
 	}
 
-	// A BYOM model: the CLI and hub settings files are demanded.
+	// A Elivagar model: the CLI and hub settings files are demanded.
 	withModel := cfg
 	withModel.Providers = []config.ProviderConfig{{
 		ID: "p", Name: "p", Enabled: true,
@@ -235,7 +235,7 @@ func TestGetSyncStatusDemandsOnlyTheApplicableSurfaces(t *testing.T) {
 	}}
 	st := GetSyncStatus(withModel)
 	if runtime.GOOS != "windows" && !st.HookRequired {
-		t.Fatal("an enabled BYOM model needs the shell hook")
+		t.Fatal("an enabled Elivagar model needs the shell hook")
 	}
 	if runtime.GOOS == "windows" && st.HookRequired {
 		t.Fatal("Windows does not use a shell hook")
@@ -249,7 +249,7 @@ func TestGetSyncStatusDemandsOnlyTheApplicableSurfaces(t *testing.T) {
 }
 
 // TestGetSyncStatusNeedsTheHookForTheOrchestratorOnlyCase makes sure an
-// orchestrator override demands the shell hook even though no BYOM model is
+// orchestrator override demands the shell hook even though no Elivagar model is
 // enabled.
 func TestGetSyncStatusNeedsTheHookForTheOrchestratorOnlyCase(t *testing.T) {
 	if runtime.GOOS == "windows" {
@@ -357,7 +357,7 @@ func TestApplyCustomModelsRefusesUnexpectedShape(t *testing.T) {
 			if string(after) != tc.body {
 				t.Fatalf("file was modified: got %s, want %s", after, tc.body)
 			}
-			if _, err := os.Stat(path + ".agy-byom.bak"); !os.IsNotExist(err) {
+			if _, err := os.Stat(path + ".elivagar-agy.bak"); !os.IsNotExist(err) {
 				t.Fatalf("backup should not be written for a blocked file: %v", err)
 			}
 		})

@@ -1,7 +1,7 @@
 import { readFileSync, statSync } from 'node:fs';
 import { SidecarApp, Response } from 'sidecar_sdk';
 
-const GATEWAY = (process.env.AGY_BYOM_URL || 'http://127.0.0.1:24180').replace(/\/+$/, '');
+const GATEWAY = (process.env.ELIVAGAR_AGY_URL || 'http://127.0.0.1:24180').replace(/\/+$/, '');
 
 async function proxyGateway(path, opts = {}, timeoutMs = 20000) {
   try {

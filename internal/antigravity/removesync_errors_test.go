@@ -58,7 +58,7 @@ func TestRemoveDesktopHookReportsUnresolvableHome(t *testing.T) {
 		t.Skip("the home directory is resolved from USERPROFILE on Windows")
 	}
 	dir := t.TempDir()
-	t.Setenv("AGY_BYOM_CONFIG_DIR", "")
+	t.Setenv("ELIVAGAR_AGY_CONFIG_DIR", "")
 	t.Setenv("XDG_CONFIG_HOME", dir)
 	t.Setenv("HOME", "")
 	t.Setenv("USERPROFILE", "")

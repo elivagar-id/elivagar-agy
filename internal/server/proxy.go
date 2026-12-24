@@ -64,9 +64,9 @@ func (s *Server) handleGeminiProxy(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// Intentional invariant (2c2c4eb): unmapped native gemini-* models with the local
-	// BYOM key must 404 before subagent/tier/default routing; see TestHandleGeminiProxyDoesNotFallbackNativeModelWithLocalKey.
+	// Elivagar key must 404 before subagent/tier/default routing; see TestHandleGeminiProxyDoesNotFallbackNativeModelWithLocalKey.
 	if shouldRejectUnmappedNativeGeminiWithIndex(r, index, requestedModel) {
-		writeGeminiError(w, http.StatusNotFound, fmt.Sprintf("unmapped Gemini model %q cannot be routed with the local BYOM credential; choose a configured BYOM model or provide a real Google credential", requestedModel))
+		writeGeminiError(w, http.StatusNotFound, fmt.Sprintf("unmapped Gemini model %q cannot be routed with the local Elivagar credential; choose a configured Elivagar model or provide a real Google credential", requestedModel))
 		return
 	}
 
@@ -90,7 +90,7 @@ func (s *Server) handleGeminiProxy(w http.ResponseWriter, r *http.Request) {
 		// Local guardrail rejections look identical to upstream quota 429s
 		// otherwise; tag them so debug output is unambiguous.
 		w.Header().Set("Retry-After", "5")
-		writeGeminiError(w, http.StatusTooManyRequests, "[agy-byom local guardrail] "+err.Error())
+		writeGeminiError(w, http.StatusTooManyRequests, "[elivagar-agy local guardrail] "+err.Error())
 		return
 	}
 	defer release()
@@ -448,7 +448,7 @@ func splitModelEffortSuffixWithIndex(index *router.ModelIndex, requestedModel st
 	switch suffix {
 	case "off", "minimal", "low", "medium", "high", "xhigh", "max", "ultra":
 		head := strings.TrimSpace(model[:at])
-		if target, ok := splitBYOMEffortMarker(head); ok {
+		if target, ok := splitElivagarEffortMarker(head); ok {
 			_, headConfigured := index.ResolveExplicit(head)
 			_, targetConfigured := index.ResolveExplicit(target)
 			if !headConfigured && targetConfigured {
@@ -460,9 +460,9 @@ func splitModelEffortSuffixWithIndex(index *router.ModelIndex, requestedModel st
 	return model, ""
 }
 
-// splitBYOMEffortMarker recognizes only the private marker syntax emitted for
+// splitElivagarEffortMarker recognizes only the private marker syntax emitted for
 // collision-safe catalog URLs. Literal configured IDs continue to win first.
-func splitBYOMEffortMarker(head string) (string, bool) {
+func splitElivagarEffortMarker(head string) (string, bool) {
 	const marker = "@~byom"
 	at := strings.LastIndex(head, marker)
 	if at < 0 {
@@ -585,9 +585,9 @@ func (s *Server) executeAnthropicTarget(
 			return http.StatusBadGateway, ttft, protocol.UsageSnapshot{}, fmt.Errorf("decode upstream unary response: %w", err)
 		}
 		gResp, usage := protocol.AnthropicUnaryToGemini(&aResp, target.Ref, protocol.NewToolResponseContext(gReq))
-		w.Header().Set("X-BYOM-Provider", target.Provider.ID)
-		w.Header().Set("X-BYOM-Model", target.Model.ID)
-		w.Header().Set("X-BYOM-Route", target.Reason)
+		w.Header().Set("X-Elivagar-Provider", target.Provider.ID)
+		w.Header().Set("X-Elivagar-Model", target.Model.ID)
+		w.Header().Set("X-Elivagar-Route", target.Reason)
 		writeJSON(w, http.StatusOK, gResp)
 		return http.StatusOK, ttft, usage, nil
 	}
@@ -596,9 +596,9 @@ func (s *Server) executeAnthropicTarget(
 	flusher, _ := w.(http.Flusher)
 	w.Header().Set("Cache-Control", "no-cache")
 	w.Header().Set("Connection", "keep-alive")
-	w.Header().Set("X-BYOM-Provider", target.Provider.ID)
-	w.Header().Set("X-BYOM-Model", target.Model.ID)
-	w.Header().Set("X-BYOM-Route", target.Reason)
+	w.Header().Set("X-Elivagar-Provider", target.Provider.ID)
+	w.Header().Set("X-Elivagar-Model", target.Model.ID)
+	w.Header().Set("X-Elivagar-Route", target.Reason)
 	if wantSSE {
 		w.Header().Set("Content-Type", "text/event-stream")
 	} else {
@@ -668,7 +668,7 @@ func (s *Server) handleListModels(w http.ResponseWriter, _ *http.Request) {
 		}
 		for _, m := range p.Models {
 			// Hidden models stay routable but must not leak into Gemini model
-			// discovery, the same way they are omitted from the BYOM catalog.
+			// discovery, the same way they are omitted from the Elivagar catalog.
 			if !m.Enabled || m.Hidden {
 				continue
 			}
@@ -679,7 +679,7 @@ func (s *Server) handleListModels(w http.ResponseWriter, _ *http.Request) {
 			list.Models = append(list.Models, protocol.GeminiModelInfo{
 				Name:                       "models/" + alias,
 				DisplayName:                fmt.Sprintf("%s [%s]", m.Name, p.Name),
-				Description:                fmt.Sprintf("BYOM via %s (%s) — inputs: %s", p.ID, p.API, strings.Join(m.Inputs, ",")),
+				Description:                fmt.Sprintf("Elivagar via %s (%s) — inputs: %s", p.ID, p.API, strings.Join(m.Inputs, ",")),
 				InputTokenLimit:            m.ContextWindow,
 				OutputTokenLimit:           m.MaxTokens,
 				SupportedGenerationMethods: []string{"generateContent", "streamGenerateContent", "countTokens"},
@@ -868,9 +868,9 @@ func (s *Server) executeOpenAITarget(
 			return http.StatusBadGateway, ttft, protocol.UsageSnapshot{}, err
 		}
 		gResp, usage := protocol.OpenAIUnaryToGemini(&oResp, target.Ref, toolCtx)
-		w.Header().Set("X-BYOM-Provider", target.Provider.ID)
-		w.Header().Set("X-BYOM-Model", target.Model.ID)
-		w.Header().Set("X-BYOM-Route", target.Reason)
+		w.Header().Set("X-Elivagar-Provider", target.Provider.ID)
+		w.Header().Set("X-Elivagar-Model", target.Model.ID)
+		w.Header().Set("X-Elivagar-Route", target.Reason)
 		writeJSON(w, http.StatusOK, gResp)
 		return http.StatusOK, ttft, usage, nil
 	}
@@ -922,7 +922,7 @@ func derivePromptCacheKey(providerID, modelID, subagentMode string) string {
 		identity += ":subagent:" + mode
 	}
 	sum := sha256.Sum256([]byte(identity))
-	return "agy-byom-" + hex.EncodeToString(sum[:8])
+	return "elivagar-agy-" + hex.EncodeToString(sum[:8])
 }
 
 func shouldClampResponsesEffort(reason string) bool {
@@ -1134,7 +1134,7 @@ func (s *Server) executeResponsesOnce(
 	sessionID := promptCacheKey
 	if isSIWC && toolCtx.SessionScope != "" {
 		digest := sha256.Sum256([]byte(promptCacheKey + "\x00" + toolCtx.SessionScope))
-		sessionID = "agy-byom-" + hex.EncodeToString(digest[:16])
+		sessionID = "elivagar-agy-" + hex.EncodeToString(digest[:16])
 	}
 
 	reqStart := time.Now()
@@ -1254,17 +1254,17 @@ func (s *Server) executeResponsesOnce(
 			return http.StatusBadGateway, ttft, usage, cerr
 		}
 		if isSIWC {
-			w.Header().Set("X-BYOM-Account", ti.Account.ID)
+			w.Header().Set("X-Elivagar-Account", ti.Account.ID)
 		}
-		w.Header().Set("X-BYOM-Provider", target.Provider.ID)
-		w.Header().Set("X-BYOM-Model", target.Model.ID)
-		w.Header().Set("X-BYOM-Route", target.Reason)
+		w.Header().Set("X-Elivagar-Provider", target.Provider.ID)
+		w.Header().Set("X-Elivagar-Model", target.Model.ID)
+		w.Header().Set("X-Elivagar-Route", target.Reason)
 		writeJSON(w, http.StatusOK, gResp)
 		return http.StatusOK, ttft, usage, nil
 	}
 
 	if isSIWC {
-		w.Header().Set("X-BYOM-Account", ti.Account.ID)
+		w.Header().Set("X-Elivagar-Account", ti.Account.ID)
 	}
 	status, ttft, usage, err := s.writeGeminiStreamResponse(w, reqStart, wantSSE, target, func(emit func(*protocol.GeminiResponse) error) (protocol.UsageSnapshot, error) {
 		return protocol.StreamResponsesToGemini(resp.Body, target.Ref, officialOpenAI, emit, toolCtx)
@@ -1286,9 +1286,9 @@ func (s *Server) writeGeminiStreamResponse(
 	commit := func() {
 		w.Header().Set("Cache-Control", "no-cache")
 		w.Header().Set("Connection", "keep-alive")
-		w.Header().Set("X-BYOM-Provider", target.Provider.ID)
-		w.Header().Set("X-BYOM-Model", target.Model.ID)
-		w.Header().Set("X-BYOM-Route", target.Reason)
+		w.Header().Set("X-Elivagar-Provider", target.Provider.ID)
+		w.Header().Set("X-Elivagar-Model", target.Model.ID)
+		w.Header().Set("X-Elivagar-Route", target.Reason)
 		if wantSSE {
 			w.Header().Set("Content-Type", "text/event-stream")
 		} else {
@@ -1351,7 +1351,7 @@ func (s *Server) writeGeminiStreamResponse(
 			// failure without errStreamCommitted so fallback stays possible,
 			// and drop the account header staged for this attempt so it
 			// cannot leak onto a later fallback's response.
-			w.Header().Del("X-BYOM-Account")
+			w.Header().Del("X-Elivagar-Account")
 			return http.StatusBadGateway, ttftMs, usage, streamErr
 		}
 		return http.StatusOK, ttftMs, usage, fmt.Errorf("%w: %v", errStreamCommitted, streamErr)
@@ -1422,13 +1422,13 @@ func shouldRejectUnmappedNativeGeminiWithIndex(r *http.Request, index *router.Mo
 	if !strings.HasPrefix(model, "gemini-") || index.IsExplicitlyConfigured(requestedModel) {
 		return false
 	}
-	if strings.TrimSpace(r.Header.Get("x-goog-api-key")) == "agy-byom-local" ||
-		strings.TrimSpace(r.URL.Query().Get("key")) == "agy-byom-local" {
+	if strings.TrimSpace(r.Header.Get("x-goog-api-key")) == "elivagar-agy-local" ||
+		strings.TrimSpace(r.URL.Query().Get("key")) == "elivagar-agy-local" {
 		return true
 	}
 	authHdr := strings.TrimSpace(r.Header.Get("Authorization"))
 	return len(authHdr) > len("bearer ") && strings.EqualFold(authHdr[:len("bearer ")], "bearer ") &&
-		strings.TrimSpace(authHdr[len("bearer "):]) == "agy-byom-local"
+		strings.TrimSpace(authHdr[len("bearer "):]) == "elivagar-agy-local"
 }
 
 func shouldPassthroughGemini(r *http.Request, cfg config.Config, requestedModel string) bool {
@@ -1439,16 +1439,16 @@ func shouldPassthroughGeminiWithIndex(r *http.Request, index *router.ModelIndex,
 	if index.IsExplicitlyConfigured(requestedModel) {
 		return false
 	}
-	if key := strings.TrimSpace(r.Header.Get("x-goog-api-key")); key != "" && key != "agy-byom-local" {
+	if key := strings.TrimSpace(r.Header.Get("x-goog-api-key")); key != "" && key != "elivagar-agy-local" {
 		return true
 	}
-	if qk := strings.TrimSpace(r.URL.Query().Get("key")); qk != "" && qk != "agy-byom-local" {
+	if qk := strings.TrimSpace(r.URL.Query().Get("key")); qk != "" && qk != "elivagar-agy-local" {
 		return true
 	}
 	authHdr := strings.TrimSpace(r.Header.Get("Authorization"))
 	if len(authHdr) > len("bearer ") && strings.EqualFold(authHdr[:len("bearer ")], "bearer ") {
 		tok := strings.TrimSpace(authHdr[len("bearer "):])
-		if tok != "" && tok != "agy-byom-local" {
+		if tok != "" && tok != "elivagar-agy-local" {
 			return true
 		}
 	}

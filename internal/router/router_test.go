@@ -54,7 +54,7 @@ func TestIsExplicitlyConfiguredModelDoesNotTreatTierMatchesAsModelAliases(t *tes
 		t.Fatal("expected legacy configured-model predicate to include pro tier matches")
 	}
 	if IsExplicitlyConfiguredModel(cfg, "gemini-4-neon") {
-		t.Fatal("native Gemini tier name must not count as an explicit BYOM model")
+		t.Fatal("native Gemini tier name must not count as an explicit Elivagar model")
 	}
 	if !IsExplicitlyConfiguredModel(cfg, "qwen4-max") {
 		t.Fatal("configured model ID should be explicit")
@@ -175,7 +175,7 @@ func TestResolveOrchestratorPlaceholder(t *testing.T) {
 		t.Fatalf("expected orchestrator-placeholder route, got %q (%s)", plan.Primary.Reason, plan.Primary.Ref)
 	}
 	if plan.Primary.Ref != "minimax/MiniMax-M3.1-Flash" {
-		t.Fatalf("expected first orchestrator-role BYOM model, got %s", plan.Primary.Ref)
+		t.Fatalf("expected first orchestrator-role Elivagar model, got %s", plan.Primary.Ref)
 	}
 
 	// Disabled: the placeholder name must not take the placeholder route.

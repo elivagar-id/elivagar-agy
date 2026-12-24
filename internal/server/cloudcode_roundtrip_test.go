@@ -37,7 +37,7 @@ func TestCatalogNonReasoningURLRoundTripsModelPrefixCollision(t *testing.T) {
 		{ID: "other", Enabled: true, Models: []config.ModelConfig{{ID: "foo", Alias: "other-foo", Name: "Other Foo", Enabled: true}}},
 	}
 	doc := map[string]any{"models": map[string]any{}}
-	InjectBYOMModelsIntoCatalog(doc, cfg)
+	InjectElivagarModelsIntoCatalog(doc, cfg)
 
 	entry := catalogEntryByName(t, doc, "byom/first-foo", "First Foo")
 	modelURL := strings.TrimPrefix(entry["modelUrl"].(string), "gemini-api://")
@@ -57,7 +57,7 @@ func TestCatalogWireIDsRoundTripDuplicateAndQualifiedModelIDs(t *testing.T) {
 		{ID: "p", Enabled: true, Models: []config.ModelConfig{{ID: "foo", Alias: "p-foo", Name: "P Foo", Enabled: true}}},
 	}
 	doc := map[string]any{"models": map[string]any{}}
-	InjectBYOMModelsIntoCatalog(doc, cfg)
+	InjectElivagarModelsIntoCatalog(doc, cfg)
 
 	for _, tc := range []struct{ key, name, ref string }{
 		{"byom/q-path", "Q Path", "q/p/foo"},
@@ -84,7 +84,7 @@ func TestCatalogRoundTripsCaseDistinctAndSameProviderDuplicates(t *testing.T) {
 			{ID: "P", Enabled: true, Models: []config.ModelConfig{{ID: "foo", Alias: "upper", Name: "Upper", Enabled: true}}},
 		}
 		doc := map[string]any{"models": map[string]any{}}
-		InjectBYOMModelsIntoCatalog(doc, cfg)
+		InjectElivagarModelsIntoCatalog(doc, cfg)
 		entry := catalogEntryByName(t, doc, "byom/upper", "Upper")
 		ref := strings.TrimPrefix(entry["modelUrl"].(string), "gemini-api://")
 		target, ok := router.ResolveExplicitModel(cfg, ref)
@@ -100,7 +100,7 @@ func TestCatalogRoundTripsCaseDistinctAndSameProviderDuplicates(t *testing.T) {
 			{ID: "P", Enabled: true, Models: []config.ModelConfig{{ID: "foo", Alias: "shared", Name: "Upper", Enabled: true}}},
 		}
 		doc := map[string]any{"models": map[string]any{}}
-		InjectBYOMModelsIntoCatalog(doc, cfg)
+		InjectElivagarModelsIntoCatalog(doc, cfg)
 		models := doc["models"].(map[string]any)
 		if _, ok := models["byom/P/foo"]; ok {
 			t.Fatalf("unresolvable case-colliding provider entry was emitted: %v", models["byom/P/foo"])
@@ -114,7 +114,7 @@ func TestCatalogRoundTripsCaseDistinctAndSameProviderDuplicates(t *testing.T) {
 			{ID: "foo", Alias: "second", Name: "Second", Enabled: true, SupportsTools: true},
 		}}}
 		doc := map[string]any{"models": map[string]any{}}
-		InjectBYOMModelsIntoCatalog(doc, cfg)
+		InjectElivagarModelsIntoCatalog(doc, cfg)
 		entry := catalogEntryByName(t, doc, "byom/second", "Second")
 		ref := strings.TrimPrefix(entry["modelUrl"].(string), "gemini-api://")
 		target, ok := router.ResolveExplicitModel(cfg, ref)
@@ -124,7 +124,7 @@ func TestCatalogRoundTripsCaseDistinctAndSameProviderDuplicates(t *testing.T) {
 	})
 }
 
-func TestInjectBYOMReplacesOnlyPlannedKeys(t *testing.T) {
+func TestInjectElivagarReplacesOnlyPlannedKeys(t *testing.T) {
 	for _, grouped := range []bool{false, true} {
 		t.Run(fmt.Sprintf("grouped-%t", grouped), func(t *testing.T) {
 			cfg := config.DefaultConfig()
@@ -155,7 +155,7 @@ func TestInjectBYOMReplacesOnlyPlannedKeys(t *testing.T) {
 				}
 			}
 
-			InjectBYOMModelsIntoCatalog(doc, cfg)
+			InjectElivagarModelsIntoCatalog(doc, cfg)
 			if models["native"].(map[string]any)["displayName"] != "Native" || models["gemini-pro-orchestrator"].(map[string]any)["displayName"] != "Native Orchestrator" {
 				t.Fatalf("native catalog entries changed: %v", models)
 			}
@@ -203,7 +203,7 @@ func TestInjectBYOMReplacesOnlyPlannedKeys(t *testing.T) {
 				}
 			}
 			if strings.Join(got, ",") != strings.Join(expected, ",") {
-				t.Fatalf("agentModelSorts BYOM IDs=%v, want %v", got, expected)
+				t.Fatalf("agentModelSorts Elivagar IDs=%v, want %v", got, expected)
 			}
 			if len(ids) == 0 || ids[0] != "native-model" {
 				t.Fatalf("native sort entry was not preserved in place: %v", ids)
@@ -244,7 +244,7 @@ func TestSlotExhaustionRemovesPlannedStaleKeysAndPreservesNativeEntries(t *testi
 		}}}},
 	}
 
-	InjectBYOMModelsIntoCatalog(doc, cfg)
+	InjectElivagarModelsIntoCatalog(doc, cfg)
 	for _, key := range []string{"byom/foo", "byom/foo-low", "byom/foo-high"} {
 		if _, exists := models[key]; exists {
 			t.Errorf("stale planned model key %q survived slot exhaustion", key)
@@ -285,7 +285,7 @@ func TestCatalogCapacityRespectsOccupiedSlots(t *testing.T) {
 			cfg.Providers = []config.ProviderConfig{provider}
 			modelSlot := func(n int) string { return fmt.Sprintf("MODEL_PLACEHOLDER_M%d", n) }
 			rows := map[string]any{"native": map[string]any{"model": modelSlot(350)}}
-			InjectBYOMModelsIntoCatalog(map[string]any{"models": rows}, cfg)
+			InjectElivagarModelsIntoCatalog(map[string]any{"models": rows}, cfg)
 			if len(rows) != tc.capacity || rows["native"].(map[string]any)["model"] != modelSlot(350) {
 				t.Fatalf("got %d rows including native; want %d with native slot intact", len(rows), tc.capacity)
 			}
@@ -312,10 +312,10 @@ func TestOwnedM1650CleanupAndOutOfRangePreservation(t *testing.T) {
 	cfg.Antigravity.UnlockOrchestrator = false
 	cfg.Providers = []config.ProviderConfig{{ID: "p", Enabled: true, Models: []config.ModelConfig{{ID: "foo", Alias: "foo", Enabled: false}}}}
 	rows := map[string]any{
-		"byom/foo":     map[string]any{"model": "MODEL_PLACEHOLDER_M1650", "modelUrl": "gemini-api://foo", "displayName": "Stale BYOM"},
+		"byom/foo":     map[string]any{"model": "MODEL_PLACEHOLDER_M1650", "modelUrl": "gemini-api://foo", "displayName": "Stale Elivagar"},
 		"byom/foreign": map[string]any{"model": "MODEL_PLACEHOLDER_M1651", "modelUrl": "models/gemini-4-neon-high", "displayName": "Foreign"},
 	}
-	InjectBYOMModelsIntoCatalog(map[string]any{"models": rows}, cfg)
+	InjectElivagarModelsIntoCatalog(map[string]any{"models": rows}, cfg)
 	if _, exists := rows["byom/foo"]; exists {
 		t.Fatal("disabled owned row at M1650 survived reinjection")
 	}
@@ -325,7 +325,7 @@ func TestOwnedM1650CleanupAndOutOfRangePreservation(t *testing.T) {
 	}
 }
 
-func TestInjectBYOMPreservesUnownedCollidingEntry(t *testing.T) {
+func TestInjectElivagarPreservesUnownedCollidingEntry(t *testing.T) {
 	cfg := config.DefaultConfig()
 	cfg.Antigravity.UnlockOrchestrator = false
 	cfg.Providers = []config.ProviderConfig{{ID: "p", Enabled: true, Models: []config.ModelConfig{{
@@ -344,7 +344,7 @@ func TestInjectBYOMPreservesUnownedCollidingEntry(t *testing.T) {
 		"groupedModels": map[string]any{"byom/foo": foreignGroup},
 	}
 
-	InjectBYOMModelsIntoCatalog(doc, cfg)
+	InjectElivagarModelsIntoCatalog(doc, cfg)
 	models := doc["models"].(map[string]any)
 	groups := doc["groupedModels"].(map[string]any)
 	if !reflect.DeepEqual(models["byom/foo"], foreignFlat) {
@@ -358,14 +358,14 @@ func TestInjectBYOMPreservesUnownedCollidingEntry(t *testing.T) {
 	}
 	entry, ok := models["byom/p/foo"].(map[string]any)
 	if !ok {
-		t.Fatalf("BYOM collision was not disambiguated: models=%v", models)
+		t.Fatalf("Elivagar collision was not disambiguated: models=%v", models)
 	}
 	if entry["model"] == foreignFlat["model"] {
-		t.Fatalf("BYOM entry reused foreign slot %v", entry["model"])
+		t.Fatalf("Elivagar entry reused foreign slot %v", entry["model"])
 	}
 }
 
-func TestInjectBYOMReinjectionRemovesObsoleteEffortsAndDisabledModels(t *testing.T) {
+func TestInjectElivagarReinjectionRemovesObsoleteEffortsAndDisabledModels(t *testing.T) {
 	cfg := config.DefaultConfig()
 	cfg.Antigravity.UnlockOrchestrator = false
 	cfg.Providers = []config.ProviderConfig{{ID: "p", Enabled: true, Models: []config.ModelConfig{{
@@ -379,14 +379,14 @@ func TestInjectBYOMReinjectionRemovesObsoleteEffortsAndDisabledModels(t *testing
 			"displayName": "Models", "modelIds": []any{},
 		}}}},
 	}
-	InjectBYOMModelsIntoCatalog(doc, cfg)
+	InjectElivagarModelsIntoCatalog(doc, cfg)
 	models := doc["models"].(map[string]any)
 	if _, ok := models["byom/foo-ultra"]; !ok {
 		t.Fatal("initial ultra variant missing")
 	}
 
 	cfg.Providers[0].Models[0].Thinking.Efforts = []string{"low", "high"}
-	InjectBYOMModelsIntoCatalog(doc, cfg)
+	InjectElivagarModelsIntoCatalog(doc, cfg)
 	if _, ok := models["byom/foo-ultra"]; ok {
 		t.Fatal("obsolete ultra variant survived re-injection")
 	}
@@ -404,7 +404,7 @@ func TestInjectBYOMReinjectionRemovesObsoleteEffortsAndDisabledModels(t *testing
 	assertSortMissing("byom/foo-ultra")
 
 	cfg.Providers[0].Models[0].Reasoning = false
-	InjectBYOMModelsIntoCatalog(doc, cfg)
+	InjectElivagarModelsIntoCatalog(doc, cfg)
 	if _, ok := models["byom/foo"]; !ok {
 		t.Fatal("flat model disappeared when reasoning was disabled")
 	}
@@ -419,7 +419,7 @@ func TestInjectBYOMReinjectionRemovesObsoleteEffortsAndDisabledModels(t *testing
 	}
 
 	cfg.Providers[0].Models[0].Enabled = false
-	InjectBYOMModelsIntoCatalog(doc, cfg)
+	InjectElivagarModelsIntoCatalog(doc, cfg)
 	if _, ok := models["byom/foo"]; ok {
 		t.Fatal("disabled model survived re-injection")
 	}
@@ -445,7 +445,7 @@ func TestUnsafeGroupedEffortsDoNotConsumeCatalogSlots(t *testing.T) {
 		models[fmt.Sprintf("native-%d", slot)] = map[string]any{"model": fmt.Sprintf("MODEL_PLACEHOLDER_M%d", slot)}
 	}
 	doc := map[string]any{"models": models, "groupedModels": map[string]any{"native": map[string]any{"displayName": "Native"}}}
-	InjectBYOMModelsIntoCatalog(doc, cfg)
+	InjectElivagarModelsIntoCatalog(doc, cfg)
 
 	got, ok := models["byom/valid"].(map[string]any)
 	if !ok {
@@ -582,11 +582,11 @@ func TestRoleFlagsUseRemainingCatalogKeys(t *testing.T) {
 		t.Fatalf("native group collision changed: %v", got)
 	}
 	if _, ok := models["byom/p/foo"]; !ok {
-		t.Fatalf("disambiguated BYOM catalog key missing: %v", models)
+		t.Fatalf("disambiguated Elivagar catalog key missing: %v", models)
 	}
 	ids := catalog["agentModelSorts"].([]any)[0].(map[string]any)["groups"].([]any)[0].(map[string]any)["modelIds"].([]any)
 	if !containsString(ids, "byom/p/foo") {
-		t.Fatalf("disambiguated BYOM key absent from recommended list: %v", ids)
+		t.Fatalf("disambiguated Elivagar key absent from recommended list: %v", ids)
 	}
 	checkRoles("/v1internal:listExperiments", http.MethodPost, "native-orch,byom/p/foo", "native-exec,byom/p/foo")
 	checkRoles("/v1alpha:fetchConfig", http.MethodGet, "native-orch,byom/p/foo", "native-exec,byom/p/foo")
@@ -595,7 +595,7 @@ func TestRoleFlagsUseRemainingCatalogKeys(t *testing.T) {
 	catalog = requestJSON(http.MethodPost, "/v1internal:fetchAvailableModels")
 	models = catalog["models"].(map[string]any)
 	if got := models["byom/foo"].(map[string]any)["modelUrl"]; got != "gemini-api://foo" {
-		t.Fatalf("BYOM key was not reclaimed after upstream collision disappeared: %v", got)
+		t.Fatalf("Elivagar key was not reclaimed after upstream collision disappeared: %v", got)
 	}
 	checkRoles("/v1internal:listExperiments", http.MethodPost, "native-orch,byom/foo", "native-exec,byom/foo")
 	checkRoles("/v1alpha:fetchConfig", http.MethodGet, "native-orch,byom/foo", "native-exec,byom/foo")
@@ -786,7 +786,7 @@ func TestCatalogNormalIDsNeverPercentEscaped(t *testing.T) {
 		},
 	}}
 	doc := map[string]any{"models": map[string]any{}}
-	InjectBYOMModelsIntoCatalog(doc, cfg)
+	InjectElivagarModelsIntoCatalog(doc, cfg)
 
 	for _, tc := range []struct {
 		key     string

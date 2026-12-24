@@ -1,4 +1,4 @@
-// Update notification support for agy-byom.
+// Update notification support for elivagar-agy.
 //
 // The checker is intentionally defensive: it never blocks a gateway request,
 // never panics, and never reports a bogus "update available" when GitHub is
@@ -24,7 +24,7 @@ import (
 // at link time:
 //
 //	-ldflags="-X agy-byom/internal/version.DefaultUpdateRepo=owner/repo"
-var DefaultUpdateRepo = "minhdevtry/agy-byom"
+var DefaultUpdateRepo = "elivagar-id/elivagar-agy"
 
 // DefaultReleaseAPIURL is the GitHub REST endpoint for the latest release,
 // derived from DefaultUpdateRepo.
@@ -56,7 +56,7 @@ func ReleaseAPIURLForRepo(repo string) string {
 	if err != nil {
 		norm, err = NormalizeRepo(DefaultUpdateRepo)
 		if err != nil {
-			norm = "minhdevtry/agy-byom"
+			norm = "elivagar-id/elivagar-agy"
 		}
 	}
 	return "https://api.github.com/repos/" + norm + "/releases/latest"
@@ -64,7 +64,7 @@ func ReleaseAPIURLForRepo(repo string) string {
 
 const (
 	// UpdateCheckEnvVar disables every update check when set to a truthy value.
-	UpdateCheckEnvVar = "AGY_BYOM_NO_UPDATE_CHECK"
+	UpdateCheckEnvVar = "ELIVAGAR_AGY_NO_UPDATE_CHECK"
 
 	// DefaultUpdateCacheTTL is how long a successful (or failed) check stays
 	// fresh before the background refresher is allowed to hit GitHub again.
@@ -93,7 +93,7 @@ type UpdateInfo struct {
 }
 
 // UpdateCheckDisabled reports whether the user opted out of update checks
-// via AGY_BYOM_NO_UPDATE_CHECK=1|true|yes.
+// via ELIVAGAR_AGY_NO_UPDATE_CHECK=1|true|yes.
 func UpdateCheckDisabled() bool {
 	switch strings.ToLower(strings.TrimSpace(os.Getenv(UpdateCheckEnvVar))) {
 	case "1", "true", "yes":
@@ -223,7 +223,7 @@ func CheckLatest(ctx context.Context, client *http.Client, apiURL, currentVersio
 		info.Error = "update check failed: " + err.Error()
 		return info
 	}
-	req.Header.Set("User-Agent", "agy-byom/"+currentVersion)
+	req.Header.Set("User-Agent", "elivagar-agy/"+currentVersion)
 	req.Header.Set("Accept", "application/vnd.github+json")
 
 	res, err := client.Do(req)

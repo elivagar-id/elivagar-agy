@@ -1,0 +1,39 @@
+{
+  "name": "elivagar-agy",
+  "version": "0.1.0",
+  "description": "Installer for \u00c9livagar Connector for Antigravity \u2014 connect \u00c9livagar models to Google Antigravity: npx elivagar-agy install",
+  "license": "MIT",
+  "author": "\u00c9livagar",
+  "homepage": "https://github.com/elivagar-id/elivagar-agy#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/elivagar-id/elivagar-agy.git",
+    "directory": "packages/npm/elivagar-agy"
+  },
+  "bugs": "https://github.com/elivagar-id/elivagar-agy/issues",
+  "keywords": [
+    "antigravity",
+    "elivagar",
+    "agy",
+    "byom",
+    "byok",
+    "llm-gateway",
+    "model-picker",
+    "openai-compatible"
+  ],
+  "bin": {
+    "elivagar-agy": "bin/elivagar-agy.js"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/install.test.js test/path.test.js"
+  },
+  "type": "commonjs"
+}

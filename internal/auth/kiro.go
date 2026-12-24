@@ -241,7 +241,7 @@ func readKiroIDE() (kiroCred, bool) {
 }
 
 // readKiroAt is one account's sign-in: the key saved on the provider,
-// agy-byom's own sign-in, or, with neither, Kiro's own: kiro-cli's, else the
+// elivagar-agy's own sign-in, or, with neither, Kiro's own: kiro-cli's, else the
 // IDE's.
 func readKiroAt(key string) (kiroCred, bool) {
 	if key != "" {
@@ -280,7 +280,7 @@ func KiroAuthFor(ctx context.Context, key string, stale bool) (KiroAuth, error) 
 	read, ok := readKiroAt(key)
 	if !ok {
 		delete(kiroAuthCache.m, id)
-		return KiroAuth{}, errors.New("Kiro isn't signed in: use Connect → Kiro Sign-in in BYOM Studio, run `kiro-cli login`, or save a Kiro API key (ksk_…) on the provider")
+		return KiroAuth{}, errors.New("Kiro isn't signed in: use Connect → Kiro Sign-in in Elivagar Connector, run `kiro-cli login`, or save a Kiro API key (ksk_…) on the provider")
 	}
 	if kiroAuthCache.m == nil {
 		kiroAuthCache.m = map[string]kiroCred{}
@@ -682,7 +682,7 @@ type KiroAccount struct {
 }
 
 // KiroUsage asks Kiro for the account's live credit usage. key is the
-// provider's Kiro API key, or "" for agy-byom's own sign-in.
+// provider's Kiro API key, or "" for elivagar-agy's own sign-in.
 func KiroUsage(ctx context.Context, key string) (KiroAccount, error) {
 	a, err := KiroAuthFor(ctx, key, false)
 	if err != nil {

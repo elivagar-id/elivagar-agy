@@ -1,13 +1,13 @@
 package auth
 
-// Signing in to Kiro from agy-byom, the way the Kiro IDE does: Kiro's sign-in
+// Signing in to Kiro from elivagar-agy, the way the Kiro IDE does: Kiro's sign-in
 // page (app.kiro.dev) offers Google, GitHub, AWS Builder ID and IAM Identity
 // Center, and sends the browser back to a port on this machine. Google and
 // GitHub come back with a code Kiro's auth service trades for tokens; Builder
 // ID and Identity Center come back with where to sign in at AWS, which is then
 // done with a client registered for it, as the IDE does.
 //
-// The account signed in here is agy-byom's own, kept in its data directory and
+// The account signed in here is elivagar-agy's own, kept in its data directory and
 // used before kiro-cli's or the IDE's sign-in.
 
 import (
@@ -52,11 +52,11 @@ var kiroScopes = []string{"codewhisperer:completions", "codewhisperer:analysis",
 // kiroIDEUA is how the IDE names itself to Kiro's auth service.
 var kiroIDEUA = func() string {
 	h, _ := os.Hostname()
-	sum := sha256.Sum256([]byte("agy-byom:" + h))
+	sum := sha256.Sum256([]byte("elivagar-agy:" + h))
 	return "KiroIDE-1.1.70-" + hex.EncodeToString(sum[:])
 }()
 
-// kiroSaved is agy-byom's own Kiro sign-in as it is kept: the IDE's shape,
+// kiroSaved is elivagar-agy's own Kiro sign-in as it is kept: the IDE's shape,
 // with an AWS sign-in's client beside it.
 type kiroSaved struct {
 	AccessToken  string `json:"accessToken"`
@@ -70,19 +70,19 @@ type kiroSaved struct {
 	ClientSecret string `json:"clientSecret,omitempty"`
 }
 
-// kiroAccountPath is where agy-byom keeps its own Kiro sign-in, set by the
+// kiroAccountPath is where elivagar-agy keeps its own Kiro sign-in, set by the
 // server to its config directory and otherwise the default one.
 var kiroAccountPath = defaultKiroAccountPath()
 
 func defaultKiroAccountPath() string {
-	base := strings.TrimSpace(os.Getenv("AGY_BYOM_CONFIG_DIR"))
+	base := strings.TrimSpace(os.Getenv("ELIVAGAR_AGY_CONFIG_DIR"))
 	if base == "" {
 		dir, err := os.UserConfigDir()
 		if err != nil {
 			home, _ := os.UserHomeDir()
 			dir = filepath.Join(home, ".config")
 		}
-		base = filepath.Join(dir, "agy-byom")
+		base = filepath.Join(dir, "elivagar-agy")
 	}
 	return filepath.Join(base, "kiro", kiroSignInTokenFile)
 }
@@ -94,7 +94,7 @@ func SetKiroAccountPath(path string) {
 	}
 }
 
-// readKiroSaved reads a sign-in made in agy-byom.
+// readKiroSaved reads a sign-in made in elivagar-agy.
 func readKiroSaved() (kiroCred, bool) {
 	b, err := os.ReadFile(kiroAccountPath)
 	if err != nil {
@@ -119,13 +119,13 @@ func readKiroSaved() (kiroCred, bool) {
 	return c, true
 }
 
-// KiroSignedIn reports whether agy-byom holds a Kiro sign-in of its own.
+// KiroSignedIn reports whether elivagar-agy holds a Kiro sign-in of its own.
 func KiroSignedIn() bool {
 	_, err := os.Stat(kiroAccountPath)
 	return err == nil
 }
 
-// SignOutKiro forgets agy-byom's own Kiro sign-in.
+// SignOutKiro forgets elivagar-agy's own Kiro sign-in.
 func SignOutKiro() error {
 	clearKiroAuthCache()
 	if err := os.Remove(kiroAccountPath); err != nil && !os.IsNotExist(err) {
@@ -183,7 +183,7 @@ type KiroSignInStatus struct {
 	SignedIn bool   `json:"signedIn"`
 }
 
-// KiroSignIn is agy-byom's one Kiro sign-in at a time.
+// KiroSignIn is elivagar-agy's one Kiro sign-in at a time.
 type KiroSignIn struct {
 	mu    sync.Mutex
 	st    KiroSignInStatus
@@ -396,7 +396,7 @@ func (m *KiroSignIn) handleCallback(w http.ResponseWriter, r *http.Request) {
 	flow := m.flow
 	m.mu.Unlock()
 	if st.State != "waiting" {
-		kiroSignInPage(w, false, "This sign-in is over", "Start it again from BYOM Studio.")
+		kiroSignInPage(w, false, "This sign-in is over", "Start it again from Elivagar Connector.")
 		return
 	}
 	fail := func(msg string) {
@@ -422,7 +422,7 @@ func (m *KiroSignIn) handleCallback(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if !m.claim() {
-			kiroSignInPage(w, false, "This sign-in is already finishing", "BYOM Studio shows the account when it's done.")
+			kiroSignInPage(w, false, "This sign-in is already finishing", "Elivagar Connector shows the account when it's done.")
 			return
 		}
 		var tok struct {
@@ -443,7 +443,7 @@ func (m *KiroSignIn) handleCallback(w http.ResponseWriter, r *http.Request) {
 		saved = kiroSaved{AccessToken: tok.AccessToken, RefreshToken: tok.RefreshToken, ExpiresAt: kiroExpiry(tok.ExpiresIn),
 			AuthMethod: "IdC", Provider: flow.provider, Region: flow.region, ClientID: flow.clientID, ClientSecret: flow.clientSecret}
 	case q.Get("state") != flow.portalState:
-		kiroSignInPage(w, false, "This link isn't from BYOM Studio's sign-in", "Start it again from BYOM Studio.")
+		kiroSignInPage(w, false, "This link isn't from Elivagar Connector's sign-in", "Start it again from Elivagar Connector.")
 		return
 	default:
 		switch opt := q.Get("login_option"); opt {
@@ -453,7 +453,7 @@ func (m *KiroSignIn) handleCallback(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			if !m.claim() {
-				kiroSignInPage(w, false, "This sign-in is already finishing", "BYOM Studio shows the account when it's done.")
+				kiroSignInPage(w, false, "This sign-in is already finishing", "Elivagar Connector shows the account when it's done.")
 				return
 			}
 			var tok struct {
@@ -513,10 +513,10 @@ func (m *KiroSignIn) handleCallback(w http.ResponseWriter, r *http.Request) {
 			http.Redirect(w, r, kiroOIDC(region)+"/authorize?"+a.Encode(), http.StatusFound)
 			return
 		case "external_idp":
-			fail("BYOM Studio can't sign in with a company's own identity provider yet; run `kiro-cli login`, and the Kiro provider uses that sign-in")
+			fail("Elivagar Connector can't sign in with a company's own identity provider yet; run `kiro-cli login`, and the Kiro provider uses that sign-in")
 			return
 		default:
-			fail(fmt.Sprintf("Kiro's page came back with a sign-in BYOM Studio doesn't know (%q)", opt))
+			fail(fmt.Sprintf("Kiro's page came back with a sign-in Elivagar Connector doesn't know (%q)", opt))
 			return
 		}
 	}
@@ -532,7 +532,7 @@ func (m *KiroSignIn) handleCallback(w http.ResponseWriter, r *http.Request) {
 		// Cancel() or expire() ended the flow while Kiro was being asked who
 		// signed in. That verdict stands; "done" must not overwrite it.
 		m.mu.Unlock()
-		kiroSignInPage(w, false, "This sign-in is over", "Start it again from BYOM Studio.")
+		kiroSignInPage(w, false, "This sign-in is over", "Start it again from Elivagar Connector.")
 		return
 	}
 	m.st = KiroSignInStatus{State: "done", User: user, Plan: plan, Warning: warning, SignedIn: true}
@@ -542,7 +542,7 @@ func (m *KiroSignIn) handleCallback(w http.ResponseWriter, r *http.Request) {
 	if who == "" {
 		who = "your Kiro account"
 	}
-	kiroSignInPage(w, true, "You're signed in", who+" is added to BYOM Studio. You can close this tab.")
+	kiroSignInPage(w, true, "You're signed in", who+" is added to Elivagar Connector. You can close this tab.")
 }
 
 // kiroSignInIdentity names the account that just signed in, best effort: a

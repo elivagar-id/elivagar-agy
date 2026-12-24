@@ -25,17 +25,17 @@ func IsPlaceholderThoughtSignature(sig string) bool {
 	return s == "" || s == PlaceholderThoughtSignature || s == rawPlaceholderThoughtSignature
 }
 
-// IsBYOMSyntheticThoughtSignature reports signatures encoded by this bridge,
+// IsElivagarSyntheticThoughtSignature reports signatures encoded by this bridge,
 // which are not valid native Gemini thought signatures.
-func IsBYOMSyntheticThoughtSignature(sig string) bool {
+func IsElivagarSyntheticThoughtSignature(sig string) bool {
 	decoded, err := base64.StdEncoding.DecodeString(strings.TrimSpace(sig))
 	if err != nil {
 		return false
 	}
-	return hasBYOMSignaturePrefix(string(decoded))
+	return hasElivagarSignaturePrefix(string(decoded))
 }
 
-func hasBYOMSignaturePrefix(s string) bool {
+func hasElivagarSignaturePrefix(s string) bool {
 	return strings.HasPrefix(s, responsesSignaturePrefix) || strings.HasPrefix(s, anthropicThoughtSignaturePrefix) || strings.HasPrefix(s, rawThoughtSignaturePrefix)
 }
 

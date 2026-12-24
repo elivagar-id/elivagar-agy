@@ -44,7 +44,7 @@ func (s *Server) handleKiroSignOut(w http.ResponseWriter, _ *http.Request) {
 }
 
 // handleKiroUsage reports the signed-in Kiro account's plan and live credit
-// use (supporting BYOM sign-in as well as kiro-cli and Kiro IDE credentials).
+// use (supporting Elivagar sign-in as well as kiro-cli and Kiro IDE credentials).
 // It is cached for a minute; POST asks Kiro again.
 func (s *Server) handleKiroUsage(w http.ResponseWriter, r *http.Request) {
 	s.kiroUsage.Lock()

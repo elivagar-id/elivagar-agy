@@ -123,7 +123,7 @@ func TestInstallDesktopHookExportsAndScrubsSSLCertFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := string(raw)
-	if !strings.Contains(text, `export SSL_CERT_FILE=`) || !strings.Contains(text, `AGY_BYOM_ORIG_SSL_CERT_FILE`) {
+	if !strings.Contains(text, `export SSL_CERT_FILE=`) || !strings.Contains(text, `ELIVAGAR_AGY_ORIG_SSL_CERT_FILE`) {
 		t.Fatalf("expected env.sh to manage SSL_CERT_FILE cleanly, got:\n%s", text)
 	}
 }

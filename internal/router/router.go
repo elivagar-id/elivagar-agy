@@ -126,8 +126,8 @@ func ResolveWithIndex(cfg config.Config, index *ModelIndex, requestedModel strin
 
 	// 2b. Orchestrator placeholder: Antigravity's tier-gated "Orchestrator" picker
 	// row (gemini-pro-orchestrator / gemini-pro-coordinator) is injected into the
-	// catalog by agy-byom so the mode works on any tier. Route it to the first
-	// enabled orchestrator-role BYOM model; planner/executor pins override this.
+	// catalog by elivagar-agy so the mode works on any tier. Route it to the first
+	// enabled orchestrator-role Elivagar model; planner/executor pins override this.
 	if primary == nil && cfg.Antigravity.UnlockOrchestrator && isOrchestratorPlaceholder(reqClean) {
 		for _, p := range cfg.Providers {
 			if !p.Enabled {
@@ -468,7 +468,7 @@ func ResolveExplicitModel(cfg config.Config, requestedModel string) (ResolvedTar
 }
 
 // IsConfiguredModel reports whether requestedModel resolves to a configured
-// BYOM model, alias, orchestrator placeholder, or tier key.
+// Elivagar model, alias, orchestrator placeholder, or tier key.
 func IsConfiguredModel(cfg config.Config, requestedModel string) bool {
 	index := NewModelIndex(cfg)
 	catalog := index.catalog

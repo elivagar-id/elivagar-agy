@@ -1,7 +1,7 @@
 {
-  "name": "agy-byom",
-  "version": "1.5.13",
-  "description": "Self-contained BYOM Studio sidecar inside Antigravity (Anthropic Messages, OpenAI Chat Completions & Responses API, local runtimes, ChatGPT Subscription OAuth, Orchestrator & Executor routing, guardrails, and live telemetry) plus read-only MCP observability tools.",
+  "name": "elivagar-agy",
+  "version": "0.1.0",
+  "description": "Élivagar Connector for Antigravity — sidecar panel, local gateway and read-only MCP tools that connect Google Antigravity to Élivagar models.",
   "logo": "assets/logo.png",
   "mcpConfig": "./mcp_config.json"
 }

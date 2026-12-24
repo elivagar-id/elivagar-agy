@@ -100,7 +100,7 @@ func TestCodexVersionCacheResolve(t *testing.T) {
 }
 
 func TestCodexVersionCacheRespectsNoUpdateCheck(t *testing.T) {
-	t.Setenv("AGY_BYOM_NO_UPDATE_CHECK", "1")
+	t.Setenv("ELIVAGAR_AGY_NO_UPDATE_CHECK", "1")
 	var called atomic.Bool
 	cache := &codexVersionCache{
 		now:     time.Now,
@@ -115,12 +115,12 @@ func TestCodexVersionCacheRespectsNoUpdateCheck(t *testing.T) {
 	}
 	time.Sleep(30 * time.Millisecond)
 	if called.Load() {
-		t.Fatal("fetchRemote must not run when AGY_BYOM_NO_UPDATE_CHECK=1")
+		t.Fatal("fetchRemote must not run when ELIVAGAR_AGY_NO_UPDATE_CHECK=1")
 	}
 }
 
 func TestResolveCodexCLIVersionEnvOverride(t *testing.T) {
-	t.Setenv("AGY_BYOM_CODEX_VERSION", "0.199.9")
+	t.Setenv("ELIVAGAR_AGY_CODEX_VERSION", "0.199.9")
 	if got := ResolveCodexCLIVersion(); got != "0.199.9" {
 		t.Fatalf("ResolveCodexCLIVersion with env = %q, want 0.199.9", got)
 	}
@@ -133,11 +133,11 @@ func TestResolveCodexCLIVersionUsesFloorUntilEnabled(t *testing.T) {
 	if got := ResolveCodexCLIVersion(); got != CodexCLIVersion {
 		t.Fatalf("ResolveCodexCLIVersion = %q, want floor %q", got, CodexCLIVersion)
 	}
-	t.Setenv("AGY_BYOM_CODEX_VERSION", "v0.190.2")
+	t.Setenv("ELIVAGAR_AGY_CODEX_VERSION", "v0.190.2")
 	if got := ResolveCodexCLIVersion(); got != "0.190.2" {
 		t.Fatalf("override = %q, want 0.190.2", got)
 	}
-	t.Setenv("AGY_BYOM_CODEX_VERSION", "0.190.2-beta.1")
+	t.Setenv("ELIVAGAR_AGY_CODEX_VERSION", "0.190.2-beta.1")
 	if got := ResolveCodexCLIVersion(); got != CodexCLIVersion {
 		t.Fatalf("prerelease override = %q, want floor %q", got, CodexCLIVersion)
 	}

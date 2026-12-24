@@ -35,7 +35,7 @@ func TestPickDisplayThinkingLevelsIncludesMaxAndUltra(t *testing.T) {
 	}
 }
 
-func TestInjectBYOMModelsAllocatesBeyondThirtyTwoVariants(t *testing.T) {
+func TestInjectElivagarModelsAllocatesBeyondThirtyTwoVariants(t *testing.T) {
 	cfg := config.DefaultConfig()
 	cfg.Antigravity.UnlockOrchestrator = false
 	efforts := []string{"low", "medium", "high", "xhigh", "max", "ultra"}
@@ -55,7 +55,7 @@ func TestInjectBYOMModelsAllocatesBeyondThirtyTwoVariants(t *testing.T) {
 		},
 		"agentModelSorts": []any{},
 	}
-	InjectBYOMModelsIntoCatalog(doc, cfg)
+	InjectElivagarModelsIntoCatalog(doc, cfg)
 
 	modelsMap := doc["models"].(map[string]any)
 	if len(modelsMap) != 72 {
@@ -99,7 +99,7 @@ func TestUnlockOrchestratorAllocatesBeyondThirtyTwoVariants(t *testing.T) {
 		"models":        map[string]any{},
 		"groupedModels": map[string]any{"native": map[string]any{"displayName": "Native"}},
 	}
-	InjectBYOMModelsIntoCatalog(doc, cfg)
+	InjectElivagarModelsIntoCatalog(doc, cfg)
 
 	modelsMap := doc["models"].(map[string]any)
 	// 7 models * 6 efforts = 42 variants + 1 gemini-pro-orchestrator placeholder = 43 entries.
@@ -164,7 +164,7 @@ func TestFlatReasoningFallbackEffortNeverDropsModel(t *testing.T) {
 			}}
 			// Flat catalog (no groupedModels).
 			doc := map[string]any{"models": map[string]any{}}
-			InjectBYOMModelsIntoCatalog(doc, cfg)
+			InjectElivagarModelsIntoCatalog(doc, cfg)
 
 			modelsMap := doc["models"].(map[string]any)
 			entry, ok := modelsMap["byom/"+tc.model.Alias].(map[string]any)

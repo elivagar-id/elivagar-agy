@@ -166,7 +166,7 @@ func TestCatalogEffortURLsAvoidConfiguredLiteralAtSuffixModels(t *testing.T) {
 			}
 
 			catalog := map[string]any{"models": map[string]any{}, "groupedModels": map[string]any{"native": map[string]any{"displayName": "Native"}}}
-			InjectBYOMModelsIntoCatalog(catalog, cfg)
+			InjectElivagarModelsIntoCatalog(catalog, cfg)
 			var modelURL string
 			for _, raw := range catalog["models"].(map[string]any) {
 				entry, _ := raw.(map[string]any)
@@ -247,7 +247,7 @@ func TestCatalogEffortURLRoundTripsLiteralAtModels(t *testing.T) {
 	}
 
 	catalog := map[string]any{"models": map[string]any{}, "groupedModels": map[string]any{"native": map[string]any{"displayName": "Native"}}}
-	InjectBYOMModelsIntoCatalog(catalog, cfg)
+	InjectElivagarModelsIntoCatalog(catalog, cfg)
 	var modelURL string
 	for _, raw := range catalog["models"].(map[string]any) {
 		entry, _ := raw.(map[string]any)
@@ -665,7 +665,7 @@ func TestIsAccountPoolCooldown(t *testing.T) {
 }
 
 // A local guardrail rejection must be distinguishable from an upstream quota
-// 429: it carries a Retry-After hint and an explicit "[agy-byom local
+// 429: it carries a Retry-After hint and an explicit "[elivagar-agy local
 // guardrail]" prefix in the error message.
 func TestProxyLocalGuardrail429IsTagged(t *testing.T) {
 	dir := t.TempDir()
@@ -709,7 +709,7 @@ func TestProxyLocalGuardrail429IsTagged(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil {
 		t.Fatalf("decode error payload: %v: %s", err, rec.Body.String())
 	}
-	if !strings.HasPrefix(payload.Error.Message, "[agy-byom local guardrail] ") {
+	if !strings.HasPrefix(payload.Error.Message, "[elivagar-agy local guardrail] ") {
 		t.Fatalf("expected the local guardrail prefix, got %q", payload.Error.Message)
 	}
 }

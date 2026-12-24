@@ -113,7 +113,7 @@ func TestFallbackSkipsOpenBreakerProvider(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("expected fallback success, got %d: %s", rec.Code, rec.Body.String())
 	}
-	if !strings.Contains(rec.Body.String(), "from-c") || rec.Header().Get("X-BYOM-Provider") != "c" {
+	if !strings.Contains(rec.Body.String(), "from-c") || rec.Header().Get("X-Elivagar-Provider") != "c" {
 		t.Fatalf("expected provider c to serve, got headers=%v body=%s", rec.Header(), rec.Body.String())
 	}
 	if callsA.Load() != 0 {
@@ -236,7 +236,7 @@ func TestResponsesEmptyStreamFallsBack(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("expected fallback success, got %d: %s", rec.Code, rec.Body.String())
 	}
-	if !strings.Contains(rec.Body.String(), "fallback-ok") || rec.Header().Get("X-BYOM-Provider") != "rb" {
+	if !strings.Contains(rec.Body.String(), "fallback-ok") || rec.Header().Get("X-Elivagar-Provider") != "rb" {
 		t.Fatalf("expected provider rb stream, got headers=%v body=%s", rec.Header(), rec.Body.String())
 	}
 	if callsA.Load() != 1 || callsB.Load() != 1 {
@@ -306,7 +306,7 @@ func TestResponsesPartialStreamStaysCommitted(t *testing.T) {
 	if !strings.Contains(rec.Body.String(), "STOP") {
 		t.Fatalf("partial stream must finish STOP, got %s", rec.Body.String())
 	}
-	if callsB.Load() != 0 || rec.Header().Get("X-BYOM-Provider") != "ra" {
+	if callsB.Load() != 0 || rec.Header().Get("X-Elivagar-Provider") != "ra" {
 		t.Fatalf("valid partial stream must not fall back: callsB=%d headers=%v", callsB.Load(), rec.Header())
 	}
 }
@@ -324,7 +324,7 @@ const openAIOKSSE = "data: {\"id\":\"c1\",\"choices\":[{\"index\":0,\"delta\":{\
 	"data: [DONE]\n\n"
 
 // Deferred-commit regression: the Anthropic streaming path has its own inline
-// writer (unchanged); a successful stream must still carry the BYOM headers
+// writer (unchanged); a successful stream must still carry the Elivagar headers
 // and a final STOP chunk.
 func TestAnthropicStreamSuccessHeadersAndFinalChunk(t *testing.T) {
 	mock := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -342,8 +342,8 @@ func TestAnthropicStreamSuccessHeadersAndFinalChunk(t *testing.T) {
 	if rec.Code != http.StatusOK || rec.Header().Get("Content-Type") != "text/event-stream" {
 		t.Fatalf("expected SSE 200, got %d headers=%v", rec.Code, rec.Header())
 	}
-	if rec.Header().Get("X-BYOM-Provider") != "an" || rec.Header().Get("X-BYOM-Route") == "" {
-		t.Fatalf("missing BYOM headers: %v", rec.Header())
+	if rec.Header().Get("X-Elivagar-Provider") != "an" || rec.Header().Get("X-Elivagar-Route") == "" {
+		t.Fatalf("missing Elivagar headers: %v", rec.Header())
 	}
 	body := rec.Body.String()
 	if !strings.Contains(body, "anthropic-ok") || !strings.Contains(body, "STOP") {
@@ -369,8 +369,8 @@ func TestOpenAIStreamSuccessHeadersAndFinalChunk(t *testing.T) {
 		if rec.Code != http.StatusOK || rec.Header().Get("Content-Type") != "text/event-stream" {
 			t.Fatalf("expected SSE 200, got %d headers=%v", rec.Code, rec.Header())
 		}
-		if rec.Header().Get("X-BYOM-Provider") != "oa" || rec.Header().Get("X-BYOM-Model") != "m-oa" {
-			t.Fatalf("missing BYOM headers: %v", rec.Header())
+		if rec.Header().Get("X-Elivagar-Provider") != "oa" || rec.Header().Get("X-Elivagar-Model") != "m-oa" {
+			t.Fatalf("missing Elivagar headers: %v", rec.Header())
 		}
 		if !strings.Contains(rec.Body.String(), "openai-ok") || !strings.Contains(rec.Body.String(), "STOP") {
 			t.Fatalf("expected content and final STOP chunk, got %s", rec.Body.String())

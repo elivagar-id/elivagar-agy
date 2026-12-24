@@ -1,10 +1,10 @@
-BINARY := agy-byom
+BINARY := elivagar-agy
 DIST_DIR := dist
 
 # How the binary self-identifies in `doctor` build info: "source" for local
 # builds; the release workflow overrides it with BUILD_ORIGIN=release.
 BUILD_ORIGIN ?= source
-UPDATE_REPO ?= minhdevtry/agy-byom
+UPDATE_REPO ?= elivagar-id/elivagar-agy
 LDFLAGS := -s -w -X agy-byom/internal/version.BuildOrigin=$(BUILD_ORIGIN) -X agy-byom/internal/version.DefaultUpdateRepo=$(UPDATE_REPO)
 
 .PHONY: all build test check clean cross install-local setup sync-plugin
@@ -24,8 +24,8 @@ check:
 	node --check scripts/build_studio.mjs
 	bash -n install.sh get.sh
 	bash tests/get_checksum_test.sh
-	for f in packages/npm/agy-byom/bin/*.js packages/npm/agy-byom/lib/*.js; do node --check $$f || exit 1; done
-	cd packages/npm/agy-byom && npm test
+	for f in packages/npm/elivagar-agy/bin/*.js packages/npm/elivagar-agy/lib/*.js; do node --check $$f || exit 1; done
+	cd packages/npm/elivagar-agy && npm test
 
 setup:
 	bash ./install.sh
@@ -39,7 +39,7 @@ sync-plugin:
 	rm -rf internal/plugin/dist/sidecars/byom_studio/src
 
 build: sync-plugin
-	go build -trimpath -ldflags="$(LDFLAGS)" -o $(BINARY) ./cmd/agy-byom
+	go build -trimpath -ldflags="$(LDFLAGS)" -o $(BINARY) ./cmd/elivagar-agy
 
 install-local: build
 	mkdir -p ~/.local/bin
@@ -48,13 +48,13 @@ install-local: build
 
 cross: sync-plugin
 	mkdir -p $(DIST_DIR)
-	GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags="$(LDFLAGS)" -o $(DIST_DIR)/$(BINARY)-linux-amd64   ./cmd/agy-byom
-	GOOS=linux   GOARCH=arm64 go build -trimpath -ldflags="$(LDFLAGS)" -o $(DIST_DIR)/$(BINARY)-linux-arm64   ./cmd/agy-byom
-	GOOS=darwin  GOARCH=arm64 go build -trimpath -ldflags="$(LDFLAGS)" -o $(DIST_DIR)/$(BINARY)-darwin-arm64  ./cmd/agy-byom
-	GOOS=darwin  GOARCH=amd64 go build -trimpath -ldflags="$(LDFLAGS)" -o $(DIST_DIR)/$(BINARY)-darwin-amd64  ./cmd/agy-byom
+	GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags="$(LDFLAGS)" -o $(DIST_DIR)/$(BINARY)-linux-amd64   ./cmd/elivagar-agy
+	GOOS=linux   GOARCH=arm64 go build -trimpath -ldflags="$(LDFLAGS)" -o $(DIST_DIR)/$(BINARY)-linux-arm64   ./cmd/elivagar-agy
+	GOOS=darwin  GOARCH=arm64 go build -trimpath -ldflags="$(LDFLAGS)" -o $(DIST_DIR)/$(BINARY)-darwin-arm64  ./cmd/elivagar-agy
+	GOOS=darwin  GOARCH=amd64 go build -trimpath -ldflags="$(LDFLAGS)" -o $(DIST_DIR)/$(BINARY)-darwin-amd64  ./cmd/elivagar-agy
 	bash scripts/build_winres.sh
-	GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="$(LDFLAGS)" -o $(DIST_DIR)/$(BINARY)-windows-amd64.exe ./cmd/agy-byom
-	rm -f cmd/agy-byom/rsrc_windows_amd64.syso
+	GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="$(LDFLAGS)" -o $(DIST_DIR)/$(BINARY)-windows-amd64.exe ./cmd/elivagar-agy
+	rm -f cmd/elivagar-agy/rsrc_windows_amd64.syso
 	cd $(DIST_DIR) && { \
 		if command -v sha256sum >/dev/null 2>&1; then \
 			sha256sum $(BINARY)-* > SHA256SUMS.txt; \
@@ -67,4 +67,4 @@ cross: sync-plugin
 	@ls -lh $(DIST_DIR)
 
 clean:
-	rm -rf $(BINARY) $(DIST_DIR) cmd/agy-byom/rsrc_windows_*.syso
+	rm -rf $(BINARY) $(DIST_DIR) cmd/elivagar-agy/rsrc_windows_*.syso

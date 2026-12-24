@@ -66,10 +66,10 @@ func TestOpenCodeGoChatAndProbeUseSeparateSessionIDs(t *testing.T) {
 	for i, h := range headers {
 		ids[i] = h.Get("x-opencode-session")
 		if i == 6 || i == 7 {
-			if ids[i] != "" || strings.HasPrefix(h.Get("User-Agent"), "agy-byom/") {
+			if ids[i] != "" || strings.HasPrefix(h.Get("User-Agent"), "elivagar-agy/") {
 				t.Fatalf("unrelated request %d got OpenCode Go headers", i)
 			}
-		} else if ids[i] == "" || strings.Contains(ids[i], privateSession) || !strings.HasPrefix(h.Get("User-Agent"), "agy-byom/") {
+		} else if ids[i] == "" || strings.Contains(ids[i], privateSession) || !strings.HasPrefix(h.Get("User-Agent"), "elivagar-agy/") {
 			t.Fatalf("request %d did not receive opaque session and client identification", i)
 		}
 	}

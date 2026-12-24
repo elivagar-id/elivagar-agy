@@ -112,7 +112,7 @@ func replayableGoogleSignature(sig string) bool {
 		return false
 	}
 	decoded := string(raw)
-	return decoded != rawPlaceholderThoughtSignature && !hasBYOMSignaturePrefix(decoded)
+	return decoded != rawPlaceholderThoughtSignature && !hasElivagarSignaturePrefix(decoded)
 }
 
 // signature returns the replayable Google signature on this tool call, or "".
@@ -488,7 +488,7 @@ func googleToolCallExtra(sig string, enabled bool) *OpenAIToolCallExtra {
 		return nil
 	}
 	trimmed := strings.TrimSpace(sig)
-	if IsPlaceholderThoughtSignature(trimmed) || IsBYOMSyntheticThoughtSignature(trimmed) {
+	if IsPlaceholderThoughtSignature(trimmed) || IsElivagarSyntheticThoughtSignature(trimmed) {
 		trimmed = rawPlaceholderThoughtSignature
 	}
 	return &OpenAIToolCallExtra{Google: &OpenAIGoogleExtra{ThoughtSignature: trimmed}}

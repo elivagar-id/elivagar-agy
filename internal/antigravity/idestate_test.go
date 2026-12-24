@@ -47,7 +47,7 @@ func TestIDEOwnershipSidecarRoundTrip(t *testing.T) {
 }
 
 // TestIDEOwnershipMissingSidecarIsEmpty makes sure a machine that never ran
-// agy-byom has no ownership: nothing may be restored that we do not own.
+// elivagar-agy has no ownership: nothing may be restored that we do not own.
 func TestIDEOwnershipMissingSidecarIsEmpty(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "settings.json")
 	own, err := loadIDEOwnership(path)
@@ -60,7 +60,7 @@ func TestIDEOwnershipMissingSidecarIsEmpty(t *testing.T) {
 }
 
 // TestIDEOwnershipCorruptSidecarIsReported makes sure a sidecar that cannot
-// be read is an error: it is the only record of what agy-byom owns.
+// be read is an error: it is the only record of what elivagar-agy owns.
 func TestIDEOwnershipCorruptSidecarIsReported(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "settings.json")
 	if err := os.WriteFile(ideStatePath(path), []byte("{not json"), 0o600); err != nil {
@@ -72,7 +72,7 @@ func TestIDEOwnershipCorruptSidecarIsReported(t *testing.T) {
 }
 
 // TestIDEOwnershipUnsupportedVersionIsReported makes sure a sidecar written
-// by a newer agy-byom is refused instead of being misread.
+// by a newer elivagar-agy is refused instead of being misread.
 func TestIDEOwnershipUnsupportedVersionIsReported(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "settings.json")
 	if err := os.WriteFile(ideStatePath(path), []byte(`{"version": 99}`), 0o600); err != nil {

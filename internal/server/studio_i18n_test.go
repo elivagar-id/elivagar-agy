@@ -220,7 +220,7 @@ assert.strictEqual(localStorage.getItem('byom_studio_lang'), null);
 state.overview = null;
 state.offline = true;
 state.offlineError = 'connection refused';
-state.updateStatus = { ok: true, currentVersion: '1.5.2', officialRepo: 'minhdevtry/agy-byom', build: { origin: 'release', vcsRevision: '1234567' } };
+state.updateStatus = { ok: true, currentVersion: '1.5.2', officialRepo: 'elivagar-id/elivagar-agy', build: { origin: 'release', vcsRevision: '1234567' } };
 
 setLang('vi');
 assert.strictEqual(state.lang, 'vi');

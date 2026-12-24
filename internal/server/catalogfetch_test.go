@@ -83,7 +83,7 @@ func getCatalogFetches(t *testing.T, base string) catalogFetchesDoc {
 
 // The picker depends on the App asking the gateway for its model list. The
 // gateway must remember who asked, when, whether Google answered and how many
-// BYOM models it put into the answer, so `agy-byom verify` can tell a user why
+// Elivagar models it put into the answer, so `elivagar-agy verify` can tell a user why
 // the App shows nothing.
 func TestCatalogFetchesRecordSuccessfulRequest(t *testing.T) {
 	ts := newCatalogFetchServer(t, http.StatusOK)

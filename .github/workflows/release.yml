@@ -30,9 +30,9 @@ jobs:
         with:
           generate_release_notes: true
           files: |
-            dist/agy-byom-linux-amd64
-            dist/agy-byom-linux-arm64
-            dist/agy-byom-darwin-amd64
-            dist/agy-byom-darwin-arm64
-            dist/agy-byom-windows-amd64.exe
+            dist/elivagar-agy-linux-amd64
+            dist/elivagar-agy-linux-arm64
+            dist/elivagar-agy-darwin-amd64
+            dist/elivagar-agy-darwin-arm64
+            dist/elivagar-agy-windows-amd64.exe
             dist/SHA256SUMS.txt

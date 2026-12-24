@@ -20,7 +20,7 @@ func isolateSyncEnv(t *testing.T) (dir string, cfg config.Config) {
 	t.Helper()
 	dir = t.TempDir()
 	home := filepath.Join(dir, "home")
-	t.Setenv("AGY_BYOM_CONFIG_DIR", filepath.Join(dir, "agy-byom-config"))
+	t.Setenv("ELIVAGAR_AGY_CONFIG_DIR", filepath.Join(dir, "elivagar-agy-config"))
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)
 	t.Setenv("APPDATA", filepath.Join(home, "AppData", "Roaming"))
@@ -280,13 +280,13 @@ func TestRemoveSyncConcurrentWithApplySync(t *testing.T) {
 	}
 }
 
-// makeBackupFail points the .agy-byom.bak path at a dangling symlink whose
+// makeBackupFail points the .elivagar-agy.bak path at a dangling symlink whose
 // target parent does not exist: Stat reports ErrNotExist (so the code attempts
 // the backup) but WriteFile fails with ENOENT deterministically.
 func makeBackupFail(t *testing.T, settingsPath string) {
 	t.Helper()
 	target := filepath.Join(filepath.Dir(settingsPath), "missing-dir", "backup-target")
-	if err := os.Symlink(target, settingsPath+".agy-byom.bak"); err != nil {
+	if err := os.Symlink(target, settingsPath+".elivagar-agy.bak"); err != nil {
 		t.Skipf("cannot create symlink on this platform: %v", err)
 	}
 }

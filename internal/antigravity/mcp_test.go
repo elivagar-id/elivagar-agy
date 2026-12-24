@@ -15,7 +15,7 @@ import (
 )
 
 func TestMCPServerHelperProcess(t *testing.T) {
-	base := os.Getenv("AGY_BYOM_TEST_MCP_GATEWAY")
+	base := os.Getenv("ELIVAGAR_AGY_TEST_MCP_GATEWAY")
 	if base == "" {
 		return
 	}
@@ -41,7 +41,7 @@ func callMCPBatch(t *testing.T, base string, calls ...map[string]any) []mcpTestR
 		}
 	}
 	cmd := exec.Command(os.Args[0], "-test.run=^TestMCPServerHelperProcess$")
-	cmd.Env = append(os.Environ(), "AGY_BYOM_TEST_MCP_GATEWAY="+base)
+	cmd.Env = append(os.Environ(), "ELIVAGAR_AGY_TEST_MCP_GATEWAY="+base)
 	cmd.Stdin = &input
 	output, err := cmd.Output()
 	if err != nil {
@@ -143,7 +143,7 @@ func TestMCPToolsListReadOnlyAndRejectsDelegate(t *testing.T) {
 	defer srv.Close()
 
 	cmd := exec.Command(os.Args[0], "-test.run=^TestMCPServerHelperProcess$")
-	cmd.Env = append(os.Environ(), "AGY_BYOM_TEST_MCP_GATEWAY="+srv.URL)
+	cmd.Env = append(os.Environ(), "ELIVAGAR_AGY_TEST_MCP_GATEWAY="+srv.URL)
 	cmd.Stdin = &input
 	output, err := cmd.Output()
 	if err != nil {
@@ -389,7 +389,7 @@ func TestHandleMCPToolStatsStaysLean(t *testing.T) {
 func TestHandleMCPToolGatewayUnreachable(t *testing.T) {
 	client := &http.Client{Timeout: 100 * time.Millisecond}
 	out, isErr := handleMCPTool(client, "http://127.0.0.1:1", "byom_status")
-	if !isErr || !strings.Contains(out, "agy-byom serve") {
+	if !isErr || !strings.Contains(out, "elivagar-agy serve") {
 		t.Fatalf("expected reachable error hint, got isErr=%v out=%q", isErr, out)
 	}
 }

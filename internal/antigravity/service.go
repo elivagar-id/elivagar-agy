@@ -15,10 +15,10 @@ import (
 	"agy-byom/internal/config"
 )
 
-// launchAgentLabel is the LaunchAgent label used by agy-byom.
-const launchAgentLabel = "io.agy.byom"
+// launchAgentLabel is the LaunchAgent label used by elivagar-agy.
+const launchAgentLabel = "id.elivagar.agy"
 
-// InstallService installs agy-byom as a user-level background daemon for the
+// InstallService installs elivagar-agy as a user-level background daemon for the
 // current OS (Linux systemd --user, macOS LaunchAgent, Windows Startup script).
 func InstallService(binaryPath string) (string, error) {
 	if binaryPath == "" {
@@ -52,15 +52,15 @@ func UninstallService() (string, error) {
 	}
 	switch runtime.GOOS {
 	case "linux":
-		unitPath := filepath.Join(home, ".config", "systemd", "user", "agy-byom.service")
+		unitPath := filepath.Join(home, ".config", "systemd", "user", "elivagar-agy.service")
 		return uninstallSystemdUser(unitPath)
 	case "darwin":
 		return uninstallLaunchAgent(filepath.Join(home, "Library", "LaunchAgents", launchAgentLabel+".plist"))
 	case "windows":
 		appData := os.Getenv("APPDATA")
-		vbsPath := filepath.Join(appData, "Microsoft", "Windows", "Start Menu", "Programs", "Startup", "agy-byom.vbs")
+		vbsPath := filepath.Join(appData, "Microsoft", "Windows", "Start Menu", "Programs", "Startup", "elivagar-agy.vbs")
 		_ = os.Remove(vbsPath)
-		return "Removed Windows Startup launcher: " + vbsPath + " (stop any running agy-byom.exe from Task Manager if needed)", nil
+		return "Removed Windows Startup launcher: " + vbsPath + " (stop any running elivagar-agy.exe from Task Manager if needed)", nil
 	default:
 		return "", fmt.Errorf("unsupported OS %q", runtime.GOOS)
 	}
@@ -74,7 +74,7 @@ var startServiceCmd = func(name string, args ...string) error {
 	return exec.Command(name, args...).Start()
 }
 
-// ServiceInstalled reports whether an agy-byom user-level background service
+// ServiceInstalled reports whether an elivagar-agy user-level background service
 // is configured for the current OS.
 func ServiceInstalled() bool {
 	return serviceInstalledForOS(runtime.GOOS)
@@ -87,7 +87,7 @@ func serviceInstalledForOS(goos string) bool {
 		if err != nil {
 			return false
 		}
-		_, err = os.Stat(filepath.Join(home, ".config", "systemd", "user", "agy-byom.service"))
+		_, err = os.Stat(filepath.Join(home, ".config", "systemd", "user", "elivagar-agy.service"))
 		return err == nil
 	case "darwin":
 		home, err := os.UserHomeDir()
@@ -101,14 +101,14 @@ func serviceInstalledForOS(goos string) bool {
 		if appData == "" {
 			return false
 		}
-		_, err := os.Stat(filepath.Join(appData, "Microsoft", "Windows", "Start Menu", "Programs", "Startup", "agy-byom.vbs"))
+		_, err := os.Stat(filepath.Join(appData, "Microsoft", "Windows", "Start Menu", "Programs", "Startup", "elivagar-agy.vbs"))
 		return err == nil
 	default:
 		return false
 	}
 }
 
-// RestartService restarts an installed agy-byom user-level background service
+// RestartService restarts an installed elivagar-agy user-level background service
 // for the current OS. When no service is installed, it returns (false, nil).
 func RestartService() (bool, error) {
 	return restartServiceForOS(runtime.GOOS)
@@ -132,18 +132,18 @@ func restartSystemdUser() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	unitPath := filepath.Join(home, ".config", "systemd", "user", "agy-byom.service")
+	unitPath := filepath.Join(home, ".config", "systemd", "user", "elivagar-agy.service")
 	if _, err := os.Stat(unitPath); err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			return false, nil
 		}
 		return false, err
 	}
-	if out, err := runServiceCmd("systemctl", "--user", "restart", "agy-byom.service"); err != nil {
+	if out, err := runServiceCmd("systemctl", "--user", "restart", "elivagar-agy.service"); err != nil {
 		if detail := formatServiceCmdOutput(out); detail != "" {
-			return false, fmt.Errorf("systemctl --user restart agy-byom.service failed (%w: %s)", err, detail)
+			return false, fmt.Errorf("systemctl --user restart elivagar-agy.service failed (%w: %s)", err, detail)
 		}
-		return false, fmt.Errorf("systemctl --user restart agy-byom.service failed: %w", err)
+		return false, fmt.Errorf("systemctl --user restart elivagar-agy.service failed: %w", err)
 	}
 	return true, nil
 }
@@ -194,7 +194,7 @@ func restartWindowsStartup() (bool, error) {
 	if appData == "" {
 		return false, nil
 	}
-	vbsPath := filepath.Join(appData, "Microsoft", "Windows", "Start Menu", "Programs", "Startup", "agy-byom.vbs")
+	vbsPath := filepath.Join(appData, "Microsoft", "Windows", "Start Menu", "Programs", "Startup", "elivagar-agy.vbs")
 	if _, err := os.Stat(vbsPath); err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			return false, nil
@@ -203,8 +203,8 @@ func restartWindowsStartup() (bool, error) {
 	}
 	// Best-effort stop the running gateway before relaunching it via the Startup
 	// launcher, so the new instance can bind port 24180. Only `serve` processes:
-	// Antigravity's hub keeps `agy-byom mcp` children alive, and killing those
-	// drops the agy-byom tools from the open IDE.
+	// Antigravity's hub keeps `elivagar-agy mcp` children alive, and killing those
+	// drops the elivagar-agy tools from the open IDE.
 	_, _ = runServiceCmd("powershell", "-NoProfile", "-NonInteractive", "-Command", windowsStopServeScript(os.Getpid()))
 	if err := startServiceCmd("wscript.exe", vbsPath); err != nil {
 		return false, fmt.Errorf("relaunch Windows Startup launcher %s: %w", vbsPath, err)
@@ -215,7 +215,7 @@ func restartWindowsStartup() (bool, error) {
 // systemdConfigDirLine renders the Environment= line that pins the gateway's
 // configuration directory inside the unit file.
 //
-// A systemd --user manager does not inherit AGY_BYOM_CONFIG_DIR exported in
+// A systemd --user manager does not inherit ELIVAGAR_AGY_CONFIG_DIR exported in
 // an interactive shell, so without this line the background gateway would
 // read a different vault than the CLI the user just configured.
 func systemdConfigDirLine() (string, error) {
@@ -231,7 +231,7 @@ func systemdConfigDirLine() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return fmt.Sprintf("Environment=\"AGY_BYOM_CONFIG_DIR=%s\"\n", value), nil
+	return fmt.Sprintf("Environment=\"ELIVAGAR_AGY_CONFIG_DIR=%s\"\n", value), nil
 }
 
 // systemdEnvValue escapes a value for a systemd Environment= assignment:
@@ -262,7 +262,7 @@ type systemdUnitState struct {
 // unreachable systemd) and every answer that is malformed or contradictory
 // leaves the state UNKNOWN, and the caller must not act on it.
 func readSystemdUnitState() (systemdUnitState, error) {
-	out, err := runServiceCmd("systemctl", "--user", "show", "agy-byom.service", "--property=ActiveState,UnitFileState,LoadState")
+	out, err := runServiceCmd("systemctl", "--user", "show", "elivagar-agy.service", "--property=ActiveState,UnitFileState,LoadState")
 	if err != nil {
 		st, parseErr := parseSystemdUnitState(string(out))
 		if parseErr == nil && st.LoadState == "not-found" {
@@ -271,11 +271,11 @@ func readSystemdUnitState() (systemdUnitState, error) {
 			// is matched on the parsed state and not on the raw text.
 			return st, nil
 		}
-		return systemdUnitState{}, fmt.Errorf("systemctl --user show agy-byom.service failed (%w: %s)", err, formatServiceCmdOutput(out))
+		return systemdUnitState{}, fmt.Errorf("systemctl --user show elivagar-agy.service failed (%w: %s)", err, formatServiceCmdOutput(out))
 	}
 	st, parseErr := parseSystemdUnitState(string(out))
 	if parseErr != nil {
-		return st, fmt.Errorf("cannot trust the answer of \"systemctl --user show agy-byom.service\": %w", parseErr)
+		return st, fmt.Errorf("cannot trust the answer of \"systemctl --user show elivagar-agy.service\": %w", parseErr)
 	}
 	return st, nil
 }
@@ -349,16 +349,16 @@ func uninstallSystemdUser(unitPath string) (string, error) {
 	var disableOut []byte
 	var disableErr error
 	if unitPresent {
-		disableOut, disableErr = runServiceCmd("systemctl", "--user", "disable", "--now", "agy-byom.service")
+		disableOut, disableErr = runServiceCmd("systemctl", "--user", "disable", "--now", "elivagar-agy.service")
 		if disableErr != nil {
-			return "", fmt.Errorf("could not stop the systemd --user unit (disable: %w: %s); %s; run \"systemctl --user disable --now agy-byom.service\" manually, then retry",
+			return "", fmt.Errorf("could not stop the systemd --user unit (disable: %w: %s); %s; run \"systemctl --user disable --now elivagar-agy.service\" manually, then retry",
 				disableErr, formatServiceCmdOutput(disableOut), kept)
 		}
 	}
 
 	state, showErr := readSystemdUnitState()
 	if showErr != nil {
-		return "", fmt.Errorf("could not confirm that the systemd --user unit was stopped (%w); %s; run \"systemctl --user disable --now agy-byom.service\" manually, then retry", showErr, kept)
+		return "", fmt.Errorf("could not confirm that the systemd --user unit was stopped (%w); %s; run \"systemctl --user disable --now elivagar-agy.service\" manually, then retry", showErr, kept)
 	}
 	if state.LoadState == "not-found" {
 		if unitPresent {
@@ -372,7 +372,7 @@ func uninstallSystemdUser(unitPath string) (string, error) {
 		switch state.ActiveState {
 		case "inactive", "failed":
 		default:
-			return "", fmt.Errorf("systemd reports no unit at %s but its state is %q/%q; check \"systemctl --user status agy-byom.service\", then retry",
+			return "", fmt.Errorf("systemd reports no unit at %s but its state is %q/%q; check \"systemctl --user status elivagar-agy.service\", then retry",
 				unitPath, state.ActiveState, state.UnitFileState)
 		}
 		switch state.UnitFileState {
@@ -381,36 +381,36 @@ func uninstallSystemdUser(unitPath string) (string, error) {
 			// there is no unit file at all - that matches the missing file
 			// on disk.
 		default:
-			return "", fmt.Errorf("systemd reports no unit at %s but its state is %q/%q; check \"systemctl --user status agy-byom.service\", then retry",
+			return "", fmt.Errorf("systemd reports no unit at %s but its state is %q/%q; check \"systemctl --user status elivagar-agy.service\", then retry",
 				unitPath, state.ActiveState, state.UnitFileState)
 		}
 		return "No systemd --user unit was installed (nothing to remove): " + unitPath, nil
 	}
 	if !unitPresent {
-		return "", fmt.Errorf("systemd still has a unit loaded for %s although its file is gone (ActiveState=%q); stop it with \"systemctl --user disable --now agy-byom.service\", then retry",
+		return "", fmt.Errorf("systemd still has a unit loaded for %s although its file is gone (ActiveState=%q); stop it with \"systemctl --user disable --now elivagar-agy.service\", then retry",
 			unitPath, state.ActiveState)
 	}
 	if state.LoadState != "loaded" {
-		return "", fmt.Errorf("the systemd --user unit is in an unknown state (LoadState=%q, disable: %s); %s; check \"systemctl --user status agy-byom.service\", then retry",
+		return "", fmt.Errorf("the systemd --user unit is in an unknown state (LoadState=%q, disable: %s); %s; check \"systemctl --user status elivagar-agy.service\", then retry",
 			state.LoadState, formatServiceCmdOutput(disableOut), kept)
 	}
 
 	switch state.ActiveState {
 	case "inactive", "failed":
 	case "active", "activating", "reloading", "deactivating":
-		return "", fmt.Errorf("the systemd --user unit is still %s (disable: %s); %s; stop it with \"systemctl --user disable --now agy-byom.service\", then retry",
+		return "", fmt.Errorf("the systemd --user unit is still %s (disable: %s); %s; stop it with \"systemctl --user disable --now elivagar-agy.service\", then retry",
 			state.ActiveState, formatServiceCmdOutput(disableOut), kept)
 	default:
-		return "", fmt.Errorf("the systemd --user unit is in an unknown state %q (disable: %s); %s; check \"systemctl --user status agy-byom.service\", then retry",
+		return "", fmt.Errorf("the systemd --user unit is in an unknown state %q (disable: %s); %s; check \"systemctl --user status elivagar-agy.service\", then retry",
 			state.ActiveState, formatServiceCmdOutput(disableOut), kept)
 	}
 	switch state.UnitFileState {
 	case "disabled":
 	case "enabled", "enabled-runtime", "static", "linked", "linked-runtime", "alias", "generated", "transient":
-		return "", fmt.Errorf("the systemd --user unit is still %s (disable: %s); %s; run \"systemctl --user disable agy-byom.service\", then retry",
+		return "", fmt.Errorf("the systemd --user unit is still %s (disable: %s); %s; run \"systemctl --user disable elivagar-agy.service\", then retry",
 			state.UnitFileState, formatServiceCmdOutput(disableOut), kept)
 	default:
-		return "", fmt.Errorf("could not confirm that the systemd --user unit is disabled (UnitFileState=%q, disable: %s); %s; check \"systemctl --user is-enabled agy-byom.service\", then retry",
+		return "", fmt.Errorf("could not confirm that the systemd --user unit is disabled (UnitFileState=%q, disable: %s); %s; check \"systemctl --user is-enabled elivagar-agy.service\", then retry",
 			state.UnitFileState, formatServiceCmdOutput(disableOut), kept)
 	}
 
@@ -473,10 +473,10 @@ func unitFileNote(unitPath string, unitPresent bool) string {
 	return "there is no unit file at " + unitPath
 }
 
-// windowsStopServeScript stops every agy-byom.exe whose command line runs the
+// windowsStopServeScript stops every elivagar-agy.exe whose command line runs the
 // serve subcommand, except the process with pid self.
 func windowsStopServeScript(self int) string {
-	return fmt.Sprintf(`Get-CimInstance Win32_Process -Filter "Name='agy-byom.exe'" | `+
+	return fmt.Sprintf(`Get-CimInstance Win32_Process -Filter "Name='elivagar-agy.exe'" | `+
 		`Where-Object { $_.ProcessId -ne %d -and $_.CommandLine -match '\sserve(\s|$)' } | `+
 		`ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`, self)
 }
@@ -509,9 +509,9 @@ func installSystemdUser(absBin string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	unitPath := filepath.Join(unitDir, "agy-byom.service")
+	unitPath := filepath.Join(unitDir, "elivagar-agy.service")
 	content := fmt.Sprintf(`[Unit]
-Description=Antigravity BYOM Local Gateway (agy-byom)
+Description=Antigravity Elivagar Local Gateway (elivagar-agy)
 After=network-online.target
 
 [Service]
@@ -535,27 +535,27 @@ WantedBy=default.target
 			"systemctl --user daemon-reload",
 			out,
 			err,
-			`ensure a systemd --user session is active or start the gateway manually with "agy-byom serve"`,
+			`ensure a systemd --user session is active or start the gateway manually with "elivagar-agy serve"`,
 		)
 	}
-	if out, err := runServiceCmd("systemctl", "--user", "enable", "agy-byom.service"); err != nil {
+	if out, err := runServiceCmd("systemctl", "--user", "enable", "elivagar-agy.service"); err != nil {
 		return "", wrapServiceCmdErr(
 			"systemd user unit",
 			unitPath,
-			"systemctl --user enable agy-byom.service",
+			"systemctl --user enable elivagar-agy.service",
 			out,
 			err,
-			`check "systemctl --user status agy-byom.service" or start the gateway manually with "agy-byom serve"`,
+			`check "systemctl --user status elivagar-agy.service" or start the gateway manually with "elivagar-agy serve"`,
 		)
 	}
-	if out, err := runServiceCmd("systemctl", "--user", "restart", "agy-byom.service"); err != nil {
+	if out, err := runServiceCmd("systemctl", "--user", "restart", "elivagar-agy.service"); err != nil {
 		return "", wrapServiceCmdErr(
 			"systemd user unit",
 			unitPath,
-			"systemctl --user restart agy-byom.service",
+			"systemctl --user restart elivagar-agy.service",
 			out,
 			err,
-			`check "systemctl --user status agy-byom.service" and "journalctl --user -u agy-byom.service", or start the gateway manually with "agy-byom serve"`,
+			`check "systemctl --user status elivagar-agy.service" and "journalctl --user -u elivagar-agy.service", or start the gateway manually with "elivagar-agy serve"`,
 		)
 	}
 	return fmt.Sprintf("Installed and enabled systemd user service at %s", unitPath), nil
@@ -574,8 +574,8 @@ func installLaunchAgent(absBin string) (string, error) {
 	if err := os.MkdirAll(logDir, 0o755); err != nil {
 		return "", err
 	}
-	logPath := filepath.Join(logDir, "agy-byom.log")
-	plistPath := filepath.Join(dir, "io.agy.byom.plist")
+	logPath := filepath.Join(logDir, "elivagar-agy.log")
+	plistPath := filepath.Join(dir, "id.elivagar.agy.plist")
 	content := buildLaunchAgentPlist(absBin, logPath)
 	// Atomic replace so a crash mid-write can never leave a truncated plist
 	// that launchd silently refuses to load at next login.
@@ -594,12 +594,12 @@ func installLaunchAgent(absBin string) (string, error) {
 			}
 			if d := formatServiceCmdOutput(loadOut); d != "" {
 				return "", fmt.Errorf(
-					"wrote LaunchAgent plist at %s (logs: %s), but launchctl failed (bootstrap: %s; load fallback: %w: %s); run \"launchctl bootstrap gui/%s %s\" from a logged-in macOS GUI session or start the gateway manually with \"agy-byom serve\"",
+					"wrote LaunchAgent plist at %s (logs: %s), but launchctl failed (bootstrap: %s; load fallback: %w: %s); run \"launchctl bootstrap gui/%s %s\" from a logged-in macOS GUI session or start the gateway manually with \"elivagar-agy serve\"",
 					plistPath, logPath, bootDesc, loadErr, d, uid, plistPath,
 				)
 			}
 			return "", fmt.Errorf(
-				"wrote LaunchAgent plist at %s (logs: %s), but launchctl failed (bootstrap: %s; load fallback: %w); run \"launchctl bootstrap gui/%s %s\" from a logged-in macOS GUI session or start the gateway manually with \"agy-byom serve\"",
+				"wrote LaunchAgent plist at %s (logs: %s), but launchctl failed (bootstrap: %s; load fallback: %w); run \"launchctl bootstrap gui/%s %s\" from a logged-in macOS GUI session or start the gateway manually with \"elivagar-agy serve\"",
 				plistPath, logPath, bootDesc, loadErr, uid, plistPath,
 			)
 		}
@@ -612,7 +612,7 @@ func buildLaunchAgentPlist(absBin, logPath string) string {
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>Label</key><string>io.agy.byom</string>
+  <key>Label</key><string>id.elivagar.agy</string>
   <key>ProgramArguments</key>
   <array>
     <string>%s</string>
@@ -636,7 +636,7 @@ func installWindowsStartup(absBin string) (string, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
-	vbsPath := filepath.Join(dir, "agy-byom.vbs")
+	vbsPath := filepath.Join(dir, "elivagar-agy.vbs")
 	content := buildWindowsStartupVBS(absBin)
 	if err := os.WriteFile(vbsPath, []byte(content), 0o644); err != nil {
 		return "", err
@@ -725,7 +725,7 @@ func uninstallLaunchAgent(plistPath string) (string, error) {
 }
 
 // launchAgentLabelFromPlist derives the launchd label from the plist file
-// name ("io.agy.byom.plist" -> "io.agy.byom") so the teardown never talks
+// name ("id.elivagar.agy.plist" -> "id.elivagar.agy") so the teardown never talks
 // about a different job than the plist it is removing.
 func launchAgentLabelFromPlist(plistPath string) string {
 	base := filepath.Base(plistPath)
@@ -836,7 +836,7 @@ func launchctlExitCode(err error) int {
 	return code
 }
 
-// LaunchAgentStatus is a read-only snapshot of the io.agy.byom LaunchAgent
+// LaunchAgentStatus is a read-only snapshot of the id.elivagar.agy LaunchAgent
 // for `doctor`. It never loads, unloads, or otherwise mutates launchd state.
 type LaunchAgentStatus struct {
 	PlistPath    string `json:"plistPath"`
@@ -901,7 +901,7 @@ func launchAgentStatus(plistPath string) LaunchAgentStatus {
 }
 
 // parseLaunchctlPrint extracts the fields doctor reports from
-// `launchctl print gui/<uid>/io.agy.byom` output.
+// `launchctl print gui/<uid>/id.elivagar.agy` output.
 //
 // Only the job's TOP-LEVEL keys are honoured: launchctl nests subsections
 // (for example "endpoints = { ... }") whose keys would otherwise overwrite

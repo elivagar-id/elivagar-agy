@@ -522,8 +522,8 @@ func TestUpdateApplyForceReinstallAndDetachedHelperArgs(t *testing.T) {
 	srv := New(store, telemetry.NewStore(filepath.Join(dir, "data")))
 	srv.serviceInstalledFn = func() bool { return true }
 
-	stagedPath := filepath.Join(dir, ".agy-byom-stage-123")
-	targetPath := filepath.Join(dir, "agy-byom")
+	stagedPath := filepath.Join(dir, ".elivagar-agy-stage-123")
+	targetPath := filepath.Join(dir, "elivagar-agy")
 	var gotOpts version.ApplyOptions
 	var gotExe string
 	var gotArgs []string
@@ -534,7 +534,7 @@ func TestUpdateApplyForceReinstallAndDetachedHelperArgs(t *testing.T) {
 			CurrentVersion: version.Version,
 			LatestVersion:  version.Version,
 			TargetVersion:  version.Version,
-			ReleaseURL:     "https://github.com/minhdevtry/agy-byom/releases/tag/v" + version.Version,
+			ReleaseURL:     "https://github.com/elivagar-id/elivagar-agy/releases/tag/v" + version.Version,
 			Repo:           opts.Repo,
 			StagedPath:     stagedPath,
 			BinaryPath:     targetPath,
@@ -722,7 +722,7 @@ const ctx = {
   fetch: async (url, opts) => {
     apiCalls.push({ url, method: opts.method, body: opts.body ? JSON.parse(opts.body) : null });
     if (url === '/api/update/apply') return { ok: true, status: 200, json: async () => ({ ok: true, applying: true, targetVersion: '9.9.9' }) };
-    if (url === '/api/update/status') return { ok: true, status: 200, json: async () => ({ ok: true, currentVersion: '1.5.1', officialRepo: 'minhdevtry/agy-byom', build: { origin: 'release', vcsRevision: 'abcdef1234' }, inProgress: false }) };
+    if (url === '/api/update/status') return { ok: true, status: 200, json: async () => ({ ok: true, currentVersion: '1.5.1', officialRepo: 'elivagar-id/elivagar-agy', build: { origin: 'release', vcsRevision: 'abcdef1234' }, inProgress: false }) };
     return { ok: true, status: 200, json: async () => ({}) };
   },
 };
@@ -731,7 +731,7 @@ ctx.confirmAction = async () => confirmNext;
 const { state, renderRoutingForm, collectRoutingAndSync, renderUpdateStatusLine, applyUpdate } = ctx.test;
 
 state.config = { providers: [], routing: {}, guardrails: {}, server: {}, antigravity: {}, update: { mode: 'off', checkIntervalHours: 24 } };
-state.updateStatus = { ok: true, currentVersion: '1.5.1', officialRepo: 'minhdevtry/agy-byom', build: { origin: 'release', vcsRevision: 'abcdef1234' }, inProgress: false };
+state.updateStatus = { ok: true, currentVersion: '1.5.1', officialRepo: 'elivagar-id/elivagar-agy', build: { origin: 'release', vcsRevision: 'abcdef1234' }, inProgress: false };
 renderRoutingForm();
 assert.strictEqual(elements['#update-mode'].value, 'off');
 assert.strictEqual(String(elements['#update-interval-hours'].value), '24');
@@ -744,7 +744,7 @@ assert.strictEqual(state.config.update.checkIntervalHours, 12);
 
 renderUpdateStatusLine({ currentVersion: '1.5.1', latestVersion: '9.9.9', updateAvailable: true, releaseUrl: 'https://example.test/v9.9.9' });
 assert.strictEqual(elements['#update-version-badge'].textContent, 'v1.5.1');
-assert.ok(elements['#update-build-meta'].textContent.includes('release') && elements['#update-build-meta'].textContent.includes('abcdef1') && elements['#update-build-meta'].textContent.includes('minhdevtry/agy-byom'));
+assert.ok(elements['#update-build-meta'].textContent.includes('release') && elements['#update-build-meta'].textContent.includes('abcdef1') && elements['#update-build-meta'].textContent.includes('elivagar-id/elivagar-agy'));
 
 (async () => {
   // Cancelled confirmAction must NOT call /api/update/apply.

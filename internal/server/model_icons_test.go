@@ -170,7 +170,7 @@ func TestModelIconDetailsAndCatalogInjection(t *testing.T) {
 		},
 	}
 
-	InjectBYOMModelsIntoCatalog(doc, cfg)
+	InjectElivagarModelsIntoCatalog(doc, cfg)
 	models := doc["models"].(map[string]any)
 	entry, ok := models["byom/deepseek-v4.1-flash-high"].(map[string]any)
 	if !ok {

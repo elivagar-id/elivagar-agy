@@ -142,7 +142,7 @@ func TestCloudCodeFetchAvailableModelsInjection(t *testing.T) {
 	}
 }
 
-func TestCloudCodeListExperimentsInjectsBYOMExecutors(t *testing.T) {
+func TestCloudCodeListExperimentsInjectsElivagarExecutors(t *testing.T) {
 	mockCC := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/v1internal:listExperiments" {
 			http.Error(w, "not found", http.StatusNotFound)
@@ -226,7 +226,7 @@ func TestCloudCodeListExperimentsInjectsBYOMExecutors(t *testing.T) {
 	}
 }
 
-func TestAICodeFetchConfigInjectsBYOMExecutors(t *testing.T) {
+func TestAICodeFetchConfigInjectsElivagarExecutors(t *testing.T) {
 	mockAI := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet || r.URL.Path != "/v1alpha:fetchConfig" {
 			http.Error(w, "not found", http.StatusNotFound)
@@ -466,10 +466,10 @@ func TestUnlockOrchestratorPlaceholderInjection(t *testing.T) {
 		return strings.Join(roles.Orchestrators, ","), strings.Join(roles.Executors, ",")
 	}
 
-	// Off (default): no placeholder; BYOM appended after native role keys.
+	// Off (default): no placeholder; Elivagar appended after native role keys.
 	cfg.Antigravity.UnlockOrchestrator = false
 	doc := newDoc()
-	InjectBYOMModelsIntoCatalog(doc, cfg)
+	InjectElivagarModelsIntoCatalog(doc, cfg)
 	if _, ok := doc["models"].(map[string]any)["gemini-pro-orchestrator"]; ok {
 		t.Fatalf("placeholder injected while unlock disabled")
 	}
@@ -478,12 +478,12 @@ func TestUnlockOrchestratorPlaceholderInjection(t *testing.T) {
 		t.Fatalf("expected native-first roles when disabled, got orch=%s exec=%s", orch, exec)
 	}
 
-	// On: enabled placeholder backed by the BYOM model; its advertised capabilities
+	// On: enabled placeholder backed by the Elivagar model; its advertised capabilities
 	// must match the backing model, not hard-coded native-model defaults.
 	cfg.Antigravity.UnlockOrchestrator = true
 	cfg.Routing.MultimodalAutoRoute = false
 	doc = newDoc()
-	InjectBYOMModelsIntoCatalog(doc, cfg)
+	InjectElivagarModelsIntoCatalog(doc, cfg)
 	ph, ok := doc["models"].(map[string]any)["gemini-pro-orchestrator"].(map[string]any)
 	if !ok {
 		t.Fatalf("placeholder missing while unlock enabled")
@@ -509,7 +509,7 @@ func TestUnlockOrchestratorPlaceholderInjection(t *testing.T) {
 	}
 	orch, exec = decodeRoles(t, injectOrchestratorRolesFlagList(rolesFlag(), cfg))
 	if orch != "byom/qwen4-max,gemini-4-neon" || exec != "byom/qwen4-max,gemini-4-hydrogen" {
-		t.Fatalf("expected BYOM-first roles when enabled, got orch=%s exec=%s", orch, exec)
+		t.Fatalf("expected Elivagar-first roles when enabled, got orch=%s exec=%s", orch, exec)
 	}
 }
 
@@ -531,14 +531,14 @@ func TestExtraOrchestratorsInjectsNativeModel(t *testing.T) {
 		t.Fatalf("unmarshal roles: %v", err)
 	}
 	if got := strings.Join(roles.Orchestrators, ","); got != "gemini-4-neon,gemini-4-hydrogen" {
-		t.Fatalf("expected extra orchestrator appended even without BYOM providers, got %s", got)
+		t.Fatalf("expected extra orchestrator appended even without Elivagar providers, got %s", got)
 	}
 }
 
-// On Windows the gateway owns CLOUD_CODE_URL before the first BYOM model
+// On Windows the gateway owns CLOUD_CODE_URL before the first Elivagar model
 // exists, so with no model configured Antigravity's native traffic must reach
-// Google exactly as it would without agy-byom.
-func TestCloudCodeNativeTrafficUntouchedWithoutBYOMModels(t *testing.T) {
+// Google exactly as it would without elivagar-agy.
+func TestCloudCodeNativeTrafficUntouchedWithoutElivagarModels(t *testing.T) {
 	const native = `{"models":{"gemini-4-hydrogen-high":{"model":"MODEL_PLACEHOLDER_M1","displayName":"Gemini 4 Hydrogen (High)"}}}`
 	const chatReply = "data: {\"response\":{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"hi\"}]}}]}}\n\n"
 	chatBody := []byte(`{"model":"gemini-4-hydrogen-high","request":{"contents":[{"role":"user","parts":[{"text":"hi"}]}]}}`)
@@ -594,7 +594,7 @@ func TestCloudCodeNativeTrafficUntouchedWithoutBYOMModels(t *testing.T) {
 		t.Fatalf("catalog status=%d body=%s err=%v", status, out, err)
 	}
 	if status != http.StatusOK || !reflect.DeepEqual(got, want) {
-		t.Fatalf("with no BYOM model the native catalog must pass unchanged: status=%d got=%s", status, out)
+		t.Fatalf("with no Elivagar model the native catalog must pass unchanged: status=%d got=%s", status, out)
 	}
 
 	status, out = post("/v1internal:streamGenerateContent?alt=sse", chatBody)
@@ -697,7 +697,7 @@ func TestGRPCUpstreamsRouteAICodeServicesToAICode(t *testing.T) {
 	}
 }
 
-func TestInjectBYOMModelsRespectsDefaultEffort(t *testing.T) {
+func TestInjectElivagarModelsRespectsDefaultEffort(t *testing.T) {
 	cfg := config.DefaultConfig()
 	cfg.Providers = []config.ProviderConfig{{
 		ID:      "gemini-api",
@@ -729,7 +729,7 @@ func TestInjectBYOMModelsRespectsDefaultEffort(t *testing.T) {
 		},
 		"agentModelSorts": []any{},
 	}
-	InjectBYOMModelsIntoCatalog(doc, cfg)
+	InjectElivagarModelsIntoCatalog(doc, cfg)
 
 	grouped := doc["groupedModels"].(map[string]any)
 	entry := grouped["byom/gemini-3.8-flash"].(map[string]any)
@@ -779,7 +779,7 @@ func TestUnlockOrchestratorUnifiedCatalogFeatures(t *testing.T) {
 		}},
 	}
 
-	InjectBYOMModelsIntoCatalog(doc, cfg)
+	InjectElivagarModelsIntoCatalog(doc, cfg)
 	models := doc["models"].(map[string]any)
 	grouped := doc["groupedModels"].(map[string]any)
 
@@ -807,11 +807,11 @@ func TestUnlockOrchestratorUnifiedCatalogFeatures(t *testing.T) {
 		t.Fatalf("unexpected gemini-pro-orchestrator placeholder: %+v", models["gemini-pro-orchestrator"])
 	}
 
-	// Clean reinjection when UnlockOrchestrator is disabled removes BYOM-owned placeholder.
+	// Clean reinjection when UnlockOrchestrator is disabled removes Elivagar-owned placeholder.
 	cfg.Antigravity.UnlockOrchestrator = false
-	InjectBYOMModelsIntoCatalog(doc, cfg)
+	InjectElivagarModelsIntoCatalog(doc, cfg)
 	if _, exists := models["gemini-pro-orchestrator"]; exists {
-		t.Fatalf("BYOM-owned gemini-pro-orchestrator survived UnlockOrchestrator=false reinjection")
+		t.Fatalf("Elivagar-owned gemini-pro-orchestrator survived UnlockOrchestrator=false reinjection")
 	}
 	sorts := doc["agentModelSorts"].([]any)[0].(map[string]any)["groups"].([]any)[0].(map[string]any)["modelIds"].([]any)
 	for _, id := range sorts {
@@ -952,7 +952,7 @@ func TestCatalogCheckpointerExperimentMatchesContextWindow(t *testing.T) {
 		"agentModelSorts": []any{},
 	}
 
-	InjectBYOMModelsIntoCatalog(doc, cfg)
+	InjectElivagarModelsIntoCatalog(doc, cfg)
 	models := doc["models"].(map[string]any)
 
 	if _, mutated := models["gemini-4-neon-xhigh"].(map[string]any)["modelExperiments"]; mutated {
@@ -1074,7 +1074,7 @@ func TestCatalogCheckpointerInheritsUpstreamTemplate(t *testing.T) {
 			"agentModelSorts": []any{},
 		}
 
-		InjectBYOMModelsIntoCatalog(doc, baseCfg(500000))
+		InjectElivagarModelsIntoCatalog(doc, baseCfg(500000))
 		models := doc["models"].(map[string]any)
 		entry, exps, parsed := parseCatalogCheckpointer(t, models, "byom/gpt-6.2-sol")
 
@@ -1095,16 +1095,16 @@ func TestCatalogCheckpointerInheritsUpstreamTemplate(t *testing.T) {
 			t.Errorf("camelCase duplicate maxTokenLimit survived alongside max_token_limit: %+v", parsed)
 		}
 		if _, leaked := parsed["context_window"]; leaked {
-			t.Errorf("upstream context_window leaked into BYOM checkpointer: %+v", parsed)
+			t.Errorf("upstream context_window leaked into Elivagar checkpointer: %+v", parsed)
 		}
 		if parsed["checkpoint_model"] != entry["model"] {
-			t.Errorf("checkpoint_model = %v, want BYOM slot %v", parsed["checkpoint_model"], entry["model"])
+			t.Errorf("checkpoint_model = %v, want Elivagar slot %v", parsed["checkpoint_model"], entry["model"])
 		}
 		if parsed["session_summary_prompt_override"] != "" {
 			t.Errorf("session_summary_prompt_override = %v, want empty string", parsed["session_summary_prompt_override"])
 		}
 		if _, copiedVariant := exps["CASCADE_USE_EXPERIMENT_CHECKPOINTER/claude-1m_840"]; copiedVariant {
-			t.Errorf("variant experiment key should not be copied onto BYOM model: %+v", exps)
+			t.Errorf("variant experiment key should not be copied onto Elivagar model: %+v", exps)
 		}
 
 		// Native entry must remain untouched.
@@ -1113,8 +1113,8 @@ func TestCatalogCheckpointerInheritsUpstreamTemplate(t *testing.T) {
 			t.Fatalf("native checkpointer stringValue mutated")
 		}
 
-		// Re-injecting with a smaller ContextWindow updates max_token_limit without reading stale BYOM state.
-		InjectBYOMModelsIntoCatalog(doc, baseCfg(300000))
+		// Re-injecting with a smaller ContextWindow updates max_token_limit without reading stale Elivagar state.
+		InjectElivagarModelsIntoCatalog(doc, baseCfg(300000))
 		_, _, updated := parseCatalogCheckpointer(t, models, "byom/gpt-6.2-sol")
 		if updated["max_token_limit"] != "300000" || updated["full_async"] != true {
 			t.Fatalf("re-injected checkpointer = %+v, want max_token_limit=300000 and full_async=true", updated)
@@ -1150,7 +1150,7 @@ func TestCatalogCheckpointerInheritsUpstreamTemplate(t *testing.T) {
 			"agentModelSorts": []any{},
 		}
 
-		InjectBYOMModelsIntoCatalog(doc, baseCfg(500000))
+		InjectElivagarModelsIntoCatalog(doc, baseCfg(500000))
 		models := doc["models"].(map[string]any)
 		entry, _, parsed := parseCatalogCheckpointer(t, models, "byom/gpt-6.2-sol")
 		if parsed["max_overhead_ratio"] != "0.18" || parsed["moving_window_size"] != float64(12) {
@@ -1162,7 +1162,7 @@ func TestCatalogCheckpointerInheritsUpstreamTemplate(t *testing.T) {
 	})
 }
 
-func TestCloudCodeCheckpointerOnlyInBYOMCatalog(t *testing.T) {
+func TestCloudCodeCheckpointerOnlyInElivagarCatalog(t *testing.T) {
 	mock := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {
@@ -1248,7 +1248,7 @@ func TestCloudCodeCheckpointerOnlyInBYOMCatalog(t *testing.T) {
 		}
 		byomEntry, _, byomCP := parseCatalogCheckpointer(t, models, "byom/custom")
 		if byomCP["max_token_limit"] != "500000" || byomCP["checkpoint_model"] != byomEntry["model"] {
-			t.Fatalf("BYOM checkpointer = %+v, want max_token_limit=500000 and checkpoint_model=%v", byomCP, byomEntry["model"])
+			t.Fatalf("Elivagar checkpointer = %+v, want max_token_limit=500000 and checkpoint_model=%v", byomCP, byomEntry["model"])
 		}
 	}
 }

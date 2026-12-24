@@ -36,7 +36,7 @@ trap 'rm -rf "${WORK}"' EXIT
 # Extract the checksum block verbatim. Markers are the existing lines in
 # get.sh; if either disappears the test fails loudly instead of silently
 # testing nothing.
-BEGIN_MARK='if \[\[ "\${AGY_BYOM_SKIP_CHECKSUM:-}" == "1" \]\]; then'
+BEGIN_MARK='if \[\[ "\${ELIVAGAR_AGY_SKIP_CHECKSUM:-}" == "1" \]\]; then'
 END_MARK='say "✓ Checksum verified"'
 awk "/${BEGIN_MARK}/,/^  fi\$/" "${GET_SH}" > "${WORK}/block.sh"
 grep -q 'sha256sum' "${WORK}/block.sh" \
@@ -84,7 +84,7 @@ else
 fi
 
 printf 'dummy release binary\n' > "${WORK}/payload"
-ASSET="agy-byom-test-amd64"
+ASSET="elivagar-agy-test-amd64"
 if [[ "${HAVE_SHA256SUM}" == 1 ]]; then
   GOOD_SUM="$(sha256sum "${WORK}/payload" | awk '{print $1}')"
 else

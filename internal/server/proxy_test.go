@@ -41,7 +41,7 @@ func TestServerOutboundProxyAndHotReload(t *testing.T) {
 	}))
 	defer proxy2.Close()
 
-	cfgPath := filepath.Join(home, ".config", "agy-byom", "config.json")
+	cfgPath := filepath.Join(home, ".config", "elivagar-agy", "config.json")
 	store, err := config.NewStore(cfgPath)
 	if err != nil {
 		t.Fatal(err)
@@ -51,7 +51,7 @@ func TestServerOutboundProxyAndHotReload(t *testing.T) {
 	if err := store.Save(cfg); err != nil {
 		t.Fatal(err)
 	}
-	tel := telemetry.NewStore(filepath.Join(home, ".config", "agy-byom", "data"))
+	tel := telemetry.NewStore(filepath.Join(home, ".config", "elivagar-agy", "data"))
 	srv := New(store, tel)
 
 	// 1. Outbound request routes via proxy1.
@@ -97,7 +97,7 @@ func TestServerGetConfigMasksProxyPasswordAndReloadEndpointRefreshes(t *testing.
 	home := t.TempDir()
 	isolateServerTestUserEnv(t, home)
 
-	cfgPath := filepath.Join(home, ".config", "agy-byom", "config.json")
+	cfgPath := filepath.Join(home, ".config", "elivagar-agy", "config.json")
 	store, err := config.NewStore(cfgPath)
 	if err != nil {
 		t.Fatal(err)
@@ -107,7 +107,7 @@ func TestServerGetConfigMasksProxyPasswordAndReloadEndpointRefreshes(t *testing.
 	if err := store.Save(cfg); err != nil {
 		t.Fatal(err)
 	}
-	tel := telemetry.NewStore(filepath.Join(home, ".config", "agy-byom", "data"))
+	tel := telemetry.NewStore(filepath.Join(home, ".config", "elivagar-agy", "data"))
 	srv := New(store, tel)
 
 	getReq := httptest.NewRequest(http.MethodGet, "http://127.0.0.1:24180/api/v1/config", nil)
@@ -151,7 +151,7 @@ func TestServerGetConfigMasksProxyPasswordAndReloadEndpointRefreshes(t *testing.
 func TestServerHTTPClientHonorsProxyEnvWhenUnset(t *testing.T) {
 	// Go's net/http caches process proxy environment variables once via sync.Once,
 	// so run the server client probe in an isolated subprocess.
-	const child = "AGY_BYOM_TEST_SERVER_PROXY_ENV_CHILD"
+	const child = "ELIVAGAR_AGY_TEST_SERVER_PROXY_ENV_CHILD"
 	if os.Getenv(child) != "1" {
 		var mu sync.Mutex
 		var hits []string
@@ -190,12 +190,12 @@ func TestServerHTTPClientHonorsProxyEnvWhenUnset(t *testing.T) {
 
 	home := t.TempDir()
 	isolateServerTestUserEnv(t, home)
-	cfgPath := filepath.Join(home, ".config", "agy-byom", "config.json")
+	cfgPath := filepath.Join(home, ".config", "elivagar-agy", "config.json")
 	store, err := config.NewStore(cfgPath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	tel := telemetry.NewStore(filepath.Join(home, ".config", "agy-byom", "data"))
+	tel := telemetry.NewStore(filepath.Join(home, ".config", "elivagar-agy", "data"))
 	srv := New(store, tel)
 
 	resp, err := srv.httpClient.Post("http://cloudcode.example.invalid/v1internal:loadCodeAssist", "application/json", strings.NewReader("{}"))

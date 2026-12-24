@@ -65,7 +65,7 @@ type Store struct {
 
 // DefaultConfigDir returns an OS-native per-user config directory.
 func DefaultConfigDir() (string, error) {
-	if env := strings.TrimSpace(os.Getenv("AGY_BYOM_CONFIG_DIR")); env != "" {
+	if env := strings.TrimSpace(os.Getenv("ELIVAGAR_AGY_CONFIG_DIR")); env != "" {
 		return env, nil
 	}
 	dir, err := os.UserConfigDir()
@@ -76,7 +76,7 @@ func DefaultConfigDir() (string, error) {
 		}
 		dir = filepath.Join(home, ".config")
 	}
-	return filepath.Join(dir, "agy-byom"), nil
+	return filepath.Join(dir, "elivagar-agy"), nil
 }
 
 // DefaultConfigPath returns the path to the 0600 config vault file.

@@ -403,7 +403,7 @@ func ValidateListenHost(host string) error {
 	if ip != nil && ip.IsLoopback() {
 		return nil
 	}
-	return fmt.Errorf("server.host %q rejected: agy-byom only binds to loopback (127.0.0.1 / ::1 / localhost)", host)
+	return fmt.Errorf("server.host %q rejected: elivagar-agy only binds to loopback (127.0.0.1 / ::1 / localhost)", host)
 }
 
 // ValidateUpstreamURL prevents SSRF and accidental plaintext key leakage.

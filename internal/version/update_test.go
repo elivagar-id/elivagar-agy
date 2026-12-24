@@ -223,7 +223,7 @@ func TestCheckLatestUsesGitHubHeaders(t *testing.T) {
 	defer srv.Close()
 
 	CheckLatest(context.Background(), srv.Client(), srv.URL, "1.4.1")
-	if !strings.Contains(gotUA, "agy-byom/1.4.1") {
+	if !strings.Contains(gotUA, "elivagar-agy/1.4.1") {
 		t.Fatalf("unexpected User-Agent %q", gotUA)
 	}
 	if gotAccept != "application/vnd.github+json" {
@@ -421,7 +421,7 @@ func TestUpdateCheckerStartBackgroundDisabledDoesNothing(t *testing.T) {
 
 func TestNormalizeRepo(t *testing.T) {
 	valid := []string{
-		"minhdevtry/agy-byom",
+		"elivagar-id/elivagar-agy",
 		"Owner_1/Repo-2.0",
 		"a/b",
 		"org.name/pkg_name",

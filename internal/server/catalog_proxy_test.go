@@ -61,7 +61,7 @@ func TestCatalogPrefixCollisionRoutesToExactProviderOverHTTP(t *testing.T) {
 		{ID: "other", Name: "Other", Enabled: true, API: "openai-compatible", BaseURL: other.URL, AuthType: "bearer", APIKey: config.NewSecret("other-key"), Models: []config.ModelConfig{{ID: "foo", Alias: "other-foo", Name: "Other Foo", Enabled: true}}},
 	}
 	catalog := map[string]any{"models": map[string]any{}}
-	InjectBYOMModelsIntoCatalog(catalog, cfg)
+	InjectElivagarModelsIntoCatalog(catalog, cfg)
 	entry := catalog["models"].(map[string]any)["byom/first-foo"].(map[string]any)
 	model := strings.TrimPrefix(entry["modelUrl"].(string), "gemini-api://")
 
@@ -137,7 +137,7 @@ func TestCatalogURLSpecialModelIDsRoundTripOverHTTP(t *testing.T) {
 			defer ts.Close()
 
 			catalog := map[string]any{"models": map[string]any{}}
-			InjectBYOMModelsIntoCatalog(catalog, persisted)
+			InjectElivagarModelsIntoCatalog(catalog, persisted)
 			var modelURL string
 			for _, raw := range catalog["models"].(map[string]any) {
 				entry, ok := raw.(map[string]any)

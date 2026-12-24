@@ -236,7 +236,7 @@ func TestExplicitProxyNoProxy(t *testing.T) {
 func TestProxyEnvironmentFallback(t *testing.T) {
 	// Go caches process proxy variables on first use. Start a fresh test process
 	// so this test is independent of execution order and the caller's settings.
-	const child = "AGY_BYOM_TEST_PROXY_ENV_CHILD"
+	const child = "ELIVAGAR_AGY_TEST_PROXY_ENV_CHILD"
 	if os.Getenv(child) != "1" {
 		t.Setenv(child, "1")
 		t.Setenv("HTTP_PROXY", "http://http-proxy.example.test:8080")

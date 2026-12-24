@@ -41,8 +41,8 @@ func hiddenPoolConfig() config.Config {
 }
 
 // A hidden model must not be planned into the Antigravity catalog.
-func TestPlanBYOMCatalogModelsSkipsHidden(t *testing.T) {
-	plans := planBYOMCatalogModels(hiddenPoolConfig(), false, map[string]bool{})
+func TestPlanElivagarCatalogModelsSkipsHidden(t *testing.T) {
+	plans := planElivagarCatalogModels(hiddenPoolConfig(), false, map[string]bool{})
 	if len(plans) != 1 {
 		t.Fatalf("expected 1 planned catalog model, got %d", len(plans))
 	}

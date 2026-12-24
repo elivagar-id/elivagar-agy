@@ -20,14 +20,14 @@ import (
 //
 //   - "jetski.cloudCodeUrl"          → passed as --cloud_code_endpoint, so the
 //     IDE model catalog (fetchAvailableModels) flows through the local gateway
-//     and BYOM models appear in the IDE model picker next to native models.
+//     and Elivagar models appear in the IDE model picker next to native models.
 //   - "codeiumDev.languageServerEnv" → merged into the language server process
 //     environment; GEMINI_API_KEY + GOOGLE_GEMINI_BASE_URL make the IDE's
 //     gemini-api:// custom model client talk to the local gateway.
 //   - "codeiumDev.disableOneLS" → true. The IDE's default "One LS" mode spawns
 //     the language server from the MAIN process, which ignores
 //     languageServerEnv entirely (env = process.env + shell env only), so the
-//     Gemini client gets no API key and BYOM chats fail with
+//     Gemini client gets no API key and Elivagar chats fail with
 //     "api key is required for Google AI backend". Disabling One LS makes the
 //     extension host spawn the LS itself, which DOES merge languageServerEnv.
 //
@@ -36,22 +36,22 @@ import (
 // the managed leaves in place and keeps every comment, trailing comma and
 // indentation of the rest of the file.
 //
-// Ownership is explicit. The value agy-byom replaces is recorded in an
+// Ownership is explicit. The value elivagar-agy replaces is recorded in an
 // ownership sidecar next to the settings file, so a rollback restores exactly
-// what agy-byom owns. A value the user owns - their own env URL, their own
+// what elivagar-agy owns. A value the user owns - their own env URL, their own
 // certificate, their own API key - is never touched and never stored.
 const (
 	ideCloudCodeURLKey = "jetski.cloudCodeUrl"
 	ideLSEnvKey        = "codeiumDev.languageServerEnv"
 	ideDisableOneLSKey = "codeiumDev.disableOneLS"
-	ideLocalAPIKey     = "agy-byom-local"
+	ideLocalAPIKey     = "elivagar-agy-local"
 	// ideBackupSuffix is appended to the settings path for the one-time
 	// exact backup of the original file.
-	ideBackupSuffix = ".agy-byom.bak"
+	ideBackupSuffix = ".elivagar-agy.bak"
 )
 
 // The state of the IDE user settings file, for machine-readable consumers.
-// The state is the answer to "what will agy-byom do with this file?".
+// The state is the answer to "what will elivagar-agy do with this file?".
 const (
 	// IDESettingsStateMissing: the settings file does not exist. The sync
 	// creates it.
@@ -59,7 +59,7 @@ const (
 	// IDESettingsStateUnreadable: the file exists but cannot be read.
 	IDESettingsStateUnreadable = "unreadable"
 	// IDESettingsStateMalformed: the file exists but cannot be parsed, or
-	// its shape is unusable. agy-byom does not modify such a file.
+	// its shape is unusable. elivagar-agy does not modify such a file.
 	IDESettingsStateMalformed = "malformed"
 	// IDESettingsStateInSync: the file exists and carries the gateway
 	// values.
@@ -68,10 +68,10 @@ const (
 	// gateway values.
 	IDESettingsStateNotInSync = "not-in-sync"
 	// IDESettingsStateUserOverride: the user set their own value for a leaf
-	// agy-byom manages. It is a warning, not a silent failure.
+	// elivagar-agy manages. It is a warning, not a silent failure.
 	IDESettingsStateUserOverride = "user-override"
 	// IDESettingsStateStateCorrupt: the ownership sidecar exists but cannot
-	// be read. agy-byom does not know what it owns then, so it does not
+	// be read. elivagar-agy does not know what it owns then, so it does not
 	// touch the settings file.
 	IDESettingsStateStateCorrupt = "state-corrupt"
 )
@@ -80,7 +80,7 @@ type IDESyncStatus struct {
 	Installed      bool   `json:"installed"`      // IDE user-data dir detected on this machine
 	SettingsPath   string `json:"settingsPath"`   // resolved settings.json path ("" when unknown)
 	SettingsExists bool   `json:"settingsExists"` // settings.json file present
-	BackupExists   bool   `json:"backupExists"`   // .agy-byom.bak present
+	BackupExists   bool   `json:"backupExists"`   // .elivagar-agy.bak present
 	InSync         bool   `json:"inSync"`         // both keys point at this gateway
 	CloudCodeURL   string `json:"cloudCodeUrl"`   // desired gateway endpoint
 	Note           string `json:"note,omitempty"` // human-readable caveat (parse error, custom path, ...)
@@ -91,20 +91,20 @@ type IDESyncStatus struct {
 	// value the user set on purpose.
 	//
 	// RepairBlocked and StateCorrupt win over SettingsState: a consumer
-	// that wants to know whether agy-byom may touch the file must look at
+	// that wants to know whether elivagar-agy may touch the file must look at
 	// them first. A corrupt ownership sidecar is reported as
 	// IDESettingsStateStateCorrupt, never as a healthy file.
 	SettingsState string `json:"settingsState"`
 	// RepairBlocked is true when the settings file exists but must not be
 	// rewritten automatically: it cannot be read, cannot be parsed, or has a
-	// shape agy-byom does not understand.
+	// shape elivagar-agy does not understand.
 	RepairBlocked bool `json:"repairBlocked,omitempty"`
-	// UserOverride is true when the user owns the value of a leaf agy-byom
+	// UserOverride is true when the user owns the value of a leaf elivagar-agy
 	// would otherwise set. The sync leaves it alone and says so.
 	UserOverride bool `json:"userOverride,omitempty"`
 	// UserOverrideKeys lists the leaves the user owns.
 	UserOverrideKeys []string `json:"userOverrideKeys,omitempty"`
-	// OwnedKeys lists the leaves agy-byom owns, according to the ownership
+	// OwnedKeys lists the leaves elivagar-agy owns, according to the ownership
 	// sidecar.
 	OwnedKeys []string `json:"ownedKeys,omitempty"`
 	// StatePath is the path of the ownership sidecar.
@@ -113,11 +113,11 @@ type IDESyncStatus struct {
 	StateExists bool `json:"stateExists,omitempty"`
 	// StateCorrupt reports an ownership sidecar that cannot be read. The
 	// sync does not touch the settings file in that case: the sidecar is the
-	// only record of what agy-byom owns.
+	// only record of what elivagar-agy owns.
 	StateCorrupt bool `json:"stateCorrupt,omitempty"`
 	// GatewayValueLeft is true when a managed leaf still carries a value of
-	// agy-byom's - the gateway URL, the local key sentinel or the agy-byom
-	// CA bundle - that agy-byom does not own. After a cleanup this is what
+	// elivagar-agy's - the gateway URL, the local key sentinel or the elivagar-agy
+	// CA bundle - that elivagar-agy does not own. After a cleanup this is what
 	// was left behind; while the sync is active it is the state of the file.
 	// The SettingsState alone cannot say this: a file that carries nothing
 	// of ours is "not in sync", and a file that still points at the gateway
@@ -183,18 +183,18 @@ func ResolveIDESettingsPath(cfg config.Config) string {
 type ideSyncMode int
 
 const (
-	// ideModeOff: nothing to manage (no BYOM model, no orchestrator).
+	// ideModeOff: nothing to manage (no Elivagar model, no orchestrator).
 	ideModeOff ideSyncMode = iota
 	// ideModeOrchestrator: the gateway URL only.
 	ideModeOrchestrator
-	// ideModeBYOM: the gateway URL and the language server env.
-	ideModeBYOM
+	// ideModeElivagar: the gateway URL and the language server env.
+	ideModeElivagar
 )
 
 // ideModeFor reports what the sync has to manage for this configuration.
 func ideModeFor(cfg config.Config) ideSyncMode {
-	if hasEnabledBYOMModels(cfg) {
-		return ideModeBYOM
+	if hasEnabledElivagarModels(cfg) {
+		return ideModeElivagar
 	}
 	if cfg.Antigravity.UnlockOrchestrator || len(cfg.Antigravity.ExtraOrchestrators) > 0 {
 		return ideModeOrchestrator
@@ -210,7 +210,7 @@ func ideDesiredValues(cfg config.Config, mode ideSyncMode) map[ideLeafID]string 
 	}
 	base := EndpointBase(cfg)
 	out[ideLeafCloudCodeURL] = ideJSONCQuote(base)
-	if mode != ideModeBYOM {
+	if mode != ideModeElivagar {
 		return out
 	}
 	out[ideLeafDisableOneLS] = "true"
@@ -223,11 +223,11 @@ func ideDesiredValues(cfg config.Config, mode ideSyncMode) map[ideLeafID]string 
 }
 
 // ideRequiredLeaves returns the leaves that must carry the gateway values for
-// the IDE to count as in sync. The model leaves only matter when a BYOM model
+// the IDE to count as in sync. The model leaves only matter when a Elivagar model
 // is active; the gateway URL matters in every mode that needs the gateway.
 func ideRequiredLeaves(mode ideSyncMode) []ideLeafID {
 	switch mode {
-	case ideModeBYOM:
+	case ideModeElivagar:
 		return []ideLeafID{ideLeafCloudCodeURL, ideLeafDisableOneLS, ideLeafEnvAPIKey, ideLeafEnvBaseURL}
 	case ideModeOrchestrator:
 		return []ideLeafID{ideLeafCloudCodeURL}
@@ -235,7 +235,7 @@ func ideRequiredLeaves(mode ideSyncMode) []ideLeafID {
 	return nil
 }
 
-// ideModelLeaves returns the leaves that only matter for the BYOM models.
+// ideModelLeaves returns the leaves that only matter for the Elivagar models.
 func ideModelLeaves() []ideLeafID {
 	return []ideLeafID{ideLeafDisableOneLS, ideLeafEnvAPIKey, ideLeafEnvBaseURL, ideLeafEnvCertFile}
 }
@@ -261,8 +261,8 @@ func ideCertBundlePath() string {
 	return bundle
 }
 
-// ideLeafOursLike reports whether the current value of a leaf is one agy-byom
-// wrote, so agy-byom may take it over. A value the user owns is never taken
+// ideLeafOursLike reports whether the current value of a leaf is one elivagar-agy
+// wrote, so elivagar-agy may take it over. A value the user owns is never taken
 // over: an arbitrary localhost URL, a real API key and a user certificate all
 // stay untouched.
 func ideLeafOursLike(id ideLeafID, current, base string) bool {
@@ -280,7 +280,7 @@ func ideLeafOursLike(id ideLeafID, current, base string) bool {
 		s, ok := ideRawString(current)
 		return !ok || s == "" || isAGYByomCABundle(s)
 	}
-	// The two integration points are managed by agy-byom: the value it
+	// The two integration points are managed by elivagar-agy: the value it
 	// replaces is recorded, so a rollback restores it.
 	return true
 }
@@ -327,7 +327,7 @@ func GetIDESyncStatus(cfg config.Config) IDESyncStatus {
 		}
 		st.SettingsState = IDESettingsStateUnreadable
 		st.RepairBlocked = true
-		st.Note = "settings.json could not be read; agy-byom will not modify it automatically"
+		st.Note = "settings.json could not be read; elivagar-agy will not modify it automatically"
 		return st
 	}
 	st.SettingsExists = true
@@ -336,14 +336,14 @@ func GetIDESyncStatus(cfg config.Config) IDESyncStatus {
 	if err != nil {
 		st.SettingsState = IDESettingsStateMalformed
 		st.RepairBlocked = true
-		st.Note = "settings.json could not be parsed as JSON/JSONC; agy-byom will not modify it automatically"
+		st.Note = "settings.json could not be parsed as JSON/JSONC; elivagar-agy will not modify it automatically"
 		return st
 	}
 
 	own, oerr := loadIDEOwnership(path)
 	if oerr != nil {
-		// The sidecar is the only record of what agy-byom owns: without it
-		// agy-byom cannot know what a rollback would restore, so the file is
+		// The sidecar is the only record of what elivagar-agy owns: without it
+		// elivagar-agy cannot know what a rollback would restore, so the file is
 		// not touched and the state says so.
 		st.StateCorrupt = true
 		st.RepairBlocked = true
@@ -353,7 +353,7 @@ func GetIDESyncStatus(cfg config.Config) IDESyncStatus {
 	}
 	st.OwnedKeys = own.ownedLeaves()
 
-	// The leaves that still carry a value of agy-byom's and that agy-byom
+	// The leaves that still carry a value of elivagar-agy's and that elivagar-agy
 	// does not own: after a cleanup this is what was left behind.
 	leftovers := ideGatewayValueLeaves(doc, own, base)
 	st.GatewayValueLeft = len(leftovers) > 0
@@ -369,7 +369,7 @@ func GetIDESyncStatus(cfg config.Config) IDESyncStatus {
 	case st.UserOverride:
 		st.SettingsState = IDESettingsStateUserOverride
 		if note == "" {
-			note = "the user set their own value for " + strings.Join(overrides, ", ") + "; agy-byom will not change it"
+			note = "the user set their own value for " + strings.Join(overrides, ", ") + "; elivagar-agy will not change it"
 		}
 	case inSync:
 		st.SettingsState = IDESettingsStateInSync
@@ -402,8 +402,8 @@ func ideEvalStatus(doc *ideJSONCDoc, own *ideOwnership, cfg config.Config, mode 
 		current, present := doc.rawValue(leafPath)
 		state, owned := own.leaf(id)
 		if owned && present && !ideRawEqual([]byte(current), state.Applied) {
-			// The user changed the leaf after agy-byom wrote it: it is theirs
-			// now, and agy-byom says so instead of failing silently.
+			// The user changed the leaf after elivagar-agy wrote it: it is theirs
+			// now, and elivagar-agy says so instead of failing silently.
 			overrides = append(overrides, string(id))
 			inSync = false
 			continue
@@ -413,7 +413,7 @@ func ideEvalStatus(doc *ideJSONCDoc, own *ideOwnership, cfg config.Config, mode 
 		}
 		inSync = false
 		if present && !ideLeafOursLike(id, current, base) {
-			// The value belongs to the user: agy-byom cannot route through
+			// The value belongs to the user: elivagar-agy cannot route through
 			// the gateway without replacing it, and it will not.
 			overrides = append(overrides, string(id))
 		}
@@ -465,7 +465,7 @@ func applyIDESettings(cfg config.Config) (bool, error) {
 		return false, err
 	}
 	prevSidecar, hadSidecar := readIDEOwnershipBytes(path)
-	// A file written by an older agy-byom has no sidecar: adopt the leaves
+	// A file written by an older elivagar-agy has no sidecar: adopt the leaves
 	// that carry our markers, and only those.
 	ideAdoptLegacyOwnership(doc, own, base, hadSidecar)
 
@@ -484,7 +484,7 @@ func applyIDESettings(cfg config.Config) (bool, error) {
 	}
 
 	// The sidecar is written BEFORE the settings file: a crash in between
-	// must not leave a changed file without a record of what agy-byom owns.
+	// must not leave a changed file without a record of what elivagar-agy owns.
 	if !own.empty() || hadSidecar {
 		if err := saveIDEOwnership(path, own); err != nil {
 			return false, err
@@ -508,7 +508,7 @@ func ideApplyLeaves(doc *ideJSONCDoc, own *ideOwnership, cfg config.Config, mode
 	changed := false
 
 	if mode == ideModeOrchestrator {
-		// The model leaves are not wanted any more: restore the ones agy-byom
+		// The model leaves are not wanted any more: restore the ones elivagar-agy
 		// owns and keep the gateway URL.
 		restored, err := ideRestoreLeaves(doc, own, ideModelLeaves())
 		if err != nil {
@@ -522,7 +522,7 @@ func ideApplyLeaves(doc *ideJSONCDoc, own *ideOwnership, cfg config.Config, mode
 		changed = changed || pruned
 	}
 	if mode == ideModeOff {
-		// Nothing needs the gateway: restore every leaf agy-byom owns.
+		// Nothing needs the gateway: restore every leaf elivagar-agy owns.
 		restored, err := ideRestoreLeaves(doc, own, ideAllLeaves())
 		if err != nil {
 			return changed, err
@@ -535,9 +535,9 @@ func ideApplyLeaves(doc *ideJSONCDoc, own *ideOwnership, cfg config.Config, mode
 		changed = changed || pruned
 	}
 
-	if mode == ideModeBYOM {
+	if mode == ideModeElivagar {
 		// The env container has to be an object when it exists: a container
-		// of another shape is a file agy-byom must not rewrite.
+		// of another shape is a file elivagar-agy must not rewrite.
 		kind, exists := doc.valueKind([]string{ideLSEnvKey})
 		switch {
 		case !exists:
@@ -565,16 +565,16 @@ func ideApplyLeaves(doc *ideJSONCDoc, own *ideOwnership, cfg config.Config, mode
 		switch {
 		case owned:
 			if !present || !ideRawEqual([]byte(current), state.Applied) {
-				// The user changed or deleted the leaf after agy-byom wrote
-				// it: agy-byom does not take it over again.
+				// The user changed or deleted the leaf after elivagar-agy wrote
+				// it: elivagar-agy does not take it over again.
 				continue
 			}
 		case present && !ideLeafOursLike(id, current, base):
-			// The value belongs to the user: agy-byom does not touch it.
+			// The value belongs to the user: elivagar-agy does not touch it.
 			continue
 		}
 		if present && ideRawEqual([]byte(current), []byte(want)) {
-			// The leaf already holds the value agy-byom wants: nothing to
+			// The leaf already holds the value elivagar-agy wants: nothing to
 			// write, and nothing to own.
 			continue
 		}
@@ -598,10 +598,10 @@ func ideApplyLeaves(doc *ideJSONCDoc, own *ideOwnership, cfg config.Config, mode
 }
 
 // ideRestoreLeaves restores the given leaves to the value they had before
-// agy-byom changed them. A leaf the user changed or deleted afterwards is
-// left alone: agy-byom does not take it over again, and it is not a failure.
+// elivagar-agy changed them. A leaf the user changed or deleted afterwards is
+// left alone: elivagar-agy does not take it over again, and it is not a failure.
 //
-// A leaf agy-byom owns that it cannot restore IS a genuine cleanup failure:
+// A leaf elivagar-agy owns that it cannot restore IS a genuine cleanup failure:
 // the error is returned, the file is left as it is and the caller must not
 // claim the cleanup succeeded.
 func ideRestoreLeaves(doc *ideJSONCDoc, own *ideOwnership, ids []ideLeafID) (bool, error) {
@@ -614,7 +614,7 @@ func ideRestoreLeaves(doc *ideJSONCDoc, own *ideOwnership, ids []ideLeafID) (boo
 		leafPath := ideLeafPath(id)
 		current, present := doc.rawValue(leafPath)
 		if !present {
-			// The user deleted the leaf: agy-byom does not re-create it.
+			// The user deleted the leaf: elivagar-agy does not re-create it.
 			own.dropLeaf(id)
 			continue
 		}
@@ -638,7 +638,7 @@ func ideRestoreLeaves(doc *ideJSONCDoc, own *ideOwnership, ids []ideLeafID) (boo
 	return changed, nil
 }
 
-// idePruneEnvContainer removes the env container when agy-byom created it and
+// idePruneEnvContainer removes the env container when elivagar-agy created it and
 // no leaf is left in it.
 func idePruneEnvContainer(doc *ideJSONCDoc, own *ideOwnership) (bool, error) {
 	if !own.EnvContainerCreated {
@@ -654,14 +654,14 @@ func idePruneEnvContainer(doc *ideJSONCDoc, own *ideOwnership) (bool, error) {
 	return true, nil
 }
 
-// ideAdoptLegacyOwnership recognizes the leaves an older agy-byom wrote
+// ideAdoptLegacyOwnership recognizes the leaves an older elivagar-agy wrote
 // before the ownership sidecar existed. The evidence has to be strong: the
 // local API key sentinel. An arbitrary localhost URL is never adopted, and
 // nothing is restored wholesale.
 //
 // The gateway URL is only adopted together with the "disableOneLS" switch:
-// an older agy-byom wrote both at once, while a URL on its own may just as
-// well be the user's own endpoint. A value that agy-byom cannot prove it
+// an older elivagar-agy wrote both at once, while a URL on its own may just as
+// well be the user's own endpoint. A value that elivagar-agy cannot prove it
 // wrote is preserved and reported, never removed.
 func ideAdoptLegacyOwnership(doc *ideJSONCDoc, own *ideOwnership, base string, hadSidecar bool) {
 	if hadSidecar || len(own.Leaves) > 0 {
@@ -698,7 +698,7 @@ func ideAdoptLegacyOwnership(doc *ideJSONCDoc, own *ideOwnership, base string, h
 }
 
 // ideGatewayValueLeaves returns the managed leaves that still carry a value
-// of agy-byom's and that agy-byom does not own: they are left behind on
+// of elivagar-agy's and that elivagar-agy does not own: they are left behind on
 // purpose, because they are the user's own values. A leaf that is simply
 // absent is not left behind.
 func ideGatewayValueLeaves(doc *ideJSONCDoc, own *ideOwnership, base string) []string {
@@ -709,7 +709,7 @@ func ideGatewayValueLeaves(doc *ideJSONCDoc, own *ideOwnership, base string) []s
 			continue
 		}
 		if _, owned := own.leaf(id); owned {
-			// agy-byom owns it: it is not left behind.
+			// elivagar-agy owns it: it is not left behind.
 			continue
 		}
 		if ideLeafIsGatewayValue(id, raw, base) {
@@ -719,8 +719,8 @@ func ideGatewayValueLeaves(doc *ideJSONCDoc, own *ideOwnership, base string) []s
 	return out
 }
 
-// ideLeafIsGatewayValue reports whether a value is unmistakably agy-byom's:
-// the local API key sentinel, exactly this gateway's URL or the agy-byom CA
+// ideLeafIsGatewayValue reports whether a value is unmistakably elivagar-agy's:
+// the local API key sentinel, exactly this gateway's URL or the elivagar-agy CA
 // bundle.
 func ideLeafIsGatewayValue(id ideLeafID, raw, base string) bool {
 	switch id {
@@ -737,7 +737,7 @@ func ideLeafIsGatewayValue(id ideLeafID, raw, base string) bool {
 	return false
 }
 
-// removeIDESettings restores every leaf agy-byom owns in the IDE settings. A
+// removeIDESettings restores every leaf elivagar-agy owns in the IDE settings. A
 // value the user owns is never touched, and a file that cannot be parsed is
 // reported instead of being rewritten.
 func removeIDESettings(cfg config.Config) error {
@@ -782,14 +782,14 @@ func ideRestoreOwnedLeaves(cfg config.Config, path string, ids []ideLeafID) erro
 	}
 	doc, err := parseIDESettingsDoc(raw, true)
 	if err != nil {
-		return fmt.Errorf("%s: %w (left untouched; agy-byom cannot clean it)", path, err)
+		return fmt.Errorf("%s: %w (left untouched; elivagar-agy cannot clean it)", path, err)
 	}
 	own, err := loadIDEOwnership(path)
 	if err != nil {
 		return err
 	}
 	_, hadSidecar := readIDEOwnershipBytes(path)
-	// A file written by an older agy-byom has no sidecar: adopt the leaves
+	// A file written by an older elivagar-agy has no sidecar: adopt the leaves
 	// that carry our markers, and only those.
 	ideAdoptLegacyOwnership(doc, own, EndpointBase(cfg), hadSidecar)
 
@@ -817,9 +817,9 @@ func ideRestoreOwnedLeaves(cfg config.Config, path string, ids []ideLeafID) erro
 		return err
 	}
 	// A gateway value that is present but NOT owned is the user's own value
-	// (their env URL that happens to point at the gateway): agy-byom leaves
+	// (their env URL that happens to point at the gateway): elivagar-agy leaves
 	// it alone and reports it in the status, it is not a failure. A leaf
-	// agy-byom OWNS and could not restore is a genuine cleanup failure and
+	// elivagar-agy OWNS and could not restore is a genuine cleanup failure and
 	// is reported as an error by the restore itself.
 	return nil
 }
@@ -961,5 +961,5 @@ func removeTrailingCommas(src string) string {
 
 func isAGYByomCABundle(p string) bool {
 	s := filepath.ToSlash(strings.TrimSpace(p))
-	return strings.HasSuffix(s, "/certs/ca-bundle.pem") && strings.Contains(s, "agy-byom")
+	return strings.HasSuffix(s, "/certs/ca-bundle.pem") && strings.Contains(s, "elivagar-agy")
 }

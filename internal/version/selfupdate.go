@@ -264,7 +264,7 @@ func fetchLatestRelease(ctx context.Context, client *http.Client, apiURL, curVer
 	if err != nil {
 		return githubReleasePayload{}, fmt.Errorf("build release request: %w", err)
 	}
-	req.Header.Set("User-Agent", "agy-byom/"+curVer)
+	req.Header.Set("User-Agent", "elivagar-agy/"+curVer)
 	req.Header.Set("Accept", "application/vnd.github+json")
 
 	res, err := client.Do(req)
@@ -301,7 +301,7 @@ func selectReleaseAssets(assets []githubReleaseAsset, goos, goarch string) (asse
 		return githubReleaseAsset{}, githubReleaseAsset{}, errors.New("release is missing SHA256SUMS.txt")
 	}
 
-	base := fmt.Sprintf("agy-byom-%s-%s", goos, goarch)
+	base := fmt.Sprintf("elivagar-agy-%s-%s", goos, goarch)
 	var candidates []string
 	if goos == "windows" {
 		candidates = []string{base + ".exe", base + ".zip", base + ".tar.gz", base + ".tgz"}
@@ -324,7 +324,7 @@ func fetchExpectedSHA256(ctx context.Context, client *http.Client, sumsURL, curV
 	if err != nil {
 		return "", fmt.Errorf("build SHA256SUMS.txt request: %w", err)
 	}
-	req.Header.Set("User-Agent", "agy-byom/"+curVer)
+	req.Header.Set("User-Agent", "elivagar-agy/"+curVer)
 
 	res, err := client.Do(req)
 	if err != nil {
@@ -386,7 +386,7 @@ func downloadAndStageAsset(ctx context.Context, client *http.Client, asset githu
 	if err != nil {
 		return "", fmt.Errorf("build asset download request: %w", err)
 	}
-	req.Header.Set("User-Agent", "agy-byom/"+curVer)
+	req.Header.Set("User-Agent", "elivagar-agy/"+curVer)
 
 	res, err := client.Do(req)
 	if err != nil {
@@ -405,7 +405,7 @@ func downloadAndStageAsset(ctx context.Context, client *http.Client, asset githu
 		return "", fmt.Errorf("prepare staging directory: %w", err)
 	}
 
-	dlFile, err := os.CreateTemp(stageDir, ".agy-byom-dl-*")
+	dlFile, err := os.CreateTemp(stageDir, ".elivagar-agy-dl-*")
 	if err != nil {
 		return "", fmt.Errorf("create download temp file: %w", err)
 	}
@@ -433,9 +433,9 @@ func downloadAndStageAsset(ctx context.Context, client *http.Client, asset githu
 		return "", fmt.Errorf("checksum mismatch for %s: got %s, want %s", asset.Name, actualHex, expectedHex)
 	}
 
-	stagePattern := ".agy-byom-stage-*"
+	stagePattern := ".elivagar-agy-stage-*"
 	if runtime.GOOS == "windows" {
-		stagePattern = ".agy-byom-stage-*.exe"
+		stagePattern = ".elivagar-agy-stage-*.exe"
 	}
 	stagedFile, err := os.CreateTemp(stageDir, stagePattern)
 	if err != nil {
@@ -542,7 +542,7 @@ func extractBinaryFromTarGz(r io.Reader, dst io.Writer, goos, goarch string) err
 		}
 		return nil
 	}
-	return fmt.Errorf("no agy-byom executable found in tar.gz archive for %s/%s", goos, goarch)
+	return fmt.Errorf("no elivagar-agy executable found in tar.gz archive for %s/%s", goos, goarch)
 }
 
 func extractBinaryFromZip(ra io.ReaderAt, size int64, dst io.Writer, goos, goarch string) error {
@@ -574,7 +574,7 @@ func extractBinaryFromZip(ra io.ReaderAt, size int64, dst io.Writer, goos, goarc
 		}
 		return nil
 	}
-	return fmt.Errorf("no agy-byom executable found in zip archive for %s/%s", goos, goarch)
+	return fmt.Errorf("no elivagar-agy executable found in zip archive for %s/%s", goos, goarch)
 }
 
 func archiveEntryMatchesBinary(entryName, goos, goarch string) bool {
@@ -584,14 +584,14 @@ func archiveEntryMatchesBinary(entryName, goos, goarch string) bool {
 	}
 	base := path.Base(cleaned)
 	if goos == "windows" {
-		return base == "agy-byom.exe" || base == fmt.Sprintf("agy-byom-%s-%s.exe", goos, goarch)
+		return base == "elivagar-agy.exe" || base == fmt.Sprintf("elivagar-agy-%s-%s.exe", goos, goarch)
 	}
-	return base == "agy-byom" || base == fmt.Sprintf("agy-byom-%s-%s", goos, goarch)
+	return base == "elivagar-agy" || base == fmt.Sprintf("elivagar-agy-%s-%s", goos, goarch)
 }
 
 // CleanupStaleUpdateFiles best-effort removes leftover updater staging files
-// (`.agy-byom-stage-*`, `.agy-byom-copy-*`, `.agy-byom-dl-*`,
-// `.agy-byom-swap-*`) and stale `*.old` backups next to binaryPath, ignoring
+// (`.elivagar-agy-stage-*`, `.elivagar-agy-copy-*`, `.elivagar-agy-dl-*`,
+// `.elivagar-agy-swap-*`) and stale `*.old` backups next to binaryPath, ignoring
 // removal or lock errors.
 func CleanupStaleUpdateFiles(binaryPath string) {
 	trimmed := strings.TrimSpace(binaryPath)
@@ -626,10 +626,10 @@ func isStaleUpdateSibling(name, targetBase string) bool {
 	if runtime.GOOS == "windows" && strings.EqualFold(name, targetBase) {
 		return false
 	}
-	if strings.HasPrefix(name, ".agy-byom-stage-") ||
-		strings.HasPrefix(name, ".agy-byom-copy-") ||
-		strings.HasPrefix(name, ".agy-byom-dl-") ||
-		strings.HasPrefix(name, ".agy-byom-swap-") {
+	if strings.HasPrefix(name, ".elivagar-agy-stage-") ||
+		strings.HasPrefix(name, ".elivagar-agy-copy-") ||
+		strings.HasPrefix(name, ".elivagar-agy-dl-") ||
+		strings.HasPrefix(name, ".elivagar-agy-swap-") {
 		return true
 	}
 	if name == targetBase+".old" || strings.HasPrefix(name, targetBase+".old.") {
@@ -642,5 +642,5 @@ func isStaleUpdateSibling(name, targetBase string) bool {
 		}
 	}
 	lower := strings.ToLower(name)
-	return strings.HasPrefix(lower, "agy-byom") && (strings.HasSuffix(lower, ".old") || strings.Contains(lower, ".old."))
+	return strings.HasPrefix(lower, "elivagar-agy") && (strings.HasSuffix(lower, ".old") || strings.Contains(lower, ".old."))
 }

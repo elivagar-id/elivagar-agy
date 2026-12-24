@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an improvement or new capability for agy-byom
+about: Suggest an improvement or new capability for elivagar-agy
 title: "[feat] "
 labels: ["enhancement", "needs-triage"]
 assignees: ""
@@ -22,7 +22,7 @@ assignees: ""
 
 - **OS / Platform:** <!-- Linux / macOS / Windows -->
 - **Client:** <!-- Antigravity App / IDE / agy CLI -->
-- **agy-byom version:** <!-- output of `agy-byom --version` -->
+- **elivagar-agy version:** <!-- output of `elivagar-agy --version` -->
 - **Willing to submit a PR?** Yes / No / Maybe
 
 ## Additional Notes

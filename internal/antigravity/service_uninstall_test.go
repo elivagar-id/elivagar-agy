@@ -11,7 +11,7 @@ import (
 )
 
 // systemdUnitFixture is a fake systemd --user session: it answers the
-// commands agy-byom runs and records them.
+// commands elivagar-agy runs and records them.
 type systemdUnitFixture struct {
 	showOut    string
 	showErr    error
@@ -49,19 +49,19 @@ func (f *systemdUnitFixture) writeUnit(t *testing.T, path string) {
 func TestInstallSystemdUserPersistsConfigDir(t *testing.T) {
 	home := t.TempDir()
 	setServiceTestHome(t, home)
-	dir := filepath.Join(home, "custom cfg", "agy-byom")
-	t.Setenv("AGY_BYOM_CONFIG_DIR", dir)
+	dir := filepath.Join(home, "custom cfg", "elivagar-agy")
+	t.Setenv("ELIVAGAR_AGY_CONFIG_DIR", dir)
 
 	mockServiceRunner(t, func(string, ...string) ([]byte, error) { return nil, nil })
 
-	if _, err := installSystemdUser("/usr/local/bin/agy-byom"); err != nil {
+	if _, err := installSystemdUser("/usr/local/bin/elivagar-agy"); err != nil {
 		t.Fatalf("installSystemdUser: %v", err)
 	}
-	raw, err := os.ReadFile(filepath.Join(home, ".config", "systemd", "user", "agy-byom.service"))
+	raw, err := os.ReadFile(filepath.Join(home, ".config", "systemd", "user", "elivagar-agy.service"))
 	if err != nil {
 		t.Fatalf("read unit: %v", err)
 	}
-	want := `Environment="AGY_BYOM_CONFIG_DIR=` + dir + `"`
+	want := `Environment="ELIVAGAR_AGY_CONFIG_DIR=` + dir + `"`
 	if !strings.Contains(string(raw), want) {
 		t.Fatalf("unit does not pin the config dir:\n%s", raw)
 	}
@@ -73,23 +73,23 @@ func TestInstallSystemdUserPersistsConfigDir(t *testing.T) {
 func TestInstallSystemdUserResolvesRelativeConfigDir(t *testing.T) {
 	home := t.TempDir()
 	setServiceTestHome(t, home)
-	t.Setenv("AGY_BYOM_CONFIG_DIR", "relative/agy-byom")
+	t.Setenv("ELIVAGAR_AGY_CONFIG_DIR", "relative/elivagar-agy")
 
 	mockServiceRunner(t, func(string, ...string) ([]byte, error) { return nil, nil })
 
-	if _, err := installSystemdUser("/usr/local/bin/agy-byom"); err != nil {
+	if _, err := installSystemdUser("/usr/local/bin/elivagar-agy"); err != nil {
 		t.Fatalf("installSystemdUser: %v", err)
 	}
-	raw, err := os.ReadFile(filepath.Join(home, ".config", "systemd", "user", "agy-byom.service"))
+	raw, err := os.ReadFile(filepath.Join(home, ".config", "systemd", "user", "elivagar-agy.service"))
 	if err != nil {
 		t.Fatalf("read unit: %v", err)
 	}
 	text := string(raw)
-	dir, err := filepath.Abs("relative/agy-byom")
+	dir, err := filepath.Abs("relative/elivagar-agy")
 	if err != nil {
 		t.Fatalf("resolve the relative config dir: %v", err)
 	}
-	want := `Environment="AGY_BYOM_CONFIG_DIR=` + dir + `"`
+	want := `Environment="ELIVAGAR_AGY_CONFIG_DIR=` + dir + `"`
 	if !strings.Contains(text, want) {
 		t.Fatalf("the config dir must be pinned as an absolute path:\n%s", text)
 	}
@@ -106,18 +106,18 @@ func TestInstallSystemdUserUsesXDGConfigDir(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("XDG_CONFIG_HOME", xdg)
-	t.Setenv("AGY_BYOM_CONFIG_DIR", "")
+	t.Setenv("ELIVAGAR_AGY_CONFIG_DIR", "")
 
 	mockServiceRunner(t, func(string, ...string) ([]byte, error) { return nil, nil })
 
-	if _, err := installSystemdUser("/usr/local/bin/agy-byom"); err != nil {
+	if _, err := installSystemdUser("/usr/local/bin/elivagar-agy"); err != nil {
 		t.Fatalf("installSystemdUser: %v", err)
 	}
-	raw, err := os.ReadFile(filepath.Join(home, ".config", "systemd", "user", "agy-byom.service"))
+	raw, err := os.ReadFile(filepath.Join(home, ".config", "systemd", "user", "elivagar-agy.service"))
 	if err != nil {
 		t.Fatalf("read unit: %v", err)
 	}
-	want := `Environment="AGY_BYOM_CONFIG_DIR=` + filepath.Join(xdg, "agy-byom") + `"`
+	want := `Environment="ELIVAGAR_AGY_CONFIG_DIR=` + filepath.Join(xdg, "elivagar-agy") + `"`
 	if !strings.Contains(string(raw), want) {
 		t.Fatalf("the unit does not pin the XDG config dir:\n%s", raw)
 	}
@@ -129,19 +129,19 @@ func TestInstallSystemdUserUsesXDGConfigDir(t *testing.T) {
 func TestInstallSystemdUserEscapesConfigDir(t *testing.T) {
 	home := t.TempDir()
 	setServiceTestHome(t, home)
-	t.Setenv("AGY_BYOM_CONFIG_DIR", `/tmp/od"d\dir%home/agy-byom`)
+	t.Setenv("ELIVAGAR_AGY_CONFIG_DIR", `/tmp/od"d\dir%home/elivagar-agy`)
 
 	mockServiceRunner(t, func(string, ...string) ([]byte, error) { return nil, nil })
 
-	if _, err := installSystemdUser("/usr/local/bin/agy-byom"); err != nil {
+	if _, err := installSystemdUser("/usr/local/bin/elivagar-agy"); err != nil {
 		t.Fatalf("installSystemdUser: %v", err)
 	}
-	raw, err := os.ReadFile(filepath.Join(home, ".config", "systemd", "user", "agy-byom.service"))
+	raw, err := os.ReadFile(filepath.Join(home, ".config", "systemd", "user", "elivagar-agy.service"))
 	if err != nil {
 		t.Fatalf("read unit: %v", err)
 	}
 	text := string(raw)
-	want := `Environment="AGY_BYOM_CONFIG_DIR=/tmp/od\"d\\dir%%home/agy-byom"`
+	want := `Environment="ELIVAGAR_AGY_CONFIG_DIR=/tmp/od\"d\\dir%%home/elivagar-agy"`
 	if !strings.Contains(text, want) {
 		t.Fatalf("config dir is not escaped for systemd:\n%s", text)
 	}
@@ -152,11 +152,11 @@ func TestInstallSystemdUserEscapesConfigDir(t *testing.T) {
 func TestInstallSystemdUserRejectsNewlineInConfigDir(t *testing.T) {
 	home := t.TempDir()
 	setServiceTestHome(t, home)
-	t.Setenv("AGY_BYOM_CONFIG_DIR", "/tmp/agy\nExecStartPre=/bin/false")
+	t.Setenv("ELIVAGAR_AGY_CONFIG_DIR", "/tmp/agy\nExecStartPre=/bin/false")
 
 	mockServiceRunner(t, func(string, ...string) ([]byte, error) { return nil, nil })
 
-	if _, err := installSystemdUser("/usr/local/bin/agy-byom"); err == nil {
+	if _, err := installSystemdUser("/usr/local/bin/elivagar-agy"); err == nil {
 		t.Fatal("a config dir with a newline must be rejected")
 	}
 }
@@ -319,7 +319,7 @@ func TestUninstallSystemdUser(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			home := t.TempDir()
 			setServiceTestHome(t, home)
-			unitPath := filepath.Join(home, ".config", "systemd", "user", "agy-byom.service")
+			unitPath := filepath.Join(home, ".config", "systemd", "user", "elivagar-agy.service")
 			fx := &systemdUnitFixture{
 				showOut:    tc.showOut,
 				showErr:    tc.showErr,
@@ -375,14 +375,14 @@ func TestInstallSystemdUserEscapesPercentInBinaryPath(t *testing.T) {
 
 	mockServiceRunner(t, func(string, ...string) ([]byte, error) { return nil, nil })
 
-	if _, err := installSystemdUser("/opt/100%bin/agy-byom"); err != nil {
+	if _, err := installSystemdUser("/opt/100%bin/elivagar-agy"); err != nil {
 		t.Fatalf("installSystemdUser: %v", err)
 	}
-	raw, err := os.ReadFile(filepath.Join(home, ".config", "systemd", "user", "agy-byom.service"))
+	raw, err := os.ReadFile(filepath.Join(home, ".config", "systemd", "user", "elivagar-agy.service"))
 	if err != nil {
 		t.Fatalf("read unit: %v", err)
 	}
-	want := `ExecStart="/opt/100%%bin/agy-byom" serve`
+	want := `ExecStart="/opt/100%%bin/elivagar-agy" serve`
 	if !strings.Contains(string(raw), want) {
 		t.Fatalf("the percent sign is not escaped for systemd:\n%s", raw)
 	}
@@ -393,7 +393,7 @@ func TestInstallSystemdUserEscapesPercentInBinaryPath(t *testing.T) {
 func TestUninstallSystemdUserRefusesContradictoryShowOutput(t *testing.T) {
 	home := t.TempDir()
 	setServiceTestHome(t, home)
-	unitPath := filepath.Join(home, ".config", "systemd", "user", "agy-byom.service")
+	unitPath := filepath.Join(home, ".config", "systemd", "user", "elivagar-agy.service")
 	fx := &systemdUnitFixture{
 		showOut: "ActiveState=active\nActiveState=inactive\nUnitFileState=disabled\nLoadState=loaded\n",
 	}
@@ -415,7 +415,7 @@ func TestUninstallSystemdUserRefusesContradictoryShowOutput(t *testing.T) {
 func TestUninstallSystemdUserRefusesMalformedShowOutput(t *testing.T) {
 	home := t.TempDir()
 	setServiceTestHome(t, home)
-	unitPath := filepath.Join(home, ".config", "systemd", "user", "agy-byom.service")
+	unitPath := filepath.Join(home, ".config", "systemd", "user", "elivagar-agy.service")
 	fx := &systemdUnitFixture{
 		showOut: "ActiveState=inactive\nUnitFileState=disabled\nLoadState=loaded\nthis line is not a property\n",
 	}
@@ -437,7 +437,7 @@ func TestUninstallSystemdUserRefusesMalformedShowOutput(t *testing.T) {
 func TestUninstallSystemdUserRefusesActiveUnitWithoutLoad(t *testing.T) {
 	home := t.TempDir()
 	setServiceTestHome(t, home)
-	unitPath := filepath.Join(home, ".config", "systemd", "user", "agy-byom.service")
+	unitPath := filepath.Join(home, ".config", "systemd", "user", "elivagar-agy.service")
 	fx := &systemdUnitFixture{
 		showOut: "ActiveState=active\nLoadState=not-found\n",
 	}
@@ -463,11 +463,11 @@ func TestUninstallSystemdUserRefusesSymlinkedUnitPath(t *testing.T) {
 	if err := os.MkdirAll(unitDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	real := filepath.Join(unitDir, "agy-byom.service.real")
+	real := filepath.Join(unitDir, "elivagar-agy.service.real")
 	if err := os.WriteFile(real, []byte("[Unit]\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	unitPath := filepath.Join(unitDir, "agy-byom.service")
+	unitPath := filepath.Join(unitDir, "elivagar-agy.service")
 	if err := os.Symlink(real, unitPath); err != nil {
 		t.Skipf("symlinks are not supported here: %v", err)
 	}
@@ -494,7 +494,7 @@ func TestUninstallSystemdUserRefusesSymlinkedUnitPath(t *testing.T) {
 func TestUninstallSystemdUserDoesNotClaimAKeptFileWithoutUnit(t *testing.T) {
 	home := t.TempDir()
 	setServiceTestHome(t, home)
-	unitPath := filepath.Join(home, ".config", "systemd", "user", "agy-byom.service")
+	unitPath := filepath.Join(home, ".config", "systemd", "user", "elivagar-agy.service")
 	mockServiceRunner(t, func(name string, args ...string) ([]byte, error) {
 		if name == "systemctl" && len(args) >= 2 && args[1] == "show" {
 			return []byte("Failed to connect to bus: No medium found\n"), errors.New("exit status 1")
@@ -516,7 +516,7 @@ func TestUninstallSystemdUserDoesNotClaimAKeptFileWithoutUnit(t *testing.T) {
 func TestUninstallSystemdUserKeepsUnitWhenRemovalFails(t *testing.T) {
 	home := t.TempDir()
 	setServiceTestHome(t, home)
-	unitPath := filepath.Join(home, ".config", "systemd", "user", "agy-byom.service")
+	unitPath := filepath.Join(home, ".config", "systemd", "user", "elivagar-agy.service")
 	if err := os.MkdirAll(unitPath, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -540,7 +540,7 @@ func TestUninstallSystemdUserReportsRemovalFailure(t *testing.T) {
 	home := t.TempDir()
 	setServiceTestHome(t, home)
 	unitDir := filepath.Join(home, ".config", "systemd", "user")
-	unitPath := filepath.Join(unitDir, "agy-byom.service")
+	unitPath := filepath.Join(unitDir, "elivagar-agy.service")
 	if err := os.MkdirAll(unitDir, 0o755); err != nil {
 		t.Fatal(err)
 	}

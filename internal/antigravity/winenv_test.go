@@ -28,7 +28,7 @@ func TestPlanWinEnvInstall(t *testing.T) {
 			t.Fatalf("changes=%v kept=%v", changes, kept)
 		}
 	})
-	t.Run("port change moves only what agy-byom wrote", func(t *testing.T) {
+	t.Run("port change moves only what elivagar-agy wrote", func(t *testing.T) {
 		old := "http://127.0.0.1:24999"
 		user := map[string]string{"CLOUD_CODE_URL": old, "GOOGLE_GEMINI_BASE_URL": "http://127.0.0.1:24181", "AICODE_ENDPOINT_URL": old,
 			"GEMINI_API_KEY": winEnvLocalKey, winEnvOwnerVar: old}
@@ -58,7 +58,7 @@ func TestPlanWinEnvRemoveTakesOnlyOwnValues(t *testing.T) {
 		t.Fatalf("got %v, want %v", got, want)
 	}
 	if got := planWinEnvRemove(map[string]string{"CLOUD_CODE_URL": "http://mine"}, ""); len(got) != 0 {
-		t.Fatalf("nothing of agy-byom's to remove, got %v", got)
+		t.Fatalf("nothing of elivagar-agy's to remove, got %v", got)
 	}
 }
 
@@ -115,7 +115,7 @@ func TestSyncWindowsUserEnvRoundTrip(t *testing.T) {
 		t.Fatalf("a second sync must not write again: writes=%d err=%v", *writes, err)
 	}
 
-	t.Setenv("AGY_BYOM_NO_USER_ENV", "1")
+	t.Setenv("ELIVAGAR_AGY_NO_USER_ENV", "1")
 	if _, err := syncWindowsUserEnv(testBase, true); err != nil {
 		t.Fatal(err)
 	}
@@ -123,7 +123,7 @@ func TestSyncWindowsUserEnvRoundTrip(t *testing.T) {
 		t.Fatalf("opt-out must leave only the user's own variables: %v", user)
 	}
 	for n := range user {
-		if strings.HasPrefix(n, "AGY_BYOM") {
+		if strings.HasPrefix(n, "AGY_Elivagar") {
 			t.Fatalf("owner mark left behind: %v", user)
 		}
 	}
@@ -147,7 +147,7 @@ func TestClaimWinEnvFollowsTheGatewayLifetime(t *testing.T) {
 		t.Fatalf("a clean stop must leave nothing, so Antigravity falls back to Google: %v", user)
 	}
 
-	// Before the first BYOM model the gateway still claims it: Antigravity reads
+	// Before the first Elivagar model the gateway still claims it: Antigravity reads
 	// its environment only at start, so one opened now must already ask the
 	// gateway, or models added later stay hidden until it is reopened.
 	cfg.Antigravity.UnlockOrchestrator = false
@@ -160,7 +160,7 @@ func TestClaimWinEnvFollowsTheGatewayLifetime(t *testing.T) {
 		t.Fatalf("a clean stop must leave nothing: %v", user)
 	}
 
-	t.Setenv("AGY_BYOM_NO_USER_ENV", "1")
+	t.Setenv("ELIVAGAR_AGY_NO_USER_ENV", "1")
 	if _, err := claimWinEnv(cfg); err != nil || len(user) != 0 {
 		t.Fatalf("the opt-out must keep the user environment untouched: %v %v", user, err)
 	}
@@ -188,7 +188,7 @@ func TestDesktopHookWantedKeepsWindowsHookBeforeFirstModel(t *testing.T) {
 }
 
 // Sync tests must never reach the developer's real HKCU\Environment, where an
-// installed agy-byom keeps its gateway variables.
+// installed elivagar-agy keeps its gateway variables.
 func TestTestBinaryNeverTouchesRealUserEnv(t *testing.T) {
 	got, err := readWinEnv(false, []string{"Path", "PATH", "TEMP", "CLOUD_CODE_URL"})
 	if err != nil || len(got) != 0 {

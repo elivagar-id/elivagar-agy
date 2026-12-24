@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Generate cmd/agy-byom/rsrc_windows_amd64.syso with Windows PE VERSIONINFO
+# Generate cmd/elivagar-agy/rsrc_windows_amd64.syso with Windows PE VERSIONINFO
 # stamped from internal/version/version.go (single source of truth).
 # Uses `go run` with a pinned version so go.mod stays dependency-free.
 
@@ -18,7 +18,7 @@ FILE_VERSION="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.${BASH_REMATCH[3]}.0"
 TMP_JSON="$(mktemp)"
 trap 'rm -f "$TMP_JSON"' EXIT
 
-python3 - "$ROOT/cmd/agy-byom/winres/winres.json" "$TMP_JSON" "$VERSION" "$FILE_VERSION" <<'PY'
+python3 - "$ROOT/cmd/elivagar-agy/winres/winres.json" "$TMP_JSON" "$VERSION" "$FILE_VERSION" <<'PY'
 import json, sys
 src, dst, ver, fver = sys.argv[1:]
 with open(src, "r", encoding="utf-8") as f:
@@ -38,7 +38,7 @@ GO_WINRES_VERSION="${GO_WINRES_VERSION:-v0.3.3}"
   cd "$ROOT"
   go run "github.com/tc-hib/go-winres@${GO_WINRES_VERSION}" make \
     --in "$TMP_JSON" \
-    --out "$ROOT/cmd/agy-byom/rsrc" \
+    --out "$ROOT/cmd/elivagar-agy/rsrc" \
     --arch amd64
 )
-echo "Generated cmd/agy-byom/rsrc_windows_amd64.syso (ProductVersion=$VERSION, FileVersion=$FILE_VERSION)"
+echo "Generated cmd/elivagar-agy/rsrc_windows_amd64.syso (ProductVersion=$VERSION, FileVersion=$FILE_VERSION)"

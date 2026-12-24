@@ -41,7 +41,7 @@ func TestVSCodeHookOffByDefault(t *testing.T) {
 		t.Fatalf("default hook must not mention VS Code:\n%s", raw)
 	}
 	got := runPOSIXHook(t, gw.envPath, vscodeResolveVars(vscodeMacCache, ""))
-	if got["CLOUD_CODE_URL"] != "" || got["AGY_BYOM_HOOK_ACTIVE"] != "" {
+	if got["CLOUD_CODE_URL"] != "" || got["ELIVAGAR_AGY_HOOK_ACTIVE"] != "" {
 		t.Fatalf("VS Code injected while the opt-in is off: %v", got)
 	}
 	if GetDesktopHookStatus().VSCodeExtension {
@@ -70,7 +70,7 @@ func TestVSCodeHookInjectsWhenEnabled(t *testing.T) {
 					t.Errorf("%s = %q, want %q", k, got[k], gw.baseURL)
 				}
 			}
-			if got["GEMINI_API_KEY"] != "agy-byom-local" || got["AGY_BYOM_HOOK_ACTIVE"] != "1" {
+			if got["GEMINI_API_KEY"] != "elivagar-agy-local" || got["ELIVAGAR_AGY_HOOK_ACTIVE"] != "1" {
 				t.Errorf("vars = %v", got)
 			}
 		})
@@ -101,12 +101,12 @@ func TestVSCodeHookLeavesOtherForksAlone(t *testing.T) {
 func TestVSCodeHookScrubsIntegratedTerminal(t *testing.T) {
 	gw := installHookWithFakeGatewayCfg(t, "/bin/sh", enableVSCode)
 	got := runPOSIXHook(t, gw.envPath, map[string]string{
-		"VSCODE_CODE_CACHE_PATH": vscodeMacCache,
-		"CLOUD_CODE_URL":         gw.baseURL,
-		"GOOGLE_GEMINI_BASE_URL": gw.baseURL,
-		"AICODE_ENDPOINT_URL":    gw.baseURL,
-		"GEMINI_API_KEY":         "agy-byom-local",
-		"AGY_BYOM_HOOK_ACTIVE":   "1",
+		"VSCODE_CODE_CACHE_PATH":   vscodeMacCache,
+		"CLOUD_CODE_URL":           gw.baseURL,
+		"GOOGLE_GEMINI_BASE_URL":   gw.baseURL,
+		"AICODE_ENDPOINT_URL":      gw.baseURL,
+		"GEMINI_API_KEY":           "elivagar-agy-local",
+		"ELIVAGAR_AGY_HOOK_ACTIVE": "1",
 	})
 	for _, k := range strings.Fields(hookProbeVars) {
 		if got[k] != "" {
@@ -135,7 +135,7 @@ done`
 		t.Fatalf("sourcing twice: %v\n%s", err, out)
 	}
 	s := string(out)
-	if !strings.Contains(s, "CLOUD_CODE_URL="+gw.baseURL) || !strings.Contains(s, "AGY_BYOM_HOOK_ACTIVE=1") {
+	if !strings.Contains(s, "CLOUD_CODE_URL="+gw.baseURL) || !strings.Contains(s, "ELIVAGAR_AGY_HOOK_ACTIVE=1") {
 		t.Fatalf("variables lost on second source:\n%s", s)
 	}
 }
@@ -181,7 +181,7 @@ func TestVSCodeFishHookSyntaxAndMatching(t *testing.T) {
 	}
 	installHookWithFakeGatewayCfg(t, fish, enableVSCode)
 	home := os.Getenv("HOME")
-	hook := filepath.Join(home, ".config", "fish", "conf.d", "agy-byom.fish")
+	hook := filepath.Join(home, ".config", "fish", "conf.d", "elivagar-agy.fish")
 	if out, err := exec.Command(fish, "--no-execute", hook).CombinedOutput(); err != nil {
 		t.Fatalf("fish -n: %v\n%s", err, out)
 	}

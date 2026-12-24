@@ -291,7 +291,7 @@ func TestTestToolsSurfacesUnmarshalError(t *testing.T) {
 	}
 }
 
-// handleKiroUsage must not short-circuit on the BYOM sign-in file: kiro-cli /
+// handleKiroUsage must not short-circuit on the Elivagar sign-in file: kiro-cli /
 // Kiro IDE credentials are valid too (auth.KiroUsage resolves them).
 func TestKiroUsageSupportsExternalCredentials(t *testing.T) {
 	home := t.TempDir()
@@ -303,7 +303,7 @@ func TestKiroUsageSupportsExternalCredentials(t *testing.T) {
 	}
 	srv := New(store, telemetry.NewStore(filepath.Join(dir, "data")))
 	if auth.KiroSignedIn() {
-		t.Fatalf("test env unexpectedly holds a BYOM Kiro sign-in")
+		t.Fatalf("test env unexpectedly holds a Elivagar Kiro sign-in")
 	}
 
 	// No credentials anywhere: signedIn=false.
@@ -318,7 +318,7 @@ func TestKiroUsageSupportsExternalCredentials(t *testing.T) {
 	}
 
 	// Simulate a cached usage from an external (kiro-cli / IDE) sign-in: the
-	// GET path must serve it instead of claiming signedOut because the BYOM
+	// GET path must serve it instead of claiming signedOut because the Elivagar
 	// token file is absent.
 	srv.kiroUsage.Lock()
 	srv.kiroUsage.ok = true

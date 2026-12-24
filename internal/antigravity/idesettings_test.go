@@ -22,7 +22,7 @@ func ideTestConfig(t *testing.T, settingsPath string) config.Config {
 	t.Setenv("APPDATA", filepath.Join(home, "AppData", "Roaming"))
 	t.Setenv("LOCALAPPDATA", filepath.Join(home, "AppData", "Local"))
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
-	t.Setenv("AGY_BYOM_CONFIG_DIR", filepath.Join(home, ".config", "agy-byom"))
+	t.Setenv("ELIVAGAR_AGY_CONFIG_DIR", filepath.Join(home, ".config", "elivagar-agy"))
 	cfg := config.DefaultConfig()
 	cfg.Antigravity.IDESettingsPath = settingsPath
 	cfg.Providers = []config.ProviderConfig{{
@@ -103,11 +103,11 @@ func TestIDESettingsApplyPreservesSecretsAndKeys(t *testing.T) {
 	}
 
 	// Backup must contain the original bytes (with the secret) at 0600.
-	bak, err := os.ReadFile(path + ".agy-byom.bak")
+	bak, err := os.ReadFile(path + ".elivagar-agy.bak")
 	if err != nil || string(bak) != initial {
 		t.Fatalf("backup mismatch: %v", err)
 	}
-	if info, err := os.Stat(path + ".agy-byom.bak"); err == nil && runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
+	if info, err := os.Stat(path + ".elivagar-agy.bak"); err == nil && runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
 		t.Fatalf("backup perms = %v, want 0600", info.Mode().Perm())
 	}
 
@@ -222,7 +222,7 @@ func TestIDESettingsApplyIsByteIdenticalNoOp(t *testing.T) {
 }
 
 // TestIDESettingsApplyWritesOwnershipSidecar makes sure the sidecar records
-// what agy-byom replaced, and nothing else.
+// what elivagar-agy replaced, and nothing else.
 func TestIDESettingsApplyWritesOwnershipSidecar(t *testing.T) {
 	path := ideWriteSettings(t, `{"editor.fontSize": 14}`)
 	cfg := ideTestConfig(t, path)
@@ -291,7 +291,7 @@ func TestIDESettingsRemoveRestoresOriginalBytes(t *testing.T) {
 }
 
 // TestIDESettingsRemoveRestoresUserValue makes sure a value the user had
-// before agy-byom started is restored, not deleted.
+// before elivagar-agy started is restored, not deleted.
 func TestIDESettingsRemoveRestoresUserValue(t *testing.T) {
 	original := `{"jetski.cloudCodeUrl": "https://ide.example.com", "editor.fontSize": 14}`
 	path := ideWriteSettings(t, original)
@@ -466,7 +466,7 @@ func TestIDESettingsRejectsDuplicateManagedKey(t *testing.T) {
 }
 
 // TestIDESettingsCorruptSidecarBlocksApply makes sure a sidecar that cannot
-// be read stops the sync: it is the only record of what agy-byom owns.
+// be read stops the sync: it is the only record of what elivagar-agy owns.
 func TestIDESettingsCorruptSidecarBlocksApply(t *testing.T) {
 	path := ideWriteSettings(t, `{"editor.fontSize": 14}`)
 	cfg := ideTestConfig(t, path)
@@ -510,16 +510,16 @@ func TestIDESettingsOrchestratorOnlyKeepsGatewayURL(t *testing.T) {
 	path := ideWriteSettings(t, `{"editor.fontSize": 14}`)
 	cfg := ideTestConfig(t, path)
 
-	// BYOM mode first: the model leaves are applied and owned.
+	// Elivagar mode first: the model leaves are applied and owned.
 	if _, err := applyIDESettings(cfg); err != nil {
 		t.Fatal(err)
 	}
 	raw, _ := os.ReadFile(path)
 	if !strings.Contains(string(raw), ideLocalAPIKey) {
-		t.Fatalf("the BYOM leaves were not applied:\n%s", raw)
+		t.Fatalf("the Elivagar leaves were not applied:\n%s", raw)
 	}
 
-	// Orchestrator-only mode: no BYOM model, but the orchestrator needs the
+	// Orchestrator-only mode: no Elivagar model, but the orchestrator needs the
 	// gateway URL.
 	orch := ideTestConfig(t, path)
 	orch.Providers = nil
@@ -594,12 +594,12 @@ func TestIDESettingsSelectiveRollback(t *testing.T) {
 }
 
 // TestIDESettingsLegacyMigrationIsConservative makes sure a file written by
-// an older agy-byom is cleaned up, while an arbitrary localhost URL is
+// an older elivagar-agy is cleaned up, while an arbitrary localhost URL is
 // never reclaimed.
 func TestIDESettingsLegacyMigrationIsConservative(t *testing.T) {
 	base := EndpointBase(ideTestConfig(t, ""))
 
-	// The signature of an older agy-byom: the local API key sentinel plus
+	// The signature of an older elivagar-agy: the local API key sentinel plus
 	// the gateway URL.
 	legacy := `{"jetski.cloudCodeUrl": "` + base + `", "codeiumDev.disableOneLS": true, "codeiumDev.languageServerEnv": {"GEMINI_API_KEY": "` + ideLocalAPIKey + `", "GOOGLE_GEMINI_BASE_URL": "` + base + `"}}`
 	path := ideWriteSettings(t, legacy)
@@ -658,7 +658,7 @@ func TestIDESettingsNoEmptySidecarLeftBehind(t *testing.T) {
 }
 
 // TestIDESettingsSidecarOnlyWhenItRecordsSomething makes sure the sidecar
-// appears only when agy-byom owns something.
+// appears only when elivagar-agy owns something.
 func TestIDESettingsSidecarOnlyWhenItRecordsSomething(t *testing.T) {
 	path := ideWriteSettings(t, `{"editor.fontSize": 14}`)
 	cfg := ideTestConfig(t, path)
@@ -707,12 +707,12 @@ func TestIDESettingsCleanupLeavesNothingBehind(t *testing.T) {
 	}
 }
 
-// TestIDESettingsCleanupReportsWhatIsLeft makes sure a value of agy-byom's
-// that agy-byom does not own is REPORTED, not treated as a failure: the
+// TestIDESettingsCleanupReportsWhatIsLeft makes sure a value of elivagar-agy's
+// that elivagar-agy does not own is REPORTED, not treated as a failure: the
 // user owns that value, so the cleanup leaves it alone.
 func TestIDESettingsCleanupReportsWhatIsLeft(t *testing.T) {
 	base := EndpointBase(ideTestConfig(t, ""))
-	// The user's own env base URL points at the gateway. agy-byom does not
+	// The user's own env base URL points at the gateway. elivagar-agy does not
 	// own it, so it does not remove it - but the cleanup must say so.
 	original := `{"codeiumDev.languageServerEnv": {"GOOGLE_GEMINI_BASE_URL": "` + base + `"}}`
 	path := ideWriteSettings(t, original)
@@ -780,7 +780,7 @@ func TestIDESettingsLegacyURLOnlyIsPreserved(t *testing.T) {
 
 // TestIDESettingsAmbiguousGatewayURLIsPreserved makes sure a preexisting IDE
 // endpoint that happens to be the gateway URL survives a full sync: it may be
-// the user's own endpoint, and agy-byom cannot prove it wrote it.
+// the user's own endpoint, and elivagar-agy cannot prove it wrote it.
 func TestIDESettingsAmbiguousGatewayURLIsPreserved(t *testing.T) {
 	base := EndpointBase(ideTestConfig(t, ""))
 	original := `{"jetski.cloudCodeUrl": "` + base + `"}`
@@ -840,7 +840,7 @@ func TestIDESettingsUserOwnGatewayEnvURLSurvivesRollback(t *testing.T) {
 }
 
 // TestIDESettingsUserChangedLeafIsNotReclaimed makes sure a leaf the user
-// changed after agy-byom wrote it is never taken over again.
+// changed after elivagar-agy wrote it is never taken over again.
 func TestIDESettingsUserChangedLeafIsNotReclaimed(t *testing.T) {
 	path := ideWriteSettings(t, `{"editor.fontSize": 14}`)
 	cfg := ideTestConfig(t, path)
@@ -900,7 +900,7 @@ func TestIDESettingsRemoveKeepsUserChangedLeaf(t *testing.T) {
 		t.Fatalf("the user's own key was overwritten:\n%s", raw)
 	}
 	if strings.Contains(string(raw), ideLocalAPIKey) {
-		t.Fatalf("the leaf agy-byom owns was not removed:\n%s", raw)
+		t.Fatalf("the leaf elivagar-agy owns was not removed:\n%s", raw)
 	}
 }
 

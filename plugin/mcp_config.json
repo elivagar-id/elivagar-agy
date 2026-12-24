@@ -1,7 +1,7 @@
 {
   "mcpServers": {
-    "agy-byom-telemetry": {
-      "command": "agy-byom",
+    "elivagar-agy-telemetry": {
+      "command": "elivagar-agy",
       "args": ["mcp"]
     }
   }

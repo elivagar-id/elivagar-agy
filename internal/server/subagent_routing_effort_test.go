@@ -72,7 +72,7 @@ func TestSubagentResponsesWireEffortTelemetryAndCacheKey(t *testing.T) {
 			body := `{"systemInstruction":{"parts":[{"text":"` + tc.system + `"}]},"contents":[{"role":"user","parts":[{"text":"Inspect this request."}]}]}`
 			req := httptest.NewRequest(http.MethodPost, "/v1beta/models/gpt-test:generateContent", strings.NewReader(body))
 			req.Header.Set("Content-Type", "application/json")
-			req.Header.Set("x-goog-api-key", "agy-byom-local")
+			req.Header.Set("x-goog-api-key", "elivagar-agy-local")
 			resp := httptest.NewRecorder()
 			srv.Handler().ServeHTTP(resp, req)
 			if resp.Code != http.StatusOK {
@@ -153,7 +153,7 @@ func TestSubagentAnthropicWireEffortTelemetry(t *testing.T) {
 		body := `{"systemInstruction":{"parts":[{"text":"` + tc.system + `"}]},"contents":[{"role":"user","parts":[{"text":"Check this."}]}]}`
 		req := httptest.NewRequest(http.MethodPost, "/v1beta/models/adaptive:generateContent", strings.NewReader(body))
 		req.Header.Set("Content-Type", "application/json")
-		req.Header.Set("x-goog-api-key", "agy-byom-local")
+		req.Header.Set("x-goog-api-key", "elivagar-agy-local")
 		resp := httptest.NewRecorder()
 		srv.Handler().ServeHTTP(resp, req)
 		if resp.Code != http.StatusOK {
@@ -237,7 +237,7 @@ func TestSubagentDisabledUsesBaseResponsesPromptCacheKey(t *testing.T) {
 	body := `{"systemInstruction":{"parts":[{"text":"You are a research subagent."}]},"contents":[{"role":"user","parts":[{"text":"Inspect this request."}]}]}`
 	req := httptest.NewRequest(http.MethodPost, "/v1beta/models/gpt-test:generateContent", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("x-goog-api-key", "agy-byom-local")
+	req.Header.Set("x-goog-api-key", "elivagar-agy-local")
 	resp := httptest.NewRecorder()
 	srv.Handler().ServeHTTP(resp, req)
 	if resp.Code != http.StatusOK {
@@ -302,7 +302,7 @@ func TestSubagentModelOnlyOverrideDoesNotInheritParentAtEffort(t *testing.T) {
 	body := `{"systemInstruction":{"parts":[{"text":"You are a research subagent."}]},"contents":[{"role":"user","parts":[{"text":"Investigate."}]}]}`
 	req := httptest.NewRequest(http.MethodPost, "/v1beta/models/parent-model@low:generateContent", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("x-goog-api-key", "agy-byom-local")
+	req.Header.Set("x-goog-api-key", "elivagar-agy-local")
 	resp := httptest.NewRecorder()
 	srv.Handler().ServeHTTP(resp, req)
 	if resp.Code != http.StatusOK {

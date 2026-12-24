@@ -20,7 +20,7 @@ import (
 )
 
 func testRawAssetName() string {
-	name := fmt.Sprintf("agy-byom-%s-%s", runtime.GOOS, runtime.GOARCH)
+	name := fmt.Sprintf("elivagar-agy-%s-%s", runtime.GOOS, runtime.GOARCH)
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}
@@ -108,7 +108,7 @@ func TestStageReleaseRawBinaryAndSwap(t *testing.T) {
 	defer srv.Close()
 
 	dir := t.TempDir()
-	targetBin := filepath.Join(dir, "agy-byom")
+	targetBin := filepath.Join(dir, "elivagar-agy")
 	if runtime.GOOS == "windows" {
 		targetBin += ".exe"
 	}
@@ -175,10 +175,10 @@ func TestStageReleaseRawBinaryAndSwap(t *testing.T) {
 }
 
 func TestStageReleaseArchivesAndCustomRepoWarning(t *testing.T) {
-	baseName := fmt.Sprintf("agy-byom-%s-%s", runtime.GOOS, runtime.GOARCH)
-	binEntry := "agy-byom"
+	baseName := fmt.Sprintf("elivagar-agy-%s-%s", runtime.GOOS, runtime.GOARCH)
+	binEntry := "elivagar-agy"
 	if runtime.GOOS == "windows" {
-		binEntry = "agy-byom.exe"
+		binEntry = "elivagar-agy.exe"
 	}
 	binBytes := []byte("extracted-executable-bytes")
 
@@ -225,7 +225,7 @@ func TestStageReleaseArchivesAndCustomRepoWarning(t *testing.T) {
 			defer srv.Close()
 
 			dir := t.TempDir()
-			target := filepath.Join(dir, "agy-byom")
+			target := filepath.Join(dir, "elivagar-agy")
 			res, err := StageRelease(context.Background(), ApplyOptions{
 				Repo:           "custom-org/agy-fork",
 				CurrentVersion: "1.5.1",
@@ -279,7 +279,7 @@ func TestStageReleaseUpToDateAndForce(t *testing.T) {
 	defer srv.Close()
 
 	dir := t.TempDir()
-	target := filepath.Join(dir, "agy-byom")
+	target := filepath.Join(dir, "elivagar-agy")
 
 	res, err := StageRelease(context.Background(), ApplyOptions{
 		CurrentVersion: "1.5.1",
@@ -404,7 +404,7 @@ func TestStageReleaseFailClosedCases(t *testing.T) {
 			dir := t.TempDir()
 			_, err := StageRelease(context.Background(), ApplyOptions{
 				CurrentVersion: "1.5.1",
-				TargetBinary:   filepath.Join(dir, "agy-byom"),
+				TargetBinary:   filepath.Join(dir, "elivagar-agy"),
 				Client:         srv.Client(),
 				APIBaseURL:     srv.URL,
 			})
@@ -454,22 +454,22 @@ func TestHardenedUpdateClientStripsCredentialsOnCrossOriginRedirect(t *testing.T
 
 func TestCleanupStaleUpdateFiles(t *testing.T) {
 	dir := t.TempDir()
-	target := filepath.Join(dir, "agy-byom.exe")
+	target := filepath.Join(dir, "elivagar-agy.exe")
 	keepFiles := []string{
-		"agy-byom.exe",
+		"elivagar-agy.exe",
 		"config.json",
 		"other-tool.old",
 	}
 	staleFiles := []string{
-		".agy-byom-stage-12345",
-		".agy-byom-stage-67890.exe",
-		".agy-byom-copy-11111.exe",
-		".agy-byom-dl-22222",
-		".agy-byom-swap-33333",
-		"agy-byom.exe.old",
-		"agy-byom.exe.old.1700000000000",
-		"agy-byom.old",
-		"agy-byom.old.20261209",
+		".elivagar-agy-stage-12345",
+		".elivagar-agy-stage-67890.exe",
+		".elivagar-agy-copy-11111.exe",
+		".elivagar-agy-dl-22222",
+		".elivagar-agy-swap-33333",
+		"elivagar-agy.exe.old",
+		"elivagar-agy.exe.old.1700000000000",
+		"elivagar-agy.old",
+		"elivagar-agy.old.20261209",
 	}
 	for _, name := range append(keepFiles, staleFiles...) {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte("data"), 0o644); err != nil {
@@ -477,7 +477,7 @@ func TestCleanupStaleUpdateFiles(t *testing.T) {
 		}
 	}
 	// Directories matching stale prefixes must not be removed.
-	staleDir := filepath.Join(dir, ".agy-byom-stage-dir")
+	staleDir := filepath.Join(dir, ".elivagar-agy-stage-dir")
 	if err := os.Mkdir(staleDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -500,5 +500,5 @@ func TestCleanupStaleUpdateFiles(t *testing.T) {
 
 	// Empty path and missing directories must be safe no-ops.
 	CleanupStaleUpdateFiles("")
-	CleanupStaleUpdateFiles(filepath.Join(dir, "nonexistent", "agy-byom"))
+	CleanupStaleUpdateFiles(filepath.Join(dir, "nonexistent", "elivagar-agy"))
 }

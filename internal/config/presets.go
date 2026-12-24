@@ -26,7 +26,32 @@ func providerPreset(id, name, api, auth, url, model string, reasoning bool, cont
 func ProviderPresets() map[string]PresetDefinition {
 	workers := providerPreset("workers-ai", "Cloudflare Workers AI", "openai-compatible", "bearer", "https://api.cloudflare.com/client/v4/accounts/{accountId}/ai/v1", "", false, 0, 0)
 	workers.RequiresAccountID = true
+	// Elivagar: the fork's own provider. Base URL + a cheap model first; the panel
+	// fetches the live catalogue from /v1/models so this list never goes stale.
+	elivagar := PresetDefinition{
+		ID:       "elivagar",
+		Name:     "Elivagar",
+		API:      "openai-compatible",
+		AuthType: "bearer",
+		BaseURL:  "https://api.elivagar.id/v1",
+		DefaultModels: []ModelConfig{
+			{
+				ID: "deepseek-v4.1-flash-1214-fast", Alias: "deepseek-v4.1-flash-1214-fast",
+				Name: "DeepSeek V4.1 Flash 1214 (Fast)", Enabled: true,
+				Inputs: []string{"text"}, Reasoning: true,
+				Thinking:      ThinkingConfig{Mode: "enabled", Efforts: []string{"low", "medium", "high"}, DefaultLevel: "high"},
+				ContextWindow: 1048576, MaxTokens: 393216, DefaultMaxOut: 32768, SupportsTools: true,
+			},
+			{
+				ID: "elivagar-flash", Alias: "elivagar-flash",
+				Name: "Elivagar Flash", Enabled: true,
+				Inputs: []string{"text"}, ContextWindow: 1048576,
+				MaxTokens: 32768, DefaultMaxOut: 16384, SupportsTools: true,
+			},
+		},
+	}
 	return map[string]PresetDefinition{
+		"elivagar":         elivagar,
 		"anthropic":        providerPreset("anthropic", "Anthropic", "anthropic-messages", "apiKey", "https://api.anthropic.com", "claude-sonnet-4-5", true, 200000, 64000, "text", "image"),
 		"openai":           providerPreset("openai", "OpenAI", "openai-compatible", "bearer", "https://api.openai.com/v1", "gpt-4.1", false, 1000000, 32768, "text", "image"),
 		"openai-responses": providerPreset("openai-responses", "OpenAI Responses", "openai-responses", "bearer", "https://api.openai.com/v1", "gpt-5.4", true, 400000, 128000, "text", "image"),

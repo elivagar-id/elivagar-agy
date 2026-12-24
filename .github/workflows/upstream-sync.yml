@@ -1,0 +1,44 @@
+name: Upstream sync
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Merge minhdevtry/agy-byom main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "elivagar-bot"
+          git config user.email "bot@elivagar.id"
+          git remote add upstream https://github.com/minhdevtry/agy-byom.git
+          git fetch upstream main
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "already up to date with upstream"
+            exit 0
+          fi
+          branch="chore/upstream-sync-$(date -u +%Y%m%d)"
+          git checkout -B "$branch"
+          if git merge --no-edit upstream/main; then
+            git push origin "$branch"
+            gh pr create --base main --head "$branch" \
+              --title "chore: sync upstream agy-byom" \
+              --body "Automated merge of minhdevtry/agy-byom@main. Review conflicts in renamed brand files and run make check + go test ./... before merging."
+          else
+            echo "merge conflict; opening issue"
+            git merge --abort || true
+            gh issue create --title "Upstream sync conflict $(date -u +%Y-%m-%d)" \
+              --body "Merging minhdevtry/agy-byom@main into main conflicted. Sync manually: git fetch upstream && git merge upstream/main. Remember this fork renames agy-byom to elivagar-agy (see docs in the repo)."
+          fi

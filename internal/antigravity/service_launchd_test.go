@@ -11,16 +11,16 @@ import (
 )
 
 // livePrintOutput mirrors the field layout of real
-// `launchctl print gui/<uid>/io.agy.byom` output (captured on macOS 14,
+// `launchctl print gui/<uid>/id.elivagar.agy` output (captured on macOS 14,
 // uid 501); only the identifiers are synthetic.
-const livePrintOutput = `gui/501/io.agy.byom = {
+const livePrintOutput = `gui/501/id.elivagar.agy = {
 	active count = 1
-	path = /Users/test/Library/LaunchAgents/io.agy.byom.plist
+	path = /Users/test/Library/LaunchAgents/id.elivagar.agy.plist
 	type = LaunchAgent
 	state = running
 
-	stdout path = /Users/test/Library/Logs/agy-byom.log
-	stderr path = /Users/test/Library/Logs/agy-byom.log
+	stdout path = /Users/test/Library/Logs/elivagar-agy.log
+	stderr path = /Users/test/Library/Logs/elivagar-agy.log
 
 	runs = 3
 	pid = 8115
@@ -42,7 +42,7 @@ func TestParseLaunchctlPrintLiveLayout(t *testing.T) {
 	if !st.KeepAlive || !st.RunAtLoad {
 		t.Fatalf("properties not parsed: %+v", st)
 	}
-	if st.LogPath != "/Users/test/Library/Logs/agy-byom.log" {
+	if st.LogPath != "/Users/test/Library/Logs/elivagar-agy.log" {
 		t.Fatalf("log path wrong: %+v", st)
 	}
 }
@@ -81,7 +81,7 @@ func TestParseLaunchctlPrintNeverExited(t *testing.T) {
 // TestParseLaunchctlPrintIgnoresNestedSubsections pins the guard against a
 // nested subsection clobbering the job-level state/pid values.
 func TestParseLaunchctlPrintIgnoresNestedSubsections(t *testing.T) {
-	out := `gui/501/io.agy.byom = {
+	out := `gui/501/id.elivagar.agy = {
 	state = running
 	pid = 8115
 	endpoints = {
@@ -115,7 +115,7 @@ func TestLaunchAgentStatusNotInstalled(t *testing.T) {
 	setServiceTestHome(t, home)
 	mockServiceRunner(t, func(name string, args ...string) ([]byte, error) {
 		if name == "launchctl" && args[0] == "print" {
-			return []byte("Could not find service \"io.agy.byom\" in domain for port"), errors.New("exit status 113")
+			return []byte("Could not find service \"id.elivagar.agy\" in domain for port"), errors.New("exit status 113")
 		}
 		t.Fatalf("unexpected command: %s %v", name, args)
 		return nil, nil
@@ -129,14 +129,14 @@ func TestLaunchAgentStatusNotInstalled(t *testing.T) {
 func TestLaunchAgentStatusLoadedHealthy(t *testing.T) {
 	home := t.TempDir()
 	setServiceTestHome(t, home)
-	plistPath := filepath.Join(home, "Library", "LaunchAgents", "io.agy.byom.plist")
+	plistPath := filepath.Join(home, "Library", "LaunchAgents", "id.elivagar.agy.plist")
 	if err := os.MkdirAll(filepath.Dir(plistPath), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(plistPath, []byte(buildLaunchAgentPlist("/usr/local/bin/agy-byom", filepath.Join(home, "Library", "Logs", "agy-byom.log"))), 0o644); err != nil {
+	if err := os.WriteFile(plistPath, []byte(buildLaunchAgentPlist("/usr/local/bin/elivagar-agy", filepath.Join(home, "Library", "Logs", "elivagar-agy.log"))), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	logPath := filepath.Join(home, "Library", "Logs", "agy-byom.log")
+	logPath := filepath.Join(home, "Library", "Logs", "elivagar-agy.log")
 	if err := os.MkdirAll(filepath.Dir(logPath), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -175,7 +175,7 @@ func TestLaunchAgentStatusPlistLintFailure(t *testing.T) {
 	}
 	home := t.TempDir()
 	setServiceTestHome(t, home)
-	plistPath := filepath.Join(home, "Library", "LaunchAgents", "io.agy.byom.plist")
+	plistPath := filepath.Join(home, "Library", "LaunchAgents", "id.elivagar.agy.plist")
 	if err := os.MkdirAll(filepath.Dir(plistPath), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -201,7 +201,7 @@ func TestLaunchAgentStatusPlistLintFailure(t *testing.T) {
 func TestUninstallLaunchAgentSuccess(t *testing.T) {
 	home := t.TempDir()
 	setServiceTestHome(t, home)
-	plistPath := filepath.Join(home, "Library", "LaunchAgents", "io.agy.byom.plist")
+	plistPath := filepath.Join(home, "Library", "LaunchAgents", "id.elivagar.agy.plist")
 	if err := os.MkdirAll(filepath.Dir(plistPath), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -236,7 +236,7 @@ func TestUninstallLaunchAgentSuccess(t *testing.T) {
 	want := [][]string{
 		{"launchctl", "bootout", "gui/" + uid, plistPath},
 		{"launchctl", "unload", plistPath},
-		{"launchctl", "print", "gui/" + uid + "/io.agy.byom"},
+		{"launchctl", "print", "gui/" + uid + "/id.elivagar.agy"},
 	}
 	if len(calls) != len(want) {
 		t.Fatalf("calls = %#v, want %#v", calls, want)
@@ -253,7 +253,7 @@ func TestUninstallLaunchAgentSuccess(t *testing.T) {
 func TestUninstallLaunchAgentStillLoadedKeepsPlist(t *testing.T) {
 	home := t.TempDir()
 	setServiceTestHome(t, home)
-	plistPath := filepath.Join(home, "Library", "LaunchAgents", "io.agy.byom.plist")
+	plistPath := filepath.Join(home, "Library", "LaunchAgents", "id.elivagar.agy.plist")
 	if err := os.MkdirAll(filepath.Dir(plistPath), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -293,7 +293,7 @@ func TestUninstallLaunchAgentStillLoadedKeepsPlist(t *testing.T) {
 func TestUninstallLaunchAgentSSHDomainErrorKeepsPlist(t *testing.T) {
 	home := t.TempDir()
 	setServiceTestHome(t, home)
-	plistPath := filepath.Join(home, "Library", "LaunchAgents", "io.agy.byom.plist")
+	plistPath := filepath.Join(home, "Library", "LaunchAgents", "id.elivagar.agy.plist")
 	if err := os.MkdirAll(filepath.Dir(plistPath), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -334,7 +334,7 @@ func TestUninstallLaunchAgentSSHDomainErrorKeepsPlist(t *testing.T) {
 func TestUninstallLaunchAgentSSHPrintNotFoundButDomainUnreachable(t *testing.T) {
 	home := t.TempDir()
 	setServiceTestHome(t, home)
-	plistPath := filepath.Join(home, "Library", "LaunchAgents", "io.agy.byom.plist")
+	plistPath := filepath.Join(home, "Library", "LaunchAgents", "id.elivagar.agy.plist")
 	if err := os.MkdirAll(filepath.Dir(plistPath), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -348,7 +348,7 @@ func TestUninstallLaunchAgentSSHPrintNotFoundButDomainUnreachable(t *testing.T) 
 		case name == "launchctl" && args[0] == "unload":
 			return []byte("Unload failed: 125: Domain does not support specified action"), errors.New("exit status 125")
 		case name == "launchctl" && args[0] == "print":
-			return []byte("Could not find service \"io.agy.byom\" in domain for port"), errors.New("exit status 113")
+			return []byte("Could not find service \"id.elivagar.agy\" in domain for port"), errors.New("exit status 113")
 		}
 		t.Fatalf("unexpected command: %s %v", name, args)
 		return nil, nil
@@ -370,7 +370,7 @@ func TestUninstallLaunchAgentSSHPrintNotFoundButDomainUnreachable(t *testing.T) 
 func TestUninstallLaunchAgentUnknownPrintErrorKeepsPlist(t *testing.T) {
 	home := t.TempDir()
 	setServiceTestHome(t, home)
-	plistPath := filepath.Join(home, "Library", "LaunchAgents", "io.agy.byom.plist")
+	plistPath := filepath.Join(home, "Library", "LaunchAgents", "id.elivagar.agy.plist")
 	if err := os.MkdirAll(filepath.Dir(plistPath), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -401,7 +401,7 @@ func TestUninstallLaunchAgentUnknownPrintErrorKeepsPlist(t *testing.T) {
 func TestUninstallLaunchAgentAlreadyAbsentIsSuccess(t *testing.T) {
 	home := t.TempDir()
 	setServiceTestHome(t, home)
-	plistPath := filepath.Join(home, "Library", "LaunchAgents", "io.agy.byom.plist")
+	plistPath := filepath.Join(home, "Library", "LaunchAgents", "id.elivagar.agy.plist")
 	mockServiceRunner(t, func(name string, args ...string) ([]byte, error) {
 		if name == "plutil" {
 			t.Fatalf("plutil must not run when plist is absent")
@@ -417,7 +417,7 @@ func TestUninstallLaunchAgentAlreadyAbsentIsSuccess(t *testing.T) {
 func TestInstallLaunchAgentAtomicWritePreservesMode(t *testing.T) {
 	home := t.TempDir()
 	setServiceTestHome(t, home)
-	plistPath := filepath.Join(home, "Library", "LaunchAgents", "io.agy.byom.plist")
+	plistPath := filepath.Join(home, "Library", "LaunchAgents", "id.elivagar.agy.plist")
 	if err := os.MkdirAll(filepath.Dir(plistPath), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -428,7 +428,7 @@ func TestInstallLaunchAgentAtomicWritePreservesMode(t *testing.T) {
 	mockServiceRunner(t, func(name string, args ...string) ([]byte, error) {
 		return nil, nil
 	})
-	if _, err := installLaunchAgent("/usr/local/bin/agy-byom"); err != nil {
+	if _, err := installLaunchAgent("/usr/local/bin/elivagar-agy"); err != nil {
 		t.Fatalf("installLaunchAgent: %v", err)
 	}
 	info, err := os.Stat(plistPath)
@@ -446,7 +446,7 @@ func TestInstallLaunchAgentAtomicWritePreservesMode(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, e := range entries {
-		if strings.HasPrefix(e.Name(), ".agy-byom-rc-") {
+		if strings.HasPrefix(e.Name(), ".elivagar-agy-rc-") {
 			t.Fatalf("temp file left behind: %s", e.Name())
 		}
 	}

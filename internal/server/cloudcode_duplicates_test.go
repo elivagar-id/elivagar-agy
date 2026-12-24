@@ -15,7 +15,7 @@ import (
 // Two enabled providers with the same model ID must produce two distinct
 // picker entries with distinct wire URLs, and each URL must route back to its
 // own provider.
-func TestInjectBYOMDuplicateModelIDDisambiguated(t *testing.T) {
+func TestInjectElivagarDuplicateModelIDDisambiguated(t *testing.T) {
 	cfg := config.DefaultConfig()
 	cfg.Providers = []config.ProviderConfig{
 		{
@@ -36,7 +36,7 @@ func TestInjectBYOMDuplicateModelIDDisambiguated(t *testing.T) {
 	defer log.SetOutput(oldOut)
 
 	doc := map[string]any{"models": map[string]any{}}
-	InjectBYOMModelsIntoCatalog(doc, cfg)
+	InjectElivagarModelsIntoCatalog(doc, cfg)
 
 	models := doc["models"].(map[string]any)
 	first, ok := models["byom/gpt-5.4"].(map[string]any)
@@ -73,7 +73,7 @@ func TestInjectBYOMDuplicateModelIDDisambiguated(t *testing.T) {
 
 // Exhausting all 979 available placeholder slots must log a warning instead
 // of silently dropping models.
-func TestInjectBYOMSlotCapWarns(t *testing.T) {
+func TestInjectElivagarSlotCapWarns(t *testing.T) {
 	cfg := config.DefaultConfig()
 	p := config.ProviderConfig{
 		ID: "many", Name: "Many", Enabled: true,
@@ -92,7 +92,7 @@ func TestInjectBYOMSlotCapWarns(t *testing.T) {
 	defer log.SetOutput(oldOut)
 
 	doc := map[string]any{"models": map[string]any{}}
-	InjectBYOMModelsIntoCatalog(doc, cfg)
+	InjectElivagarModelsIntoCatalog(doc, cfg)
 
 	models := doc["models"].(map[string]any)
 	if len(models) != 979 {
@@ -110,7 +110,7 @@ func TestInjectBYOMSlotCapWarns(t *testing.T) {
 	}
 }
 
-func TestInjectBYOMGroupedVariantKeysAvoidAliasCollisions(t *testing.T) {
+func TestInjectElivagarGroupedVariantKeysAvoidAliasCollisions(t *testing.T) {
 	for _, groupedFirst := range []bool{true, false} {
 		t.Run(fmt.Sprintf("grouped-first-%t", groupedFirst), func(t *testing.T) {
 			cfg := config.DefaultConfig()
@@ -123,7 +123,7 @@ func TestInjectBYOMGroupedVariantKeysAvoidAliasCollisions(t *testing.T) {
 			}
 			cfg.Providers = []config.ProviderConfig{{ID: "test", Name: "Test", Enabled: true, API: "openai-compatible", BaseURL: "https://example.invalid", Models: models}}
 			doc := map[string]any{"models": map[string]any{}, "groupedModels": map[string]any{"native": map[string]any{"displayName": "Native"}}, "agentModelSorts": []any{}}
-			InjectBYOMModelsIntoCatalog(doc, cfg)
+			InjectElivagarModelsIntoCatalog(doc, cfg)
 			catalog := doc["models"].(map[string]any)
 			groups := doc["groupedModels"].(map[string]any)
 			if len(catalog) != 4 || len(groups) != 2 {

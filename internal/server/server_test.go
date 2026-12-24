@@ -25,7 +25,7 @@ func isolateServerTestUserEnv(t *testing.T, home string) {
 	t.Setenv("APPDATA", filepath.Join(home, "AppData", "Roaming"))
 	t.Setenv("LOCALAPPDATA", filepath.Join(home, "AppData", "Local"))
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
-	t.Setenv("AGY_BYOM_CONFIG_DIR", filepath.Join(home, ".config", "agy-byom"))
+	t.Setenv("ELIVAGAR_AGY_CONFIG_DIR", filepath.Join(home, ".config", "elivagar-agy"))
 	t.Setenv("SHELL", "/bin/sh")
 	t.Setenv("ZDOTDIR", "")
 }
@@ -69,7 +69,7 @@ func TestEndToEndGeminiToAnthropicProxyAndUI(t *testing.T) {
 	}))
 	defer mockUpstream.Close()
 
-	// 2. Configure agy-byom server pointing to mock loopback upstream
+	// 2. Configure elivagar-agy server pointing to mock loopback upstream
 	dir := t.TempDir()
 	store, err := config.NewStore(filepath.Join(dir, "config.json"))
 	if err != nil {
@@ -150,8 +150,8 @@ func TestEndToEndGeminiToAnthropicProxyAndUI(t *testing.T) {
 	var gResp protocol.GeminiResponse
 	_ = json.NewDecoder(res2.Body).Decode(&gResp)
 	res2.Body.Close()
-	if res2.Header.Get("X-BYOM-Route") != "multimodal-reroute" || res2.Header.Get("X-BYOM-Model") != "qwen4-max" {
-		t.Fatalf("expected multimodal reroute to qwen4-max, got headers route=%s model=%s", res2.Header.Get("X-BYOM-Route"), res2.Header.Get("X-BYOM-Model"))
+	if res2.Header.Get("X-Elivagar-Route") != "multimodal-reroute" || res2.Header.Get("X-Elivagar-Model") != "qwen4-max" {
+		t.Fatalf("expected multimodal reroute to qwen4-max, got headers route=%s model=%s", res2.Header.Get("X-Elivagar-Route"), res2.Header.Get("X-Elivagar-Model"))
 	}
 
 	// 5. Verify Admin API never leaks raw API keys and blocks cross-origin CSRF
@@ -184,7 +184,7 @@ func TestEndToEndGeminiToAnthropicProxyAndUI(t *testing.T) {
 	}
 	rootBody, _ := io.ReadAll(rootRes.Body)
 	rootRes.Body.Close()
-	if !strings.Contains(string(rootBody), "agy-byom") {
+	if !strings.Contains(string(rootBody), "elivagar-agy") {
 		t.Fatalf("expected service JSON on /, got %s", rootBody)
 	}
 	uiRes, err := http.Get(ts.URL + "/ui/")
@@ -351,7 +351,7 @@ func TestDiscoverModelsDraftProbeAndSyncSave(t *testing.T) {
 	}))
 	defer mockAPI.Close()
 
-	store, err := config.NewStore(filepath.Join(home, ".config", "agy-byom", "config.json"))
+	store, err := config.NewStore(filepath.Join(home, ".config", "elivagar-agy", "config.json"))
 	if err != nil {
 		t.Fatalf("NewStore: %v", err)
 	}
@@ -600,7 +600,7 @@ func TestSyncEndpointsExposeSettingsChanged(t *testing.T) {
 		t.Fatalf("write initial IDE settings: %v", err)
 	}
 
-	store, err := config.NewStore(filepath.Join(home, ".config", "agy-byom", "config.json"))
+	store, err := config.NewStore(filepath.Join(home, ".config", "elivagar-agy", "config.json"))
 	if err != nil {
 		t.Fatalf("NewStore: %v", err)
 	}
@@ -875,7 +875,7 @@ func TestHandleGeminiProxyDoesNotFallbackNativeModelWithLocalKey(t *testing.T) {
 	for _, model := range []string{"gemini-4-hydrogen", "gemini-4-neon"} {
 		req := httptest.NewRequest(http.MethodPost, "/v1beta/models/"+model+":generateContent", strings.NewReader(`{"systemInstruction":{"parts":[{"text":"You are a research subagent."}]},"contents":[{"role":"user","parts":[{"text":"hello"}]}]}`))
 		req.Header.Set("Content-Type", "application/json")
-		req.Header.Set("x-goog-api-key", "agy-byom-local")
+		req.Header.Set("x-goog-api-key", "elivagar-agy-local")
 		resp := httptest.NewRecorder()
 		srv.Handler().ServeHTTP(resp, req)
 
@@ -884,20 +884,20 @@ func TestHandleGeminiProxyDoesNotFallbackNativeModelWithLocalKey(t *testing.T) {
 		}
 	}
 	if providerCalls != 0 {
-		t.Fatalf("unmapped native models were sent to BYOM default provider %d times", providerCalls)
+		t.Fatalf("unmapped native models were sent to Elivagar default provider %d times", providerCalls)
 	}
 
-	// Configured BYOM models remain routable with the same local credential.
+	// Configured Elivagar models remain routable with the same local credential.
 	req := httptest.NewRequest(http.MethodPost, "/v1beta/models/gemini-3.8-flash:generateContent", strings.NewReader(`{"contents":[{"role":"user","parts":[{"text":"hello"}]}]}`))
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("x-goog-api-key", "agy-byom-local")
+	req.Header.Set("x-goog-api-key", "elivagar-agy-local")
 	resp := httptest.NewRecorder()
 	srv.Handler().ServeHTTP(resp, req)
 	if resp.Code != http.StatusOK {
-		t.Fatalf("expected configured BYOM model to route, got %d: %s", resp.Code, resp.Body.String())
+		t.Fatalf("expected configured Elivagar model to route, got %d: %s", resp.Code, resp.Body.String())
 	}
 	if providerCalls != 1 {
-		t.Fatalf("expected configured BYOM model to reach provider once, got %d calls", providerCalls)
+		t.Fatalf("expected configured Elivagar model to reach provider once, got %d calls", providerCalls)
 	}
 
 	// An explicit Google credential must still pass an unmapped native tier name upstream.
@@ -907,7 +907,7 @@ func TestHandleGeminiProxyDoesNotFallbackNativeModelWithLocalKey(t *testing.T) {
 	resp = httptest.NewRecorder()
 	srv.Handler().ServeHTTP(resp, req)
 	if resp.Code != http.StatusOK || nativeCalls != 1 || providerCalls != 1 {
-		t.Fatalf("native Neon should pass through without a BYOM call: status=%d nativeCalls=%d providerCalls=%d body=%s", resp.Code, nativeCalls, providerCalls, resp.Body.String())
+		t.Fatalf("native Neon should pass through without a Elivagar call: status=%d nativeCalls=%d providerCalls=%d body=%s", resp.Code, nativeCalls, providerCalls, resp.Body.String())
 	}
 }
 
@@ -927,7 +927,7 @@ func TestHandleGeminiProxyPassthroughRealGoogleKey(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewStore: %v", err)
 	}
-	// Even with NO enabled BYOM providers, a real Google API key / OAuth request must pass through.
+	// Even with NO enabled Elivagar providers, a real Google API key / OAuth request must pass through.
 	srv := New(store, telemetry.NewStore(filepath.Join(dir, "data")))
 	srv.geminiUpstreamURL = googleUpstream.URL
 	ts := httptest.NewServer(srv.Handler())
@@ -1109,7 +1109,7 @@ func TestSubagentRoutingTelemetryTracksActualChatWireEffort(t *testing.T) {
 			body := `{"systemInstruction":{"parts":[{"text":"You are a research subagent investigating evidence."}]},"contents":[{"role":"user","parts":[{"text":"` + tc.userText + `"}]}]}`
 			req := httptest.NewRequest(http.MethodPost, "/v1beta/models/"+tc.model+":generateContent", strings.NewReader(body))
 			req.Header.Set("Content-Type", "application/json")
-			req.Header.Set("x-goog-api-key", "agy-byom-local")
+			req.Header.Set("x-goog-api-key", "elivagar-agy-local")
 			resp := httptest.NewRecorder()
 			srv.Handler().ServeHTTP(resp, req)
 			if resp.Code != http.StatusOK {

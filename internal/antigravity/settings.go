@@ -142,10 +142,10 @@ type SyncStatus struct {
 	Note string `json:"note,omitempty"`
 	// RepairBlocked is true when a settings file exists but cannot be read
 	// or parsed. Rewriting it would destroy what the user (or another tool)
-	// wrote, so `agy-byom fix` must report it instead of repairing it.
+	// wrote, so `elivagar-agy fix` must report it instead of repairing it.
 	RepairBlocked bool `json:"repairBlocked,omitempty"`
 	// HookRequired is true when the Antigravity shell hook is needed for
-	// this configuration (BYOM models or an orchestrator override are
+	// this configuration (Elivagar models or an orchestrator override are
 	// active). On Windows the user environment takes the role of the hook.
 	HookRequired bool `json:"hookRequired,omitempty"`
 }
@@ -172,7 +172,7 @@ type HubSyncStatus struct {
 	Note string `json:"note,omitempty"`
 	// RepairBlocked is true when the file exists but cannot be read or
 	// parsed, or when its customModelsConfig block has a shape that
-	// agy-byom must not rewrite automatically.
+	// elivagar-agy must not rewrite automatically.
 	RepairBlocked bool `json:"repairBlocked,omitempty"`
 }
 
@@ -259,7 +259,7 @@ func BuildCustomModelsList(cfg config.Config) []CustomModelEntry {
 // GetSyncStatus reports what the Antigravity surfaces currently carry.
 //
 // It demands only what applies to the configuration: the CLI and hub
-// settings files when a BYOM model is enabled, and the shell hook when a
+// settings files when a Elivagar model is enabled, and the shell hook when a
 // model or an orchestrator override is active. A configuration with nothing
 // configured stays "not in sync", which is the idle state the updater and
 // the server API expect.
@@ -304,7 +304,7 @@ func GetSyncStatus(cfg config.Config) SyncStatus {
 // The IDE is deliberately not part of this aggregate. It has per-surface
 // states of its own (no settings file yet, not pointing at the gateway, the
 // user pointing it somewhere else), and they are judged where they are known:
-// `agy-byom verify` asks for the IDE only when the IDE is installed and
+// `elivagar-agy verify` asks for the IDE only when the IDE is installed and
 // something is configured at all.
 func syncIsComplete(st SyncStatus, cli, hub HubSyncStatus, desktop DesktopHookStatus, modelsEnabled bool) bool {
 	if !modelsEnabled && !st.HookRequired {
@@ -317,7 +317,7 @@ func syncIsComplete(st SyncStatus, cli, hub HubSyncStatus, desktop DesktopHookSt
 	if st.HookRequired {
 		// When the hook cannot even be looked for (DesktopHook.EnvError),
 		// the state is unknown: the aggregate then says "not confirmed in
-		// sync" instead of claiming the hook is missing. `agy-byom verify`
+		// sync" instead of claiming the hook is missing. `elivagar-agy verify`
 		// reports it as UNKNOWN.
 		inSync = inSync && desktop.Installed
 	}
@@ -355,7 +355,7 @@ func customModelsFileStatus(path string, desired []CustomModelEntry) HubSyncStat
 	if path == "" {
 		return st
 	}
-	if _, err := os.Stat(path + ".agy-byom.bak"); err == nil {
+	if _, err := os.Stat(path + ".elivagar-agy.bak"); err == nil {
 		st.BackupExists = true
 	}
 
@@ -418,7 +418,7 @@ func (st *HubSyncStatus) markAllPending(desired []CustomModelEntry) {
 }
 
 // settingsShapeProblem reports whether the customModelsConfig block of a
-// settings document has a shape that agy-byom must not rewrite: it has to be
+// settings document has a shape that elivagar-agy must not rewrite: it has to be
 // an object, and its customModels has to be a list or an object. Anything else
 // is a broken file that only the user can decide about.
 func settingsShapeProblem(doc map[string]any) (string, bool) {
@@ -442,7 +442,7 @@ func settingsShapeProblem(doc map[string]any) (string, bool) {
 	}
 }
 
-func hasEnabledBYOMModels(cfg config.Config) bool {
+func hasEnabledElivagarModels(cfg config.Config) bool {
 	for _, p := range cfg.Providers {
 		if !p.Enabled {
 			continue
@@ -457,14 +457,14 @@ func hasEnabledBYOMModels(cfg config.Config) bool {
 }
 
 func needsCloudCodeHook(cfg config.Config) bool {
-	return hasEnabledBYOMModels(cfg) || cfg.Antigravity.UnlockOrchestrator || len(cfg.Antigravity.ExtraOrchestrators) > 0
+	return hasEnabledElivagarModels(cfg) || cfg.Antigravity.UnlockOrchestrator || len(cfg.Antigravity.ExtraOrchestrators) > 0
 }
 
 // desktopHookWanted reports whether ApplySync installs the desktop hook. On
 // Linux and macOS it follows needsCloudCodeHook. On Windows the hook is the
 // launcher plus the user environment, which Antigravity reads only when it
-// starts, so it stays even before the first BYOM model exists: otherwise
-// models added later in BYOM Studio stay hidden until Antigravity is quit and
+// starts, so it stays even before the first Elivagar model exists: otherwise
+// models added later in Elivagar Connector stay hidden until Antigravity is quit and
 // reopened. The user environment still follows the gateway (winenv.go).
 func desktopHookWanted(goos string, cfg config.Config) bool {
 	return goos == "windows" || needsCloudCodeHook(cfg)
@@ -472,7 +472,7 @@ func desktopHookWanted(goos string, cfg config.Config) bool {
 
 // ApplySync enables ALL surfaces (desktop env hook, CLI settings.json, hub
 // settings.json used by the Antigravity IDE 2.9+ hub, IDE user settings) when
-// BYOM models or CloudCode overrides are active, and cleans up gateway
+// Elivagar models or CloudCode overrides are active, and cleans up gateway
 // overrides when everything is disabled so native Antigravity models are never
 // hijacked into an empty proxy. The Windows desktop hook is the exception: it
 // stays while the gateway runs (desktopHookWanted).
@@ -483,7 +483,7 @@ func ApplySync(cfg config.Config) (SyncStatus, error) {
 	// Serialize in-process callers (HTTP + CLI in the same gateway process)...
 	syncMu.Lock()
 	defer syncMu.Unlock()
-	// ...and other agy-byom processes across the whole multi-surface
+	// ...and other elivagar-agy processes across the whole multi-surface
 	// read-modify-write cycle. Antigravity itself does not take this lock, but
 	// each surface re-reads the file under the lock right before writing, so
 	// the read→rename window stays as small as possible.
@@ -550,7 +550,7 @@ func applyCLISettingsWithChange(cfg config.Config) (bool, error) {
 // applyHubSettingsWithChange syncs the gateway models into the hub
 // settings.json read by the Antigravity IDE 2.9+ hub. Unlike the CLI file it
 // is never created just to hold an empty list: with no enabled models only
-// agy-byom's own entries are removed from an existing file.
+// elivagar-agy's own entries are removed from an existing file.
 func applyHubSettingsWithChange(cfg config.Config) (bool, error) {
 	path := ResolveHubSettingsPath(cfg)
 	if path == "" {
@@ -565,9 +565,9 @@ func applyHubSettingsWithChange(cfg config.Config) (bool, error) {
 // applyCustomModelsWithChange merges this gateway's models into the
 // customModelsConfig.customModels block of the settings.json at path, using
 // the array shape for agy < 1.5.30 and the label-keyed object shape for newer
-// CLIs. Entries whose modelName points at this gateway are owned by agy-byom
+// CLIs. Entries whose modelName points at this gateway are owned by elivagar-agy
 // and replaced; every other entry and key is kept. The first existing version
-// of the file is backed up to <path>.agy-byom.bak. Callers hold the sync lock.
+// of the file is backed up to <path>.elivagar-agy.bak. Callers hold the sync lock.
 func applyCustomModelsWithChange(cfg config.Config, path string) (bool, error) {
 	basePrefix := "gemini-api://" + EndpointBase(cfg) + "/models/"
 	desired := BuildCustomModelsList(cfg)
@@ -599,7 +599,7 @@ func applyCustomModelsWithChange(cfg config.Config, path string) (bool, error) {
 				return changed, fmt.Errorf("%s: %s (left untouched; fix JSON or move it aside)", path, reason)
 			}
 			if attempt == 0 {
-				bakPath := path + ".agy-byom.bak"
+				bakPath := path + ".elivagar-agy.bak"
 				if _, berr := os.Stat(bakPath); errors.Is(berr, os.ErrNotExist) {
 					if werr := os.WriteFile(bakPath, raw, 0o600); werr != nil {
 						return changed, fmt.Errorf("write backup %s: %w", bakPath, werr)
@@ -743,7 +743,7 @@ func mergeCustomModelsArray(existing any, desired []CustomModelEntry, basePrefix
 	return kept
 }
 
-// RemoveSync cleanly removes the Desktop App env hook, agy-byom entries from
+// RemoveSync cleanly removes the Desktop App env hook, elivagar-agy entries from
 // the Antigravity CLI and hub settings.json files, and the gateway keys from
 // IDE settings.json.
 func RemoveSync(cfg config.Config) (SyncStatus, error) {
@@ -954,7 +954,7 @@ func desktopHookRemoveCandidatePaths() []string {
 				filepath.Join(home, ".bashrc"),
 				filepath.Join(home, ".zlogin"),
 				filepath.Join(home, ".zshrc"),
-				filepath.Join(home, ".config", "fish", "conf.d", "agy-byom.fish"),
+				filepath.Join(home, ".config", "fish", "conf.d", "elivagar-agy.fish"),
 			} {
 				add(rc)
 			}

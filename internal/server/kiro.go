@@ -331,9 +331,9 @@ func (s *Server) executeKiroTarget(
 			return http.StatusBadGateway, ttft, protocol.UsageSnapshot{}, fmt.Errorf("Kiro: %w", err)
 		}
 		gResp, usage := protocol.AnthropicUnaryToGemini(aResp, target.Ref, protocol.NewToolResponseContext(gReq))
-		w.Header().Set("X-BYOM-Provider", target.Provider.ID)
-		w.Header().Set("X-BYOM-Model", target.Model.ID)
-		w.Header().Set("X-BYOM-Route", target.Reason)
+		w.Header().Set("X-Elivagar-Provider", target.Provider.ID)
+		w.Header().Set("X-Elivagar-Model", target.Model.ID)
+		w.Header().Set("X-Elivagar-Route", target.Reason)
 		writeJSON(w, http.StatusOK, gResp)
 		return http.StatusOK, ttft, usage, nil
 	}
@@ -342,9 +342,9 @@ func (s *Server) executeKiroTarget(
 	flusher, _ := w.(http.Flusher)
 	w.Header().Set("Cache-Control", "no-cache")
 	w.Header().Set("Connection", "keep-alive")
-	w.Header().Set("X-BYOM-Provider", target.Provider.ID)
-	w.Header().Set("X-BYOM-Model", target.Model.ID)
-	w.Header().Set("X-BYOM-Route", target.Reason)
+	w.Header().Set("X-Elivagar-Provider", target.Provider.ID)
+	w.Header().Set("X-Elivagar-Model", target.Model.ID)
+	w.Header().Set("X-Elivagar-Route", target.Reason)
 	if wantSSE {
 		w.Header().Set("Content-Type", "text/event-stream")
 	} else {

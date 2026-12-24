@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>BYOM Studio</title>
+<title>Élivagar Connector</title>
 <script src="/preload.js"></script>
 <style>
   /*
@@ -1513,9 +1513,9 @@
 <div class="studio">
   <header class="header">
     <div class="header-row">
-      <h1 class="studio-title"><img class="studio-logo" src="data:image/png;base64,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" width="18" height="18" alt="" aria-hidden="true" /><span data-i18n="nav.title">BYOM Studio</span></h1>
+      <h1 class="studio-title"><img class="studio-logo" src="data:image/png;base64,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" width="18" height="18" alt="" aria-hidden="true" /><span data-i18n="nav.title">Élivagar Connector</span></h1>
       <div class="header-actions">
-        <span class="live" id="status-pill" role="status" title="Connecting to BYOM gateway…">
+        <span class="live" id="status-pill" role="status" title="Connecting to Élivagar gateway…">
           <span class="live-dot" aria-hidden="true"></span>
           <span id="status-label">Connecting</span>
         </span>
@@ -1533,7 +1533,7 @@
         </button>
       </div>
     </div>
-    <nav class="tabs" id="tabs" role="tablist" aria-label="BYOM Studio sections" data-i18n-aria-label="nav.tabs_aria">
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Élivagar Connector sections" data-i18n-aria-label="nav.tabs_aria">
       <button type="button" role="tab" id="tabbtn-models" class="tab active" data-tab="models" aria-controls="panel-models" aria-selected="true"><span data-i18n="nav.models">Models</span> <span class="tab-count" id="cnt-models"></span></button>
       <button type="button" role="tab" id="tabbtn-usage" class="tab" data-tab="usage" aria-controls="panel-usage" aria-selected="false" tabindex="-1" data-i18n="nav.usage">Usage</button>
       <button type="button" role="tab" id="tabbtn-connect" class="tab" data-tab="connect" aria-controls="panel-connect" aria-selected="false" tabindex="-1"><span data-i18n="nav.connect">Connect</span> <span class="tab-count" id="cnt-prov"></span></button>
@@ -1565,7 +1565,7 @@
       <div id="alert-offline" class="notice notice-err hidden" role="alert">
         <div class="notice-body">
           <div class="notice-title" data-i18n="status.gateway_offline">Gateway offline</div>
-          <div class="notice-text" id="alert-offline-msg">Cannot reach the local BYOM gateway. Start it with <code>agy-byom serve</code> or install the background service with <code>./install.sh</code>.</div>
+          <div class="notice-text" id="alert-offline-msg">Cannot reach the local Élivagar gateway. Start it with <code>elivagar-agy serve</code> or install the background service with <code>./install.sh</code>.</div>
         </div>
         <div class="notice-actions">
           <button type="button" class="btn btn-sm" id="btn-retry-offline" data-i18n="common.retry">Retry</button>
@@ -1574,7 +1574,7 @@
 
       <div id="alert-welcome" class="notice hidden">
         <div class="notice-body">
-          <div class="notice-title" data-i18n="status.welcome_title">Welcome to BYOM Studio</div>
+          <div class="notice-title" data-i18n="status.welcome_title">Welcome to Élivagar Connector</div>
           <div class="notice-text" data-i18n="status.welcome_text">Add an API provider (URL &amp; key) or sign in with ChatGPT to use custom models in Antigravity.</div>
         </div>
         <div class="notice-actions">
@@ -1873,7 +1873,7 @@
             <label class="switch"><input type="checkbox" id="rt-fallback-enabled" aria-label="Automatic fallback on 429 or 5xx" data-i18n-aria-label="routing.fallback_enabled" /><span class="switch-track" aria-hidden="true"></span></label>
           </div>
           <div class="toggle-row">
-            <div><div class="toggle-label" data-i18n="routing.prompt_cache_label">Anthropic prompt cache control</div><div class="mut" data-i18n="routing.prompt_cache_desc">Sliding ephemeral breakpoints for BYOM models only. Native Google/Claude/GPT caching is never touched.</div></div>
+            <div><div class="toggle-label" data-i18n="routing.prompt_cache_label">Anthropic prompt cache control</div><div class="mut" data-i18n="routing.prompt_cache_desc">Sliding ephemeral breakpoints for Élivagar models only. Native Google/Claude/GPT caching is never touched.</div></div>
             <label class="switch"><input type="checkbox" id="rt-prompt-cache" aria-label="Anthropic prompt cache control" data-i18n-aria-label="routing.prompt_cache_label" /><span class="switch-track" aria-hidden="true"></span></label>
           </div>
         </div>
@@ -1882,7 +1882,7 @@
           <div class="ch">
             <span class="ch-title"><span data-i18n="routing.subagent_title">Subagent modes</span> <span class="badge b-gray" id="rt-subagent-count">9 modes</span></span>
           </div>
-          <div class="mut" style="margin-bottom:8px;" data-i18n="routing.subagent_desc">Choose an optional BYOM model and effort for recognized subagent requests. Empty means no override; Antigravity keeps its own default. Overrides apply only to BYOM-routed requests; native Google OAuth requests pass through untouched.</div>
+          <div class="mut" style="margin-bottom:8px;" data-i18n="routing.subagent_desc">Choose an optional Élivagar model and effort for recognized subagent requests. Empty means no override; Antigravity keeps its own default. Overrides apply only to Élivagar-routed requests; native Google OAuth requests pass through untouched.</div>
           <div class="toggle-row">
             <div><div class="toggle-label" data-i18n="routing.subagent_enable_label">Enable subagent routing</div><div class="mut" data-i18n="routing.subagent_enable_desc">Turn off to retain selections without applying them.</div></div>
             <label class="switch"><input type="checkbox" id="rt-subagent-enabled" aria-label="Enable subagent routing" data-i18n-aria-label="routing.subagent_enable_label" checked /><span class="switch-track" aria-hidden="true"></span></label>
@@ -1942,7 +1942,7 @@
       <div class="card">
         <div class="ch"><span class="ch-title" data-i18n="routing.orch_title">Orchestrator mode</span></div>
         <div class="toggle-row">
-          <div><div class="toggle-label" data-i18n="routing.orch_unlock_label">Unlock Orchestrator mode (free tiers)</div><div class="mut" data-i18n="routing.orch_unlock_desc">Injects the tier-gated Orchestrator selector so accounts whose catalog lacks it can run Orchestrator/Executor on BYOM models, defaulting both slots to your BYOM models. Restart Antigravity after applying.</div></div>
+          <div><div class="toggle-label" data-i18n="routing.orch_unlock_label">Unlock Orchestrator mode (free tiers)</div><div class="mut" data-i18n="routing.orch_unlock_desc">Injects the tier-gated Orchestrator selector so accounts whose catalog lacks it can run Orchestrator/Executor on Élivagar models, defaulting both slots to your Élivagar models. Restart Antigravity after applying.</div></div>
           <label class="switch"><input type="checkbox" id="agy-unlock-orch" aria-label="Unlock Orchestrator mode" data-i18n-aria-label="routing.orch_unlock_label" /><span class="switch-track" aria-hidden="true"></span></label>
         </div>
       </div>
@@ -2291,12 +2291,12 @@ const I18N = {
     "nav.refresh": "Refresh",
     "nav.refresh_aria": "Refresh status",
     "nav.routing": "Routing",
-    "nav.tabs_aria": "BYOM Studio sections",
+    "nav.tabs_aria": "Élivagar Connector sections",
     "nav.theme_dark": "dark",
     "nav.theme_follow": "Theme: following host ({mode}) — click to override",
     "nav.theme_light": "light",
     "nav.theme_override": "Theme override: {mode} (click to follow host)",
-    "nav.title": "BYOM Studio",
+    "nav.title": "Élivagar Connector",
     "nav.usage": "Usage",
     "outbound_proxy.help": "Supports http://, https://, socks5://, and socks5h://. Leave blank to use HTTP_PROXY / HTTPS_PROXY. Loopback destinations always connect directly. Changes apply on save.",
     "outbound_proxy.label": "Proxy URL (optional)",
@@ -2363,7 +2363,7 @@ const I18N = {
     "provider.tool_failed": "Tool test failed: {error}",
     "provider.tool_ok": "{provider}/{model} tools OK ({ms}ms)",
     "routing.agy_apply": "Apply integration",
-    "routing.agy_bak_present": " · .agy-byom.bak present",
+    "routing.agy_bak_present": " · .elivagar-agy.bak present",
     "routing.agy_cli_none": "CLI: no active models",
     "routing.agy_cli_path": "CLI settings.json path",
     "routing.agy_cli_pending": "CLI: {count} pending",
@@ -2380,7 +2380,7 @@ const I18N = {
     "routing.agy_ide_pending": "IDE pending",
     "routing.agy_ide_synced": "IDE synced",
     "routing.agy_not_created": " · not created yet",
-    "routing.agy_note": "Native Google, Claude, and GPT models stay untouched; only BYOM entries are appended. If newly synced models do not appear, restart Antigravity.",
+    "routing.agy_note": "Native Google, Claude, and GPT models stay untouched; only Élivagar entries are appended. If newly synced models do not appear, restart Antigravity.",
     "routing.agy_prefix": "Display label prefix (optional)",
     "routing.agy_prefix_placeholder": "Leave blank for clean names",
     "routing.agy_remove": "Remove integration",
@@ -2427,7 +2427,7 @@ const I18N = {
     "routing.mm_route_label": "Multimodal auto-route",
     "routing.model_disabled_suffix": " — disabled",
     "routing.orch_title": "Orchestrator mode",
-    "routing.orch_unlock_desc": "Injects the tier-gated Orchestrator selector so accounts whose catalog lacks it can run Orchestrator/Executor on BYOM models, defaulting both slots to your BYOM models. Restart Antigravity after applying.",
+    "routing.orch_unlock_desc": "Injects the tier-gated Orchestrator selector so accounts whose catalog lacks it can run Orchestrator/Executor on Élivagar models, defaulting both slots to your Élivagar models. Restart Antigravity after applying.",
     "routing.orch_unlock_label": "Unlock Orchestrator mode (free tiers)",
     "routing.pipe_bg_guard": "Background guard",
     "routing.pipe_direct": "Direct lookup",
@@ -2436,7 +2436,7 @@ const I18N = {
     "routing.pipe_subagent": "Subagent mode",
     "routing.pipe_tier": "Tier map",
     "routing.pro_tier": "Pro tier (deep reasoning)",
-    "routing.prompt_cache_desc": "Sliding ephemeral breakpoints for BYOM models only. Native Google/Claude/GPT caching is never touched.",
+    "routing.prompt_cache_desc": "Sliding ephemeral breakpoints for Élivagar models only. Native Google/Claude/GPT caching is never touched.",
     "routing.prompt_cache_label": "Anthropic prompt cache control",
     "routing.retries": "Retries (0–5)",
     "routing.smart_title": "Smart routing",
@@ -2445,7 +2445,7 @@ const I18N = {
     "routing.subagent_badge_draft": "Draft override",
     "routing.subagent_badge_off": "Routing off",
     "routing.subagent_count": "{count} modes",
-    "routing.subagent_desc": "Choose an optional BYOM model and effort for recognized subagent requests. Empty means no override; Antigravity keeps its own default. Overrides apply only to BYOM-routed requests; native Google OAuth requests pass through untouched.",
+    "routing.subagent_desc": "Choose an optional Élivagar model and effort for recognized subagent requests. Empty means no override; Antigravity keeps its own default. Overrides apply only to Élivagar-routed requests; native Google OAuth requests pass through untouched.",
     "routing.subagent_draft_note": "Suggestions edit this draft only. Save & Apply to persist; model capabilities are metadata and are not tested here.",
     "routing.subagent_effort_default": "Antigravity default",
     "routing.subagent_effort_override": "Effort override",
@@ -2466,7 +2466,7 @@ const I18N = {
     "routing.subagent_no_override": "No override",
     "routing.subagent_no_reqs": "No requests recorded.",
     "routing.subagent_note_default": "Antigravity default; no override will be sent.",
-    "routing.subagent_note_effort_only": "Effort override applies to routed BYOM requests; native passthrough stays untouched.",
+    "routing.subagent_note_effort_only": "Effort override applies to routed Élivagar requests; native passthrough stays untouched.",
     "routing.subagent_note_metadata": "Capability checks use configured metadata only.",
     "routing.subagent_note_off": "Routing is off; saved selections are retained.",
     "routing.subagent_reset": "Reset overrides",
@@ -2495,7 +2495,7 @@ const I18N = {
     "status.needs_apply_dirty_title": "Unsaved configuration draft · {ep}",
     "status.needs_apply_sync_title": "{detail} · {ep}",
     "status.offline": "Offline",
-    "status.offline_msg_base": "Cannot reach the local BYOM gateway{detail}. Start it with {cmdServe} or install the service with {cmdInstall}.",
+    "status.offline_msg_base": "Cannot reach the local Élivagar gateway{detail}. Start it with {cmdServe} or install the service with {cmdInstall}.",
     "status.offline_title": "Gateway offline ({ep}): {error}",
     "status.pending_apply_detail": "{parts}. Apply to update Antigravity.",
     "status.pending_hook_inactive": "desktop hook inactive",
@@ -2520,7 +2520,7 @@ const I18N = {
     "status.unsaved_changes": "Unsaved changes",
     "status.unsaved_desc": "Save and apply your changes to update Antigravity.",
     "status.welcome_text": "Add an API provider (URL & key) or sign in with ChatGPT to use custom models in Antigravity.",
-    "status.welcome_title": "Welcome to BYOM Studio",
+    "status.welcome_title": "Welcome to Élivagar Connector",
     "transfer.confirm_title": "Confirm import",
     "transfer.copied_toast": "Copied configuration data.",
     "transfer.copy_failed": "Clipboard unavailable — copy the data manually.",
@@ -2548,7 +2548,7 @@ const I18N = {
     "transfer.warn_draft": "Unsaved draft changes will be discarded. ",
     "transfer.warn_replace": "The saved configuration will be replaced. ",
     "update.apply_now": "Update now",
-    "update.banner_text": "A newer agy-byom release is published. Updating keeps provider routing and Antigravity fixes current.",
+    "update.banner_text": "A newer elivagar-agy release is published. Updating keeps provider routing and Antigravity fixes current.",
     "update.banner_title": "Update available: v{current} → v{latest}",
     "update.build_dirty": " (dirty)",
     "update.build_meta": "Build: {origin} · Commit: {rev} · Repo: {source}",
@@ -2556,10 +2556,10 @@ const I18N = {
     "update.check_failed_generic": "Update check failed",
     "update.check_for_updates": "Check for updates",
     "update.check_now": "Check now",
-    "update.confirm_check_apply": "Check and apply any available agy-byom update from {target}? The gateway will restart if an update is installed.",
-    "update.confirm_force": "Force-reinstall the latest agy-byom release from {target}? The gateway will restart to apply the update.",
-    "update.confirm_title": "Update agy-byom",
-    "update.confirm_update": "Update agy-byom from v{current} to v{latest} using {target}? The gateway will restart to apply the update.",
+    "update.confirm_check_apply": "Check and apply any available elivagar-agy update from {target}? The gateway will restart if an update is installed.",
+    "update.confirm_force": "Force-reinstall the latest elivagar-agy release from {target}? The gateway will restart to apply the update.",
+    "update.confirm_title": "Update elivagar-agy",
+    "update.confirm_update": "Update elivagar-agy from v{current} to v{latest} using {target}? The gateway will restart to apply the update.",
     "update.details_summary": "Advanced & build info",
     "update.dismiss_banner": "Dismiss update banner",
     "update.force_aria": "Force reinstall",
@@ -2584,7 +2584,7 @@ const I18N = {
     "update.toast_failed": "Update failed: {error}",
     "update.toast_latest": "You are on the latest version.",
     "update.toast_staged": "Update staged (v{version}). Restarting gateway…",
-    "update.toast_staged_manual": "Update installed (v{version}). Restart agy-byom serve to run the new version.",
+    "update.toast_staged_manual": "Update installed (v{version}). Restart elivagar-agy serve to run the new version.",
     "update.toast_up_to_date": "Already on the latest version (v{version}).",
     "update.updating": "Updating…",
     "usage.active": "active",
@@ -2917,12 +2917,12 @@ const I18N = {
     "nav.refresh": "Làm mới",
     "nav.refresh_aria": "Làm mới trạng thái",
     "nav.routing": "Định tuyến",
-    "nav.tabs_aria": "Các mục của BYOM Studio",
+    "nav.tabs_aria": "Các mục của Élivagar Connector",
     "nav.theme_dark": "tối",
     "nav.theme_follow": "Giao diện: theo hệ thống ({mode}) — bấm để đổi",
     "nav.theme_light": "sáng",
     "nav.theme_override": "Giao diện ghi đè: {mode} (bấm để theo hệ thống)",
-    "nav.title": "BYOM Studio",
+    "nav.title": "Élivagar Connector",
     "nav.usage": "Thống kê",
     "outbound_proxy.help": "Hỗ trợ http://, https://, socks5:// và socks5h://. Để trống để dùng HTTP_PROXY / HTTPS_PROXY. Các địa chỉ loopback luôn kết nối trực tiếp. Thay đổi có hiệu lực khi lưu.",
     "outbound_proxy.label": "URL proxy (không bắt buộc)",
@@ -2989,7 +2989,7 @@ const I18N = {
     "provider.tool_failed": "Test tools thất bại: {error}",
     "provider.tool_ok": "{provider}/{model} tools OK ({ms}ms)",
     "routing.agy_apply": "Áp dụng tích hợp",
-    "routing.agy_bak_present": " · có bản sao lưu .agy-byom.bak",
+    "routing.agy_bak_present": " · có bản sao lưu .elivagar-agy.bak",
     "routing.agy_cli_none": "CLI: chưa có model hoạt động",
     "routing.agy_cli_path": "Đường dẫn settings.json của CLI",
     "routing.agy_cli_pending": "CLI: chờ đồng bộ {count}",
@@ -3006,7 +3006,7 @@ const I18N = {
     "routing.agy_ide_pending": "IDE chờ đồng bộ",
     "routing.agy_ide_synced": "IDE đã đồng bộ",
     "routing.agy_not_created": " · chưa được tạo",
-    "routing.agy_note": "Các model Google, Claude và GPT gốc được giữ nguyên; chỉ nối thêm các mục BYOM. Nếu model mới đồng bộ chưa hiện ra, hãy khởi động lại Antigravity.",
+    "routing.agy_note": "Các model Google, Claude và GPT gốc được giữ nguyên; chỉ nối thêm các mục Élivagar. Nếu model mới đồng bộ chưa hiện ra, hãy khởi động lại Antigravity.",
     "routing.agy_prefix": "Tiền tố tên hiển thị (tùy chọn)",
     "routing.agy_prefix_placeholder": "Để trống nếu muốn giữ tên gọn",
     "routing.agy_remove": "Gỡ tích hợp",
@@ -3053,7 +3053,7 @@ const I18N = {
     "routing.mm_route_label": "Tự định tuyến đa phương thức",
     "routing.model_disabled_suffix": " — đã tắt",
     "routing.orch_title": "Chế độ Orchestrator",
-    "routing.orch_unlock_desc": "Bổ sung bộ chọn Orchestrator để các tài khoản bị giới hạn tier vẫn chạy được Orchestrator/Executor trên model BYOM, mặc định cả hai slot về model BYOM của bạn. Khởi động lại Antigravity sau khi áp dụng.",
+    "routing.orch_unlock_desc": "Bổ sung bộ chọn Orchestrator để các tài khoản bị giới hạn tier vẫn chạy được Orchestrator/Executor trên model Élivagar, mặc định cả hai slot về model Élivagar của bạn. Khởi động lại Antigravity sau khi áp dụng.",
     "routing.orch_unlock_label": "Mở khóa chế độ Orchestrator (gói miễn phí)",
     "routing.pipe_bg_guard": "Chặn nền",
     "routing.pipe_direct": "Tra trực tiếp",
@@ -3062,7 +3062,7 @@ const I18N = {
     "routing.pipe_subagent": "Chế độ subagent",
     "routing.pipe_tier": "Ánh xạ tier",
     "routing.pro_tier": "Tier Pro (suy luận sâu)",
-    "routing.prompt_cache_desc": "Điểm ngắt tạm thời trượt chỉ dành cho model BYOM. Cache của Google/Claude/GPT gốc không bao giờ bị đụng tới.",
+    "routing.prompt_cache_desc": "Điểm ngắt tạm thời trượt chỉ dành cho model Élivagar. Cache của Google/Claude/GPT gốc không bao giờ bị đụng tới.",
     "routing.prompt_cache_label": "Điều khiển Anthropic prompt cache",
     "routing.retries": "Số lần thử lại (0–5)",
     "routing.smart_title": "Định tuyến thông minh",
@@ -3071,7 +3071,7 @@ const I18N = {
     "routing.subagent_badge_draft": "Bản nháp ghi đè",
     "routing.subagent_badge_off": "Đã tắt định tuyến",
     "routing.subagent_count": "{count} chế độ",
-    "routing.subagent_desc": "Chọn model BYOM và thinking effort tùy chọn cho các request subagent được nhận diện. Để trống nếu không ghi đè; Antigravity sẽ giữ mặc định riêng. Ghi đè chỉ áp dụng cho request đi qua BYOM; request Google OAuth gốc đi thẳng qua không bị thay đổi.",
+    "routing.subagent_desc": "Chọn model Élivagar và thinking effort tùy chọn cho các request subagent được nhận diện. Để trống nếu không ghi đè; Antigravity sẽ giữ mặc định riêng. Ghi đè chỉ áp dụng cho request đi qua Élivagar; request Google OAuth gốc đi thẳng qua không bị thay đổi.",
     "routing.subagent_draft_note": "Gợi ý chỉ sửa trên bản nháp này. Bấm Lưu & Áp dụng để lưu; năng lực model dựa trên metadata và không chạy test ở đây.",
     "routing.subagent_effort_default": "Mặc định Antigravity",
     "routing.subagent_effort_override": "Ghi đè effort",
@@ -3092,7 +3092,7 @@ const I18N = {
     "routing.subagent_no_override": "Không ghi đè",
     "routing.subagent_no_reqs": "Chưa ghi nhận request nào.",
     "routing.subagent_note_default": "Dùng mặc định của Antigravity; không gửi ghi đè.",
-    "routing.subagent_note_effort_only": "Ghi đè effort áp dụng cho request qua BYOM; passthrough gốc không bị đụng tới.",
+    "routing.subagent_note_effort_only": "Ghi đè effort áp dụng cho request qua Élivagar; passthrough gốc không bị đụng tới.",
     "routing.subagent_note_metadata": "Kiểm tra năng lực chỉ dựa trên metadata đã cấu hình.",
     "routing.subagent_note_off": "Định tuyến đang tắt; các lựa chọn đã lưu vẫn được giữ nguyên.",
     "routing.subagent_reset": "Đặt lại ghi đè",
@@ -3121,7 +3121,7 @@ const I18N = {
     "status.needs_apply_dirty_title": "Bản nháp cấu hình chưa lưu · {ep}",
     "status.needs_apply_sync_title": "{detail} · {ep}",
     "status.offline": "Ngoại tuyến",
-    "status.offline_msg_base": "Không thể kết nối tới BYOM gateway cục bộ{detail}. Hãy chạy bằng {cmdServe} hoặc cài dịch vụ bằng {cmdInstall}.",
+    "status.offline_msg_base": "Không thể kết nối tới Élivagar gateway cục bộ{detail}. Hãy chạy bằng {cmdServe} hoặc cài dịch vụ bằng {cmdInstall}.",
     "status.offline_title": "Gateway ngoại tuyến ({ep}): {error}",
     "status.pending_apply_detail": "{parts}. Bấm Áp dụng để cập nhật Antigravity.",
     "status.pending_hook_inactive": "desktop hook chưa kích hoạt",
@@ -3146,7 +3146,7 @@ const I18N = {
     "status.unsaved_changes": "Thay đổi chưa lưu",
     "status.unsaved_desc": "Lưu và áp dụng thay đổi để cập nhật Antigravity.",
     "status.welcome_text": "Thêm API provider (Base URL & API key) hoặc đăng nhập ChatGPT để dùng model tùy chỉnh trong Antigravity.",
-    "status.welcome_title": "Chào mừng đến với BYOM Studio",
+    "status.welcome_title": "Chào mừng đến với Élivagar Connector",
     "transfer.confirm_title": "Xác nhận nhập",
     "transfer.copied_toast": "Đã sao chép dữ liệu cấu hình.",
     "transfer.copy_failed": "Không truy cập được clipboard — vui lòng sao chép dữ liệu thủ công.",
@@ -3174,7 +3174,7 @@ const I18N = {
     "transfer.warn_draft": "Các thay đổi nháp chưa lưu sẽ bị bỏ. ",
     "transfer.warn_replace": "Cấu hình đã lưu hiện tại sẽ bị thay thế. ",
     "update.apply_now": "Cập nhật ngay",
-    "update.banner_text": "Đã có bản phát hành agy-byom mới hơn. Cập nhật giúp giữ phần định tuyến provider và các bản sửa Antigravity luôn mới nhất.",
+    "update.banner_text": "Đã có bản phát hành elivagar-agy mới hơn. Cập nhật giúp giữ phần định tuyến provider và các bản sửa Antigravity luôn mới nhất.",
     "update.banner_title": "Có bản cập nhật mới: v{current} → v{latest}",
     "update.build_dirty": " (dirty)",
     "update.build_meta": "Build: {origin} · Commit: {rev} · Repo: {source}",
@@ -3182,10 +3182,10 @@ const I18N = {
     "update.check_failed_generic": "Kiểm tra cập nhật thất bại",
     "update.check_for_updates": "Kiểm tra cập nhật",
     "update.check_now": "Kiểm tra ngay",
-    "update.confirm_check_apply": "Kiểm tra và áp dụng bản cập nhật agy-byom khả dụng từ {target}? Gateway sẽ khởi động lại nếu có bản cập nhật được cài.",
-    "update.confirm_force": "Buộc cài lại bản phát hành agy-byom mới nhất từ {target}? Gateway sẽ khởi động lại để áp dụng cập nhật.",
-    "update.confirm_title": "Cập nhật agy-byom",
-    "update.confirm_update": "Cập nhật agy-byom từ v{current} lên v{latest} từ {target}? Gateway sẽ khởi động lại để áp dụng cập nhật.",
+    "update.confirm_check_apply": "Kiểm tra và áp dụng bản cập nhật elivagar-agy khả dụng từ {target}? Gateway sẽ khởi động lại nếu có bản cập nhật được cài.",
+    "update.confirm_force": "Buộc cài lại bản phát hành elivagar-agy mới nhất từ {target}? Gateway sẽ khởi động lại để áp dụng cập nhật.",
+    "update.confirm_title": "Cập nhật elivagar-agy",
+    "update.confirm_update": "Cập nhật elivagar-agy từ v{current} lên v{latest} từ {target}? Gateway sẽ khởi động lại để áp dụng cập nhật.",
     "update.details_summary": "Thông tin build & nâng cao",
     "update.dismiss_banner": "Ẩn thông báo cập nhật",
     "update.force_aria": "Buộc cài lại",
@@ -3210,7 +3210,7 @@ const I18N = {
     "update.toast_failed": "Cập nhật thất bại: {error}",
     "update.toast_latest": "Bạn đang dùng phiên bản mới nhất.",
     "update.toast_staged": "Đã chuẩn bị xong bản cập nhật (v{version}). Đang khởi động lại gateway…",
-    "update.toast_staged_manual": "Đã cài bản cập nhật (v{version}). Hãy khởi động lại agy-byom serve để dùng bản mới.",
+    "update.toast_staged_manual": "Đã cài bản cập nhật (v{version}). Hãy khởi động lại elivagar-agy serve để dùng bản mới.",
     "update.toast_up_to_date": "Đã ở phiên bản mới nhất (v{version}).",
     "update.updating": "Đang cập nhật…",
     "usage.active": "đang xử lý",
@@ -3543,12 +3543,12 @@ const I18N = {
     "nav.refresh": "刷新",
     "nav.refresh_aria": "刷新状态",
     "nav.routing": "路由",
-    "nav.tabs_aria": "BYOM Studio 分区",
+    "nav.tabs_aria": "Élivagar Connector 分区",
     "nav.theme_dark": "深色",
     "nav.theme_follow": "主题：跟随宿主（{mode}），点击以覆盖",
     "nav.theme_light": "浅色",
     "nav.theme_override": "主题覆盖：{mode}（点击以跟随宿主）",
-    "nav.title": "BYOM Studio",
+    "nav.title": "Élivagar Connector",
     "nav.usage": "用量",
     "outbound_proxy.help": "支持 http://、https://、socks5:// 和 socks5h://。留空则使用 HTTP_PROXY / HTTPS_PROXY。回环地址始终直连。更改在保存后生效。",
     "outbound_proxy.label": "代理 URL（可选）",
@@ -3615,7 +3615,7 @@ const I18N = {
     "provider.tool_failed": "工具测试失败：{error}",
     "provider.tool_ok": "{provider}/{model} 工具调用正常（{ms}ms）",
     "routing.agy_apply": "应用集成",
-    "routing.agy_bak_present": " · 存在 .agy-byom.bak",
+    "routing.agy_bak_present": " · 存在 .elivagar-agy.bak",
     "routing.agy_cli_none": "CLI：无活动模型",
     "routing.agy_cli_path": "CLI settings.json 路径",
     "routing.agy_cli_pending": "CLI：{count} 个待同步",
@@ -3632,7 +3632,7 @@ const I18N = {
     "routing.agy_ide_pending": "IDE 待同步",
     "routing.agy_ide_synced": "IDE 已同步",
     "routing.agy_not_created": " · 尚未创建",
-    "routing.agy_note": "原生的 Google、Claude 和 GPT 模型保持不变，仅追加 BYOM 条目。如果新同步的模型未显示，请重启 Antigravity。",
+    "routing.agy_note": "原生的 Google、Claude 和 GPT 模型保持不变，仅追加 Élivagar 条目。如果新同步的模型未显示，请重启 Antigravity。",
     "routing.agy_prefix": "显示标签前缀（可选）",
     "routing.agy_prefix_placeholder": "留空则使用原始名称",
     "routing.agy_remove": "移除集成",
@@ -3679,7 +3679,7 @@ const I18N = {
     "routing.mm_route_label": "多模态自动路由",
     "routing.model_disabled_suffix": "（已禁用）",
     "routing.orch_title": "Orchestrator 模式",
-    "routing.orch_unlock_desc": "注入按层级限制的 Orchestrator 选择器，使目录中缺少该项的账号也能在 BYOM 模型上运行 Orchestrator/Executor，两个槽位默认使用你的 BYOM 模型。应用后请重启 Antigravity。",
+    "routing.orch_unlock_desc": "注入按层级限制的 Orchestrator 选择器，使目录中缺少该项的账号也能在 Élivagar 模型上运行 Orchestrator/Executor，两个槽位默认使用你的 Élivagar 模型。应用后请重启 Antigravity。",
     "routing.orch_unlock_label": "解锁 Orchestrator 模式（免费层级）",
     "routing.pipe_bg_guard": "后台保护",
     "routing.pipe_direct": "直接查找",
@@ -3688,7 +3688,7 @@ const I18N = {
     "routing.pipe_subagent": "子代理模式",
     "routing.pipe_tier": "层级映射",
     "routing.pro_tier": "Pro 层级（深度推理）",
-    "routing.prompt_cache_desc": "仅对 BYOM 模型使用滑动临时断点。不会改动原生 Google/Claude/GPT 的缓存。",
+    "routing.prompt_cache_desc": "仅对 Élivagar 模型使用滑动临时断点。不会改动原生 Google/Claude/GPT 的缓存。",
     "routing.prompt_cache_label": "Anthropic 提示词缓存控制",
     "routing.retries": "重试次数（0–5）",
     "routing.smart_title": "智能路由",
@@ -3697,7 +3697,7 @@ const I18N = {
     "routing.subagent_badge_draft": "草稿覆盖",
     "routing.subagent_badge_off": "路由已关闭",
     "routing.subagent_count": "{count} 种模式",
-    "routing.subagent_desc": "为识别到的子代理请求选择可选的 BYOM 模型和推理强度。留空表示不覆盖，Antigravity 将保持自身默认值。覆盖仅作用于经 BYOM 路由的请求；原生 Google OAuth 请求原样透传。",
+    "routing.subagent_desc": "为识别到的子代理请求选择可选的 Élivagar 模型和推理强度。留空表示不覆盖，Antigravity 将保持自身默认值。覆盖仅作用于经 Élivagar 路由的请求；原生 Google OAuth 请求原样透传。",
     "routing.subagent_draft_note": "建议仅修改此草稿。需“保存并应用”才会持久化；模型能力仅为元数据，此处不做测试。",
     "routing.subagent_effort_default": "Antigravity 默认",
     "routing.subagent_effort_override": "推理强度覆盖",
@@ -3718,7 +3718,7 @@ const I18N = {
     "routing.subagent_no_override": "不覆盖",
     "routing.subagent_no_reqs": "暂无请求记录。",
     "routing.subagent_note_default": "使用 Antigravity 默认值，不会发送覆盖。",
-    "routing.subagent_note_effort_only": "推理强度覆盖作用于经路由的 BYOM 请求；原生透传保持不变。",
+    "routing.subagent_note_effort_only": "推理强度覆盖作用于经路由的 Élivagar 请求；原生透传保持不变。",
     "routing.subagent_note_metadata": "能力检查仅基于已配置的元数据。",
     "routing.subagent_note_off": "路由已关闭；已保存的选择会保留。",
     "routing.subagent_reset": "重置覆盖",
@@ -3747,7 +3747,7 @@ const I18N = {
     "status.needs_apply_dirty_title": "未保存的配置草稿 · {ep}",
     "status.needs_apply_sync_title": "{detail} · {ep}",
     "status.offline": "离线",
-    "status.offline_msg_base": "无法连接本地 BYOM 网关{detail}。请使用 {cmdServe} 启动，或使用 {cmdInstall} 安装服务。",
+    "status.offline_msg_base": "无法连接本地 Élivagar 网关{detail}。请使用 {cmdServe} 启动，或使用 {cmdInstall} 安装服务。",
     "status.offline_title": "网关离线（{ep}）：{error}",
     "status.pending_apply_detail": "{parts}。应用以更新 Antigravity。",
     "status.pending_hook_inactive": "桌面钩子未激活",
@@ -3772,7 +3772,7 @@ const I18N = {
     "status.unsaved_changes": "未保存的更改",
     "status.unsaved_desc": "保存并应用更改以更新 Antigravity。",
     "status.welcome_text": "添加 API 服务商（URL 和密钥）或使用 ChatGPT 登录，即可在 Antigravity 中使用自定义模型。",
-    "status.welcome_title": "欢迎使用 BYOM Studio",
+    "status.welcome_title": "欢迎使用 Élivagar Connector",
     "transfer.confirm_title": "确认导入",
     "transfer.copied_toast": "已复制配置数据。",
     "transfer.copy_failed": "剪贴板不可用，请手动复制数据。",
@@ -3800,7 +3800,7 @@ const I18N = {
     "transfer.warn_draft": "未保存的草稿更改将被丢弃。",
     "transfer.warn_replace": "已保存的配置将被替换。",
     "update.apply_now": "立即更新",
-    "update.banner_text": "agy-byom 已发布新版本。更新可让服务商路由和 Antigravity 修复保持最新。",
+    "update.banner_text": "elivagar-agy 已发布新版本。更新可让服务商路由和 Antigravity 修复保持最新。",
     "update.banner_title": "有可用更新：v{current} → v{latest}",
     "update.build_dirty": "（dirty）",
     "update.build_meta": "构建：{origin} · 提交：{rev} · 仓库：{source}",
@@ -3808,10 +3808,10 @@ const I18N = {
     "update.check_failed_generic": "检查更新失败",
     "update.check_for_updates": "检查更新",
     "update.check_now": "立即检查",
-    "update.confirm_check_apply": "从 {target} 检查并应用可用的 agy-byom 更新？如安装了更新，网关将重启。",
-    "update.confirm_force": "从 {target} 强制重装最新的 agy-byom 版本？网关将重启以应用更新。",
-    "update.confirm_title": "更新 agy-byom",
-    "update.confirm_update": "使用 {target} 将 agy-byom 从 v{current} 更新到 v{latest}？网关将重启以应用更新。",
+    "update.confirm_check_apply": "从 {target} 检查并应用可用的 elivagar-agy 更新？如安装了更新，网关将重启。",
+    "update.confirm_force": "从 {target} 强制重装最新的 elivagar-agy 版本？网关将重启以应用更新。",
+    "update.confirm_title": "更新 elivagar-agy",
+    "update.confirm_update": "使用 {target} 将 elivagar-agy 从 v{current} 更新到 v{latest}？网关将重启以应用更新。",
     "update.details_summary": "高级与构建信息",
     "update.dismiss_banner": "关闭更新横幅",
     "update.force_aria": "强制重装",
@@ -3836,7 +3836,7 @@ const I18N = {
     "update.toast_failed": "更新失败：{error}",
     "update.toast_latest": "当前已是最新版本。",
     "update.toast_staged": "更新已就绪（v{version}）。正在重启网关…",
-    "update.toast_staged_manual": "更新已安装（v{version}）。请重启 agy-byom serve 以运行新版本。",
+    "update.toast_staged_manual": "更新已安装（v{version}）。请重启 elivagar-agy serve 以运行新版本。",
     "update.toast_up_to_date": "已是最新版本（v{version}）。",
     "update.updating": "更新中…",
     "usage.active": "活动",
@@ -3921,7 +3921,7 @@ const I18N = {
     "usage.win_weekly_short": "每周"
   }
 };
-const THEME_KEY = 'agy-byom-sidecar-theme';
+const THEME_KEY = 'elivagar-agy-sidecar-theme';
 const LANG_KEY = 'byom_studio_lang';
 const LANGS = ['en', 'vi', 'zh'];
 const HTML_LANG = { en: 'en', vi: 'vi', zh: 'zh-CN' };
@@ -4351,9 +4351,9 @@ async function loadAll(preserveDraft = false) {
 }
 
 /* ---------- Update Notification ---------- */
-const UPDATE_DISMISS_KEY = 'agy-byom-sidecar-dismissed-update';
-const UPDATE_CMD_UNIX = 'curl -fsSL https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.sh | bash';
-const UPDATE_CMD_WIN = 'irm https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.ps1 | iex';
+const UPDATE_DISMISS_KEY = 'elivagar-agy-sidecar-dismissed-update';
+const UPDATE_CMD_UNIX = 'curl -fsSL https://raw.githubusercontent.com/minhdevtry/elivagar-agy/main/get.sh | bash';
+const UPDATE_CMD_WIN = 'irm https://raw.githubusercontent.com/minhdevtry/elivagar-agy/main/get.ps1 | iex';
 
 function updateInfo() {
   const info = state.overview && state.overview.update;
@@ -4486,7 +4486,7 @@ async function applyUpdate() {
   if (state.updateApplying) return;
   const info = updateInfo();
   const st = state.updateStatus;
-  const target = st?.officialRepo || 'minhdevtry/agy-byom';
+  const target = st?.officialRepo || 'minhdevtry/elivagar-agy';
   const cur = String(st?.currentVersion || state.overview?.version || info?.currentVersion || '').replace(/^v/i, '');
   const force = !!$('#update-force')?.checked;
   let msg;
@@ -4668,7 +4668,7 @@ function renderHeaderAndAlerts() {
         cmdServe: '__CMD_SERVE__',
         cmdInstall: '__CMD_INSTALL__',
       }))
-        .replace('__CMD_SERVE__', '<code>agy-byom serve</code>')
+        .replace('__CMD_SERVE__', '<code>elivagar-agy serve</code>')
         .replace('__CMD_INSTALL__', '<code>./install.sh</code>');
     }
     welEl?.classList?.add('hidden');

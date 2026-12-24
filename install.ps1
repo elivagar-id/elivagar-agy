@@ -1,16 +1,16 @@
 $ErrorActionPreference = "Stop"
 
-# One-command installer for agy-byom on Windows (PowerShell).
+# One-command installer for elivagar-agy on Windows (PowerShell).
 $RepoDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$BinDir = Join-Path $env:LOCALAPPDATA "agy-byom\bin"
-$BinPath = Join-Path $BinDir "agy-byom.exe"
+$BinDir = Join-Path $env:LOCALAPPDATA "elivagar-agy\bin"
+$BinPath = Join-Path $BinDir "elivagar-agy.exe"
 
 if (-not (Get-Command go -ErrorAction SilentlyContinue)) {
-    Write-Error "Go 1.26+ is required to build agy-byom from source."
+    Write-Error "Go 1.26+ is required to build elivagar-agy from source."
     exit 1
 }
 
-Write-Host "==> Syncing embedded plugin & building agy-byom.exe..."
+Write-Host "==> Syncing embedded plugin & building elivagar-agy.exe..."
 New-Item -ItemType Directory -Force -Path $BinDir | Out-Null
 Push-Location $RepoDir
 try {
@@ -19,7 +19,7 @@ try {
     }
     New-Item -ItemType Directory -Force -Path "internal\plugin\dist" | Out-Null
     Copy-Item -Recurse -Force "plugin\*" "internal\plugin\dist\"
-    & go build -trimpath -ldflags="-s -w" -o $BinPath .\cmd\agy-byom
+    & go build -trimpath -ldflags="-s -w" -o $BinPath .\cmd\elivagar-agy
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 } finally {
     Pop-Location
@@ -38,7 +38,7 @@ if (-not ($UserPath -split ";" | Where-Object { $_ -eq $BinDir })) {
 Write-Host "==> Installing Startup launcher & Antigravity integration..."
 & $BinPath install --sync
 
-Write-Host "==> Installing Antigravity plugin (BYOM Studio, MCP, Hooks)..."
+Write-Host "==> Installing Antigravity plugin (Élivagar Connector, MCP, Hooks)..."
 & $BinPath install-plugin --source (Join-Path $RepoDir "plugin")
 
 Write-Host "==> Running diagnostics..."
@@ -46,5 +46,5 @@ Write-Host "==> Running diagnostics..."
 
 Write-Host ""
 Write-Host "Ready!"
-Write-Host "  1. Open Antigravity IDE -> right pane -> BYOM Studio"
+Write-Host "  1. Open Antigravity IDE -> right pane -> Élivagar Connector"
 Write-Host "  2. Add a provider, paste your Base URL & API key, pick or fetch models, and click Save & Apply."

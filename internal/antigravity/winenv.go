@@ -22,34 +22,34 @@ import (
 // requests it does not serve through to Google with the user's own sign-in.
 //
 // Like the POSIX hook, which checks /healthz each time Antigravity starts,
-// the variables are only there while the gateway runs: `agy-byom serve`
+// the variables are only there while the gateway runs: `elivagar-agy serve`
 // writes them once it listens (ClaimWindowsUserEnv) and takes them out when it
 // stops, and sync only writes them while the gateway answers. So Antigravity
 // opened while the gateway is stopped gets its native models from Google as
-// if agy-byom were not installed. A gateway that crashes or is killed leaves
+// if elivagar-agy were not installed. A gateway that crashes or is killed leaves
 // them until it starts again (the Startup launcher starts it at login).
-// AGY_BYOM_NO_USER_ENV=1 or `agy-byom uninstall` takes them out.
+// ELIVAGAR_AGY_NO_USER_ENV=1 or `elivagar-agy uninstall` takes them out.
 //
-// They are written even before the first BYOM model exists. Antigravity reads
+// They are written even before the first Elivagar model exists. Antigravity reads
 // its environment only when it starts, so an Antigravity opened right after
 // install without them never asks the gateway for its catalog, and the models
-// then added in BYOM Studio stay hidden until it is quit and reopened. With
+// then added in Elivagar Connector stay hidden until it is quit and reopened. With
 // them in place the picker's refresh shows new models at once. All of them
-// are needed: the catalog comes through CLOUD_CODE_URL, but a BYOM chat also
+// are needed: the catalog comes through CLOUD_CODE_URL, but a Elivagar chat also
 // needs the key in Antigravity's environment. The cost is that, while the
-// gateway runs, native traffic goes through its passthrough before any BYOM
+// gateway runs, native traffic goes through its passthrough before any Elivagar
 // model is used, and programs started afterwards see the placeholder key
-// unless the user set their own; AGY_BYOM_NO_USER_ENV=1 opts out.
+// unless the user set their own; ELIVAGAR_AGY_NO_USER_ENV=1 opts out.
 
-// winEnvOwnerVar records the gateway URL agy-byom wrote, so a later port
-// change or uninstall only touches values agy-byom set itself.
-const winEnvOwnerVar = "AGY_BYOM_USER_ENV"
+// winEnvOwnerVar records the gateway URL elivagar-agy wrote, so a later port
+// change or uninstall only touches values elivagar-agy set itself.
+const winEnvOwnerVar = "ELIVAGAR_AGY_USER_ENV"
 
 var winEnvURLVars = []string{"CLOUD_CODE_URL", "GOOGLE_GEMINI_BASE_URL", "AICODE_ENDPOINT_URL"}
 
 var winEnvKeyVars = []string{"GEMINI_API_KEY", "GOOGLE_API_KEY"}
 
-const winEnvLocalKey = "agy-byom-local"
+const winEnvLocalKey = "elivagar-agy-local"
 
 // winEnvChange sets Name to Value in the user environment; an empty Value
 // deletes the variable.
@@ -97,7 +97,7 @@ func planWinEnvInstall(user, machine map[string]string, base string) (changes []
 	return changes, kept
 }
 
-// planWinEnvRemove returns the changes that take out what agy-byom wrote.
+// planWinEnvRemove returns the changes that take out what elivagar-agy wrote.
 func planWinEnvRemove(user map[string]string, base string) []winEnvChange {
 	owned := user[winEnvOwnerVar]
 	var changes []winEnvChange
@@ -142,7 +142,7 @@ var (
 
 // A test binary never reaches the real HKCU\Environment: it reads an empty
 // environment and its writes go nowhere. Sync tests run on developer machines
-// where agy-byom may be installed, and would otherwise remove or repoint the
+// where elivagar-agy may be installed, and would otherwise remove or repoint the
 // real gateway variables. Tests that need state use fakeWinEnv.
 func init() {
 	if testing.Testing() {
@@ -163,10 +163,10 @@ func writeWinEnvPowerShell(changes []winEnvChange) error {
 }
 
 // syncWindowsUserEnv points the user environment at base (install=true) or
-// takes out what agy-byom wrote. It returns the variables kept because the
+// takes out what elivagar-agy wrote. It returns the variables kept because the
 // user had set them, and writes nothing when no change is needed.
 func syncWindowsUserEnv(base string, install bool) (kept []string, err error) {
-	if os.Getenv("AGY_BYOM_NO_USER_ENV") == "1" {
+	if os.Getenv("ELIVAGAR_AGY_NO_USER_ENV") == "1" {
 		install = false
 	}
 	user, err := readWinEnv(false, winEnvNames())
@@ -190,7 +190,7 @@ func syncWindowsUserEnv(base string, install bool) (kept []string, err error) {
 }
 
 // windowsUserEnvActive reports whether the user environment's CLOUD_CODE_URL
-// is the gateway URL agy-byom wrote.
+// is the gateway URL elivagar-agy wrote.
 func windowsUserEnvActive() bool {
 	user, err := readWinEnv(false, []string{"CLOUD_CODE_URL", winEnvOwnerVar})
 	return err == nil && user["CLOUD_CODE_URL"] != "" && user["CLOUD_CODE_URL"] == user[winEnvOwnerVar]
@@ -207,8 +207,8 @@ var gatewayAnswers = func(base string) bool {
 	return resp.StatusCode == http.StatusOK
 }
 
-// ClaimWindowsUserEnv is called by `agy-byom serve` once it listens: on
-// Windows it points the user environment at the gateway, with or without BYOM
+// ClaimWindowsUserEnv is called by `elivagar-agy serve` once it listens: on
+// Windows it points the user environment at the gateway, with or without Elivagar
 // models (see the top of this file), and returns a release func for a clean
 // shutdown that takes it out again, so Antigravity started while the gateway
 // is stopped uses Google directly. Elsewhere it does nothing.

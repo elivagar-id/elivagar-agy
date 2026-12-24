@@ -15,7 +15,7 @@ import (
 var BuildOrigin = "source"
 
 // BuildInfo is the self-reported identity of a running binary, surfaced by
-// `agy-byom doctor` so bug reports can tell official releases apart from
+// `elivagar-agy doctor` so bug reports can tell official releases apart from
 // self-built (possibly dirty) source checkouts.
 type BuildInfo struct {
 	Version     string `json:"version"`

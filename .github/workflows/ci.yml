@@ -78,7 +78,7 @@ jobs:
       - name: Syntax
         shell: bash
         run: |
-          for f in packages/npm/agy-byom/bin/*.js packages/npm/agy-byom/lib/*.js; do node --check "$f"; done
+          for f in packages/npm/elivagar-agy/bin/*.js packages/npm/elivagar-agy/lib/*.js; do node --check "$f"; done
       - name: Test
-        working-directory: packages/npm/agy-byom
+        working-directory: packages/npm/elivagar-agy
         run: npm test

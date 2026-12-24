@@ -32,7 +32,7 @@ const (
 	byomCatalogSlotLowEnd    = 399
 	byomCatalogSlotHighStart = 738
 	byomCatalogSlotHighEnd   = 1650
-	maxBYOMCatalogSlots      = (byomCatalogSlotLowEnd - byomCatalogSlotStart + 1) + (byomCatalogSlotHighEnd - byomCatalogSlotHighStart + 1)
+	maxElivagarCatalogSlots  = (byomCatalogSlotLowEnd - byomCatalogSlotStart + 1) + (byomCatalogSlotHighEnd - byomCatalogSlotHighStart + 1)
 )
 
 type cloudCodeClient struct {
@@ -52,7 +52,7 @@ type catalogSnapshot struct {
 	occupiedKeys map[string]bool
 	usedSlots    map[string]bool
 	useGrouped   bool
-	injected     int // BYOM catalog entries added to this response
+	injected     int // Elivagar catalog entries added to this response
 }
 
 func newCloudCodeClient() *cloudCodeClient {
@@ -207,7 +207,7 @@ func sanitizeCloudCodeValue(value any) bool {
 		}
 		for _, key := range []string{"thoughtSignature", "thought_signature"} {
 			sig, ok := node[key].(string)
-			if !ok || !protocol.IsBYOMSyntheticThoughtSignature(sig) {
+			if !ok || !protocol.IsElivagarSyntheticThoughtSignature(sig) {
 				continue
 			}
 			if _, hasCall := node["functionCall"]; hasCall {
@@ -237,7 +237,7 @@ func (s *Server) handleCloudCode(w http.ResponseWriter, r *http.Request) {
 			rec := &statusCapture{ResponseWriter: w}
 			injected := 0
 			s.proxyUpstreamAndMutateJSON(rec, r, upstreams, true, func(doc map[string]any, cfg config.Config) {
-				snap := injectBYOMModelsIntoCatalog(doc, cfg)
+				snap := injectElivagarModelsIntoCatalog(doc, cfg)
 				injected = snap.injected
 				s.cloudCode.setCatalogSnapshot(snap)
 			})
@@ -428,8 +428,8 @@ type catalogModelPlan struct {
 	grouped  bool
 }
 
-// planBYOMCatalogModels assigns stable config-only catalog keys and wire ID candidates.
-func planBYOMCatalogModels(cfg config.Config, useGrouped bool, occupiedKeys map[string]bool) []catalogModelPlan {
+// planElivagarCatalogModels assigns stable config-only catalog keys and wire ID candidates.
+func planElivagarCatalogModels(cfg config.Config, useGrouped bool, occupiedKeys map[string]bool) []catalogModelPlan {
 	seenCatalogKeys := make(map[string]bool, len(occupiedKeys))
 	for key := range occupiedKeys {
 		seenCatalogKeys[key] = true
@@ -478,7 +478,7 @@ func planBYOMCatalogModels(cfg config.Config, useGrouped bool, occupiedKeys map[
 				for !catalogKeyAvailable(baseKey, levels, variants) {
 					baseKey += "-"
 				}
-				log.Printf("[cloudcode] warning: BYOM model alias %q (provider %q, model %q) collides with an earlier model or effort variant; disambiguating as %q — set a unique model alias", byomModelAlias(m), p.ID, m.ID, baseKey)
+				log.Printf("[cloudcode] warning: Elivagar model alias %q (provider %q, model %q) collides with an earlier model or effort variant; disambiguating as %q — set a unique model alias", byomModelAlias(m), p.ID, m.ID, baseKey)
 			}
 			reserveCatalogKeys(baseKey, levels, variants)
 			plans = append(plans, catalogModelPlan{
@@ -509,7 +509,7 @@ func allModelsConfig(cfg config.Config) config.Config {
 	return cfg
 }
 
-func isBYOMCatalogSlot(slot string) bool {
+func isElivagarCatalogSlot(slot string) bool {
 	const prefix = "MODEL_PLACEHOLDER_M"
 	if !strings.HasPrefix(slot, prefix) {
 		return false
@@ -521,7 +521,7 @@ func isBYOMCatalogSlot(slot string) bool {
 	return n >= byomCatalogSlotStart && n <= byomCatalogSlotLowEnd || n >= byomCatalogSlotHighStart && n <= byomCatalogSlotHighEnd
 }
 
-func isOwnedBYOMCatalogEntry(key string, raw any, index *router.ModelIndex) bool {
+func isOwnedElivagarCatalogEntry(key string, raw any, index *router.ModelIndex) bool {
 	if !strings.HasPrefix(key, "byom/") && key != "gemini-pro-orchestrator" {
 		return false
 	}
@@ -538,7 +538,7 @@ func isOwnedBYOMCatalogEntry(key string, raw any, index *router.ModelIndex) bool
 		}
 	}
 	slot, _ := entry["model"].(string)
-	if !isBYOMCatalogSlot(slot) {
+	if !isElivagarCatalogSlot(slot) {
 		return false
 	}
 	rawURL, _ := entry["modelUrl"].(string)
@@ -559,11 +559,11 @@ func isOwnedBYOMCatalogEntry(key string, raw any, index *router.ModelIndex) bool
 	return ok
 }
 
-func partitionBYOMCatalogEntries(modelsMap map[string]any, index *router.ModelIndex) (owned, unowned map[string]bool) {
+func partitionElivagarCatalogEntries(modelsMap map[string]any, index *router.ModelIndex) (owned, unowned map[string]bool) {
 	owned = make(map[string]bool)
 	unowned = make(map[string]bool)
 	for key, raw := range modelsMap {
-		if isOwnedBYOMCatalogEntry(key, raw, index) {
+		if isOwnedElivagarCatalogEntry(key, raw, index) {
 			owned[key] = true
 		} else {
 			unowned[key] = true
@@ -595,7 +595,7 @@ func catalogGroupModelKeys(groupKey string, raw any) []string {
 	return keys
 }
 
-func ownedBYOMGroupKeys(groupedMap map[string]any, ownedModelKeys, unownedModelKeys map[string]bool) map[string]bool {
+func ownedElivagarGroupKeys(groupedMap map[string]any, ownedModelKeys, unownedModelKeys map[string]bool) map[string]bool {
 	owned := make(map[string]bool)
 	for groupKey, raw := range groupedMap {
 		related := false
@@ -637,15 +637,15 @@ func remainingCatalogKeys(modelsMap, groupedMap map[string]any) map[string]bool 
 	return keys
 }
 
-// InjectBYOMModelsIntoCatalog injects enabled agy-byom models (e.g. MiniMax M3.1 Flash
+// InjectElivagarModelsIntoCatalog injects enabled elivagar-agy models (e.g. MiniMax M3.1 Flash
 // and Qwen 4 Max) directly into Antigravity Desktop App's FetchAvailableModelsResponse
 // so they appear side-by-side with native Gemini models in the model picker.
-func InjectBYOMModelsIntoCatalog(doc map[string]any, cfg config.Config) {
-	_ = injectBYOMModelsIntoCatalog(doc, cfg)
+func InjectElivagarModelsIntoCatalog(doc map[string]any, cfg config.Config) {
+	_ = injectElivagarModelsIntoCatalog(doc, cfg)
 }
 
-func injectBYOMModelsIntoCatalog(doc map[string]any, cfg config.Config) catalogSnapshot {
-	return injectOrdinaryBYOMCatalog(doc, cfg)
+func injectElivagarModelsIntoCatalog(doc map[string]any, cfg config.Config) catalogSnapshot {
+	return injectOrdinaryElivagarCatalog(doc, cfg)
 }
 
 type catalogEmitResult struct {
@@ -654,7 +654,7 @@ type catalogEmitResult struct {
 	index        *router.ModelIndex
 }
 
-func populateBYOMCatalog(
+func populateElivagarCatalog(
 	cfg config.Config,
 	useGrouped bool,
 	occupiedKeys map[string]bool,
@@ -663,7 +663,7 @@ func populateBYOMCatalog(
 	groupedMap map[string]any,
 	checkpointerTemplate map[string]any,
 ) catalogEmitResult {
-	plans := planBYOMCatalogModels(cfg, useGrouped, occupiedKeys)
+	plans := planElivagarCatalogModels(cfg, useGrouped, occupiedKeys)
 	index := router.NewModelIndex(cfg)
 
 	res := catalogEmitResult{index: index}
@@ -759,7 +759,7 @@ func populateBYOMCatalog(
 	return res
 }
 
-func injectOrdinaryBYOMCatalog(doc map[string]any, cfg config.Config) catalogSnapshot {
+func injectOrdinaryElivagarCatalog(doc map[string]any, cfg config.Config) catalogSnapshot {
 	modelsMap, ok := doc["models"].(map[string]any)
 	if !ok || modelsMap == nil {
 		modelsMap = map[string]any{}
@@ -769,23 +769,23 @@ func injectOrdinaryBYOMCatalog(doc map[string]any, cfg config.Config) catalogSna
 	groupedMap, hasGrouped := doc["groupedModels"].(map[string]any)
 	useGrouped := hasGrouped && len(groupedMap) > 0
 	allModelsIndex := router.NewModelIndex(allModelsConfig(cfg))
-	ownedModelKeys, unownedModelKeys := partitionBYOMCatalogEntries(modelsMap, allModelsIndex)
-	ownedGroupKeys := ownedBYOMGroupKeys(groupedMap, ownedModelKeys, unownedModelKeys)
+	ownedModelKeys, unownedModelKeys := partitionElivagarCatalogEntries(modelsMap, allModelsIndex)
+	ownedGroupKeys := ownedElivagarGroupKeys(groupedMap, ownedModelKeys, unownedModelKeys)
 	ownedKeys := unionCatalogKeys(ownedModelKeys, ownedGroupKeys)
-	clearPlannedBYOMEntries(modelsMap, groupedMap, ownedModelKeys, ownedGroupKeys)
+	clearPlannedElivagarEntries(modelsMap, groupedMap, ownedModelKeys, ownedGroupKeys)
 	removeFromAgentModelSorts(doc, ownedKeys)
 	occupiedKeys := remainingCatalogKeys(modelsMap, groupedMap)
 	usedSlots := collectUsedCatalogSlots(modelsMap)
 	checkpointerTemplate := extractUpstreamCheckpointerTemplate(doc, modelsMap)
 
 	allocSlot := newCatalogSlotAllocatorFromUsed(usedSlots)
-	res := populateBYOMCatalog(cfg, useGrouped, occupiedKeys, allocSlot, modelsMap, groupedMap, checkpointerTemplate)
+	res := populateElivagarCatalog(cfg, useGrouped, occupiedKeys, allocSlot, modelsMap, groupedMap, checkpointerTemplate)
 
 	// Opt-in: inject Antigravity's tier-gated "Orchestrator" mode selector so
 	// accounts whose catalog lacks it (e.g., free tiers) can use the feature.
 	// The UI only enables the mode (and its settings section) when the catalog
 	// holds an enabled gemini-pro-orchestrator* entry; planner/executor then
-	// default to the BYOM models injected into orchestrator-model-roles.
+	// default to the Elivagar models injected into orchestrator-model-roles.
 	if len(res.addedKeys) > 0 && cfg.Antigravity.UnlockOrchestrator {
 		const placeholderKey = "gemini-pro-orchestrator"
 		if _, exists := modelsMap[placeholderKey]; !exists {
@@ -832,7 +832,7 @@ func newCatalogSlotAllocatorFromUsed(used map[string]bool) func() string {
 	if usedSlots == nil {
 		usedSlots = map[string]bool{}
 	}
-	last, capacity := byomCatalogSlotHighEnd, maxBYOMCatalogSlots
+	last, capacity := byomCatalogSlotHighEnd, maxElivagarCatalogSlots
 	ranges := fmt.Sprintf("MODEL_PLACEHOLDER_M%d..M%d and MODEL_PLACEHOLDER_M%d..M%d", byomCatalogSlotStart, byomCatalogSlotLowEnd, byomCatalogSlotHighStart, byomCatalogSlotHighEnd)
 	nextSlot := byomCatalogSlotStart
 	warned := false
@@ -850,7 +850,7 @@ func newCatalogSlotAllocatorFromUsed(used map[string]bool) func() string {
 		}
 		if !warned {
 			warned = true
-			log.Printf("[cloudcode] warning: BYOM catalog placeholder slots exhausted (%s, %d slots); remaining models are hidden from the Antigravity picker — disable models or effort variants (grouped reasoning models use one slot per effort level)", ranges, capacity)
+			log.Printf("[cloudcode] warning: Elivagar catalog placeholder slots exhausted (%s, %d slots); remaining models are hidden from the Antigravity picker — disable models or effort variants (grouped reasoning models use one slot per effort level)", ranges, capacity)
 		}
 		return ""
 	}
@@ -864,7 +864,7 @@ func catalogWireID(m config.ModelConfig, providerID string, seen map[string]bool
 	wireID := m.ID
 	if seen[strings.ToLower(m.ID)] {
 		wireID = providerID + "/" + m.ID
-		log.Printf("[cloudcode] warning: duplicate BYOM model ID %q (provider %q); trying provider-qualified and alias candidates", m.ID, providerID)
+		log.Printf("[cloudcode] warning: duplicate Elivagar model ID %q (provider %q); trying provider-qualified and alias candidates", m.ID, providerID)
 	}
 	seen[strings.ToLower(wireID)] = true
 	return wireID
@@ -1027,7 +1027,7 @@ func configuredModelCount(cfg config.Config) int {
 	return count
 }
 
-// firstEmittedOrchestratorPlan returns the first emitted BYOM plan allowed in
+// firstEmittedOrchestratorPlan returns the first emitted Elivagar plan allowed in
 // the orchestrator role, used to back the injected Orchestrator mode selector.
 func firstEmittedOrchestratorPlan(plans []catalogModelPlan) (catalogModelPlan, bool) {
 	for _, p := range plans {
@@ -1045,13 +1045,13 @@ func byomModelAlias(m config.ModelConfig) string {
 	return strings.ToLower(m.ID)
 }
 
-func enabledBYOMKeysForRole(cfg config.Config, role string) []string {
-	return enabledBYOMKeysForRoleWithSnapshot(cfg, role, catalogSnapshot{})
+func enabledElivagarKeysForRole(cfg config.Config, role string) []string {
+	return enabledElivagarKeysForRoleWithSnapshot(cfg, role, catalogSnapshot{})
 }
 
-func enabledBYOMKeysForRoleWithSnapshot(cfg config.Config, role string, snap catalogSnapshot) []string {
+func enabledElivagarKeysForRoleWithSnapshot(cfg config.Config, role string, snap catalogSnapshot) []string {
 	allocSlot := newCatalogSlotAllocatorFromUsed(snap.usedSlots)
-	res := populateBYOMCatalog(cfg, snap.useGrouped, snap.occupiedKeys, allocSlot, nil, nil, nil)
+	res := populateElivagarCatalog(cfg, snap.useGrouped, snap.occupiedKeys, allocSlot, nil, nil, nil)
 	return roleKeysFromPlans(res.emittedPlans, role)
 }
 
@@ -1065,7 +1065,7 @@ func roleKeysFromPlans(plans []catalogModelPlan, role string) []string {
 	return keys
 }
 
-// InjectOrchestratorRolesIntoExperiments adds enabled BYOM model base IDs to the
+// InjectOrchestratorRolesIntoExperiments adds enabled Elivagar model base IDs to the
 // `orchestrator-model-roles` Mendel flag returned by `/v1internal:listExperiments`
 // so they pass Antigravity UI's Orchestrator (Planner) & Executor allowlists
 // alongside native models without patching app binaries.
@@ -1115,7 +1115,7 @@ func injectOrchestratorRolesFlagList(flags []any, cfg config.Config) []any {
 
 func injectOrchestratorRolesFlagListWithSnapshot(flags []any, cfg config.Config, snap catalogSnapshot) []any {
 	allocSlot := newCatalogSlotAllocatorFromUsed(snap.usedSlots)
-	emitted := populateBYOMCatalog(cfg, snap.useGrouped, snap.occupiedKeys, allocSlot, nil, nil, nil)
+	emitted := populateElivagarCatalog(cfg, snap.useGrouped, snap.occupiedKeys, allocSlot, nil, nil, nil)
 	orchKeys := roleKeysFromPlans(emitted.emittedPlans, "orchestrator")
 	execKeys := roleKeysFromPlans(emitted.emittedPlans, "executor")
 	var extraOrch []string
@@ -1158,7 +1158,7 @@ func injectOrchestratorRolesFlagListWithSnapshot(flags []any, cfg config.Config,
 		roles.Orchestrators = appendUniqueStrings(roles.Orchestrators, extraOrch)
 	}
 	if cfg.Antigravity.UnlockOrchestrator {
-		// BYOM keys first so they become the silent default planner/executor
+		// Elivagar keys first so they become the silent default planner/executor
 		// (the UI picks the first enabled model in each role list); native
 		// models remain available for explicit pinning in Orchestrator Settings.
 		roles.Orchestrators = appendUniqueStrings(orchKeys, roles.Orchestrators)
@@ -1516,7 +1516,7 @@ func buildCatalogModelExperiments(slot string, maxTok, maxOut int, template map[
 	}
 }
 
-func clearPlannedBYOMEntries(modelsMap, groupedMap map[string]any, ownedModelKeys, ownedGroupKeys map[string]bool) {
+func clearPlannedElivagarEntries(modelsMap, groupedMap map[string]any, ownedModelKeys, ownedGroupKeys map[string]bool) {
 	for key := range ownedModelKeys {
 		delete(modelsMap, key)
 	}

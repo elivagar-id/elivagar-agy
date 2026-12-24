@@ -12,15 +12,15 @@ import (
 )
 
 // The IDE sync keeps an ownership sidecar next to the IDE user settings.
-// It records the value every managed leaf had before agy-byom changed it,
-// so a rollback restores exactly what agy-byom owns and nothing else.
+// It records the value every managed leaf had before elivagar-agy changed it,
+// so a rollback restores exactly what elivagar-agy owns and nothing else.
 //
 // Without it the cleanup has to guess ownership from the values it finds,
 // which is how a user's own URL used to be reclaimed: any localhost address
-// looked like agy-byom's own. The sidecar is the only evidence of ownership.
+// looked like elivagar-agy's own. The sidecar is the only evidence of ownership.
 const (
 	// ideStateSuffix is appended to the settings path for the sidecar.
-	ideStateSuffix = ".agy-byom.state.json"
+	ideStateSuffix = ".elivagar-agy.state.json"
 	// ideStateVersion is the current sidecar format version.
 	ideStateVersion = 1
 )
@@ -65,26 +65,26 @@ func ideLeafPath(id ideLeafID) []string {
 	return nil
 }
 
-// ideLeafState is what agy-byom did to one leaf.
+// ideLeafState is what elivagar-agy did to one leaf.
 type ideLeafState struct {
 	// HadOriginal is true when the leaf existed in the settings file before
-	// agy-byom changed it, so a rollback restores the value it had.
+	// elivagar-agy changed it, so a rollback restores the value it had.
 	HadOriginal bool `json:"hadOriginal"`
-	// Original is the value the leaf had before agy-byom changed it.
+	// Original is the value the leaf had before elivagar-agy changed it.
 	Original json.RawMessage `json:"original,omitempty"`
-	// Applied is the value agy-byom last wrote for the leaf.
+	// Applied is the value elivagar-agy last wrote for the leaf.
 	Applied json.RawMessage `json:"applied,omitempty"`
 }
 
-// ideOwnership is the sidecar document: the record of what agy-byom owns.
+// ideOwnership is the sidecar document: the record of what elivagar-agy owns.
 type ideOwnership struct {
 	// Version is the sidecar format version.
 	Version int `json:"version"`
-	// EnvContainerCreated is true when agy-byom created the
+	// EnvContainerCreated is true when elivagar-agy created the
 	// codeiumDev.languageServerEnv object itself. A rollback removes that
 	// object again once it is empty.
 	EnvContainerCreated bool `json:"envContainerCreated,omitempty"`
-	// Leaves maps a leaf ID to what agy-byom did to it.
+	// Leaves maps a leaf ID to what elivagar-agy did to it.
 	Leaves map[string]ideLeafState `json:"leaves,omitempty"`
 }
 
@@ -107,7 +107,7 @@ func (o *ideOwnership) leaf(id ideLeafID) (ideLeafState, bool) {
 	return st, ok
 }
 
-// setLeaf records what agy-byom did to a leaf.
+// setLeaf records what elivagar-agy did to a leaf.
 func (o *ideOwnership) setLeaf(id ideLeafID, st ideLeafState) {
 	if o.Leaves == nil {
 		o.Leaves = map[string]ideLeafState{}
@@ -115,7 +115,7 @@ func (o *ideOwnership) setLeaf(id ideLeafID, st ideLeafState) {
 	o.Leaves[string(id)] = st
 }
 
-// dropLeaf forgets a leaf: agy-byom does not own it any more.
+// dropLeaf forgets a leaf: elivagar-agy does not own it any more.
 func (o *ideOwnership) dropLeaf(id ideLeafID) {
 	if o.Leaves == nil {
 		return
@@ -123,7 +123,7 @@ func (o *ideOwnership) dropLeaf(id ideLeafID) {
 	delete(o.Leaves, string(id))
 }
 
-// ownedLeaves lists the leaves agy-byom owns, in a stable order.
+// ownedLeaves lists the leaves elivagar-agy owns, in a stable order.
 func (o *ideOwnership) ownedLeaves() []string {
 	if o == nil {
 		return nil
@@ -142,9 +142,9 @@ func ideStatePath(settingsPath string) string {
 }
 
 // loadIDEOwnership reads the ownership sidecar. A missing sidecar yields an
-// empty ownership: nothing may be restored that agy-byom does not own. A
+// empty ownership: nothing may be restored that elivagar-agy does not own. A
 // sidecar that cannot be read is an error, because it is the only record of
-// what agy-byom owns.
+// what elivagar-agy owns.
 func loadIDEOwnership(settingsPath string) (*ideOwnership, error) {
 	p := ideStatePath(settingsPath)
 	raw, err := readFileRetry(p)
@@ -200,7 +200,7 @@ func ideWriteFileAtomic(path string, data []byte, mode os.FileMode) error {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err
 	}
-	tmp, err := os.CreateTemp(dir, ".agy-byom-ide-*.tmp")
+	tmp, err := os.CreateTemp(dir, ".elivagar-agy-ide-*.tmp")
 	if err != nil {
 		return err
 	}

@@ -1133,7 +1133,7 @@ func parseDiscoveredModel(raw any, kind string, isGoogleAI bool) (discoveredMode
 	model := discoveredModel{
 		ID: id, Name: name,
 		ContextWindow: discoveryInt(object, "contextWindow", "context_window", "context_length", "max_context_length", "inputTokenLimit"),
-		MaxTokens:     discoveryInt(object, "maxTokens", "max_tokens", "max_output_tokens", "maxOutputTokens", "outputTokenLimit"),
+		MaxTokens:     discoveryInt(object, "maxTokens", "max_tokens", "max_output", "max_output_tokens", "maxOutputTokens", "outputTokenLimit"),
 	}
 	if top, ok := object["top_provider"].(map[string]any); ok && model.MaxTokens == 0 {
 		model.MaxTokens = discoveryInt(top, "max_completion_tokens", "max_output_tokens")
@@ -1182,6 +1182,35 @@ func parseDiscoveredModel(raw any, kind string, isGoogleAI bool) (discoveredMode
 				if input != "" && !seen[input] {
 					model.Inputs = append(model.Inputs, input)
 					seen[input] = true
+				}
+			}
+		}
+	}
+	// Élivagar's /v1/models publishes `capabilities` ("text", "vision", "tools",
+	// "streaming"). Map them so a fetched model arrives with the right inputs and
+	// tool flag instead of the generic text-only default.
+	if caps, ok := object["capabilities"].([]any); ok {
+		for _, rawCap := range caps {
+			capability, ok := rawCap.(string)
+			if !ok {
+				continue
+			}
+			switch strings.ToLower(strings.TrimSpace(capability)) {
+			case "tools":
+				if model.SupportsTools == nil {
+					tools := true
+					model.SupportsTools = &tools
+				}
+			case "vision":
+				hasImage := false
+				for _, existing := range model.Inputs {
+					if existing == "image" {
+						hasImage = true
+						break
+					}
+				}
+				if !hasImage {
+					model.Inputs = append(model.Inputs, "image")
 				}
 			}
 		}

@@ -1,6 +1,6 @@
 # Compiled binaries & cross-build artifacts
-/agy-byom
-/agy-byom.exe
+/elivagar-agy
+/elivagar-agy.exe
 /dist/
 *.exe
 *.out
@@ -30,4 +30,4 @@ config.json
 metrics.json
 env.sh
 launch-antigravity.cmd
-cmd/agy-byom/rsrc_windows_*.syso
+cmd/elivagar-agy/rsrc_windows_*.syso

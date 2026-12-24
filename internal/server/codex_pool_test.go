@@ -99,7 +99,7 @@ func poolGeminiRequest(t *testing.T) *protocol.GeminiRequest {
 }
 
 // Account 1 hits 429 (usage_limit_reached): the request must fail over to
-// account 2, return 200 with X-BYOM-Account=p2, and NOT trip the provider breaker.
+// account 2, return 200 with X-Elivagar-Account=p2, and NOT trip the provider breaker.
 func TestResponsesPool429Failover(t *testing.T) {
 	issuer := newFakeSIWCIssuer(t)
 	var mu sync.Mutex
@@ -125,8 +125,8 @@ func TestResponsesPool429Failover(t *testing.T) {
 	if err != nil || status != http.StatusOK {
 		t.Fatalf("expected failover success, got status=%d err=%v body=%s", status, err, rec.Body.String())
 	}
-	if accountID != "chatgpt-codex-p2" || rec.Header().Get("X-BYOM-Account") != "chatgpt-codex-p2" {
-		t.Fatalf("expected p2 account, got id=%q header=%q", accountID, rec.Header().Get("X-BYOM-Account"))
+	if accountID != "chatgpt-codex-p2" || rec.Header().Get("X-Elivagar-Account") != "chatgpt-codex-p2" {
+		t.Fatalf("expected p2 account, got id=%q header=%q", accountID, rec.Header().Get("X-Elivagar-Account"))
 	}
 	if !strings.Contains(rec.Body.String(), "pong-from-p2") {
 		t.Fatalf("missing p2 text: %s", rec.Body.String())

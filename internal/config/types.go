@@ -195,7 +195,7 @@ type AntigravityConfig struct {
 	// UnlockOrchestrator injects Antigravity's tier-gated "Orchestrator" mode
 	// selector (gemini-pro-orchestrator) into the model catalog so accounts
 	// whose catalog lacks it (e.g., free tiers) can use Orchestrator/Executor
-	// with BYOM models. Opt-in; off by default. When on, BYOM models also lead
+	// with Elivagar models. Opt-in; off by default. When on, Elivagar models also lead
 	// the orchestrator/executor role lists so they become the silent defaults.
 	UnlockOrchestrator bool `json:"unlockOrchestrator"`
 	// VSCodeExtension extends the desktop env hook to Visual Studio Code

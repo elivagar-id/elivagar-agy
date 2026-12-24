@@ -80,7 +80,7 @@ func (*headlessBrowserError) Error() string {
 }
 
 // BeginSignIn keeps the manual URL available while pending even when the
-// browser could not be opened, so BYOM Studio can render the sign-in link.
+// browser could not be opened, so Elivagar Connector can render the sign-in link.
 func TestBeginSignInKeepsManualURLWhenBrowserFails(t *testing.T) {
 	f := newFakeOpenAI(t)
 	m, _ := newTestManager(t, f)

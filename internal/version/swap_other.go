@@ -43,7 +43,7 @@ func swapBinaryCrossDevice(stagedPath, targetPath string) error {
 		return fmt.Errorf("prepare target directory: %w", err)
 	}
 
-	tmp, err := os.CreateTemp(dir, ".agy-byom-swap-*")
+	tmp, err := os.CreateTemp(dir, ".elivagar-agy-swap-*")
 	if err != nil {
 		return fmt.Errorf("create swap temp file: %w", err)
 	}

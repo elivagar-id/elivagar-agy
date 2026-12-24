@@ -43,12 +43,12 @@ var defaultCodexVersionCache = &codexVersionCache{
 
 // ResolveCodexCLIVersion returns the newest known Codex CLI version for
 // chatgpt.com/backend-api/codex headers and /models queries:
-//  1. Explicit AGY_BYOM_CODEX_VERSION env override (when valid X.Y.Z).
+//  1. Explicit ELIVAGAR_AGY_CODEX_VERSION env override (when valid X.Y.Z).
 //  2. Highest stable semver among the compiled-in floor (CodexCLIVersion),
 //     local Codex files (~/.codex/version.json, ~/.codex/models_cache.json),
 //     and a non-blocking cached lookup of @openai/codex latest (npm / GitHub).
 func ResolveCodexCLIVersion() string {
-	if env := strings.TrimSpace(os.Getenv("AGY_BYOM_CODEX_VERSION")); env != "" {
+	if env := strings.TrimSpace(os.Getenv("ELIVAGAR_AGY_CODEX_VERSION")); env != "" {
 		if _, _, _, clean, ok := parseCodexSemver(env); ok {
 			return clean
 		}
@@ -101,7 +101,7 @@ func (c *codexVersionCache) resolve() string {
 		ttl = codexVersionRemoteTTL
 	}
 	needRemote := !c.remoteInFlight &&
-		os.Getenv("AGY_BYOM_NO_UPDATE_CHECK") != "1" &&
+		os.Getenv("ELIVAGAR_AGY_NO_UPDATE_CHECK") != "1" &&
 		(c.remoteChecked.IsZero() || now.Sub(c.remoteChecked) >= ttl)
 	if needRemote {
 		c.remoteInFlight = true
@@ -223,7 +223,7 @@ func fetchCodexVersionFromURL(ctx context.Context, client *http.Client, url stri
 		return ""
 	}
 	req.Header.Set("Accept", "application/json")
-	req.Header.Set("User-Agent", "agy-byom")
+	req.Header.Set("User-Agent", "elivagar-agy")
 	resp, err := client.Do(req)
 	if err != nil {
 		return ""

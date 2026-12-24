@@ -181,7 +181,7 @@ func (s *Server) SetShutdownFunc(fn func()) {
 }
 
 // StartUpdateChecker starts the non-blocking background update refresher.
-// It is a no-op when update checks are disabled via AGY_BYOM_NO_UPDATE_CHECK
+// It is a no-op when update checks are disabled via ELIVAGAR_AGY_NO_UPDATE_CHECK
 // and safe to call more than once (only the first call starts a goroutine).
 func (s *Server) StartUpdateChecker(ctx context.Context) {
 	if s.updateChecker == nil || version.UpdateCheckDisabled() {
@@ -339,8 +339,8 @@ func (s *Server) registerRoutes() {
 		if r.URL.Path == "/" {
 			writeJSON(w, http.StatusOK, map[string]any{
 				"ok":      true,
-				"service": "agy-byom",
-				"ui":      "Use the BYOM Studio plugin inside Antigravity, or open /studio in a browser",
+				"service": "elivagar-agy",
+				"ui":      "Use the Elivagar Connector plugin inside Antigravity, or open /studio in a browser",
 				"studio":  "/studio",
 				"health":  "/healthz",
 			})

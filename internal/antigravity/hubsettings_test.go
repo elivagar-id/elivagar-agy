@@ -86,7 +86,7 @@ func TestApplyAndRemoveSyncManagesHubSettings(t *testing.T) {
 	if len(st.Hub.SyncedKeys) != 1 || st.Hub.SyncedKeys[0] != "alpha model" {
 		t.Fatalf("hub synced keys = %v", st.Hub.SyncedKeys)
 	}
-	if bak, err := os.ReadFile(hubPath + ".agy-byom.bak"); err != nil || string(bak) != original {
+	if bak, err := os.ReadFile(hubPath + ".elivagar-agy.bak"); err != nil || string(bak) != original {
 		t.Fatalf("hub backup = %q, %v", bak, err)
 	}
 
@@ -161,7 +161,7 @@ func TestApplySyncDoesNotCreateHubSettingsWithoutModels(t *testing.T) {
 		t.Fatalf("hub status = %+v", st.Hub)
 	}
 
-	// Disabling every model strips only agy-byom entries from an existing file.
+	// Disabling every model strips only elivagar-agy entries from an existing file.
 	addModel(&cfg, "alpha")
 	if _, err := ApplySync(cfg); err != nil {
 		t.Fatalf("ApplySync with model: %v", err)

@@ -8,14 +8,14 @@ import (
 	"time"
 )
 
-func TestIsBYOMSyntheticThoughtSignature(t *testing.T) {
+func TestIsElivagarSyntheticThoughtSignature(t *testing.T) {
 	for _, raw := range []string{"agy-openai-reasoning-v1:x", "agy-anthropic-sig-v1:x", "agy-raw-sig-v1:x"} {
-		if !IsBYOMSyntheticThoughtSignature(base64.StdEncoding.EncodeToString([]byte(raw))) {
+		if !IsElivagarSyntheticThoughtSignature(base64.StdEncoding.EncodeToString([]byte(raw))) {
 			t.Errorf("did not recognize %q", raw)
 		}
 	}
 	for _, sig := range []string{PlaceholderThoughtSignature, "", base64.StdEncoding.EncodeToString([]byte("native-gemini")), "not base64"} {
-		if IsBYOMSyntheticThoughtSignature(sig) {
+		if IsElivagarSyntheticThoughtSignature(sig) {
 			t.Errorf("unexpected synthetic match for %q", sig)
 		}
 	}

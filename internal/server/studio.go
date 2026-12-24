@@ -38,7 +38,7 @@ const studioPrelude = `<script>
 })();
 </script>`
 
-// handleStudioUI serves BYOM Studio at /studio for users who want it in a
+// handleStudioUI serves Elivagar Connector at /studio for users who want it in a
 // browser instead of the Antigravity sidecar panel.
 func (s *Server) handleStudioUI(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
@@ -47,7 +47,7 @@ func (s *Server) handleStudioUI(w http.ResponseWriter, r *http.Request) {
 	}
 	b, err := byomplugin.Assets.ReadFile("dist/sidecars/byom_studio/ui.html")
 	if err != nil {
-		http.Error(w, "BYOM Studio UI is not embedded in this build", http.StatusInternalServerError)
+		http.Error(w, "Elivagar Connector UI is not embedded in this build", http.StatusInternalServerError)
 		return
 	}
 	html := strings.Replace(string(b), `<script src="/preload.js"></script>`, "", 1)

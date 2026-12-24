@@ -19,7 +19,7 @@ func TestApplyAndRemoveSyncPreservesUserSettings(t *testing.T) {
 	initial := `{
   "allowNonWorkspaceAccess": true,
   "model": "Gemini 4 Neon (High)",
-  "trustedWorkspaces": ["/home/lucas/Documents/agy-byom"]
+  "trustedWorkspaces": ["/home/lucas/Documents/elivagar-agy"]
 }`
 	if err := os.WriteFile(settingsPath, []byte(initial), 0o600); err != nil {
 		t.Fatalf("write initial settings: %v", err)
@@ -114,18 +114,18 @@ func TestInteractiveHangRiskDetector(t *testing.T) {
 }
 
 func TestCrossPlatformServiceTemplates(t *testing.T) {
-	plist := buildLaunchAgentPlist(`/Users/dev/My & Apps/agy-byom`, `/Users/dev/Library/Logs/agy-byom.log`)
+	plist := buildLaunchAgentPlist(`/Users/dev/My & Apps/elivagar-agy`, `/Users/dev/Library/Logs/elivagar-agy.log`)
 	if !strings.Contains(plist, `My &amp; Apps`) || !strings.Contains(plist, `<key>StandardOutPath</key>`) {
 		t.Fatalf("unexpected LaunchAgent plist: %s", plist)
 	}
-	if err := xmlEscape(`/Users/dev/My & Apps/agy-byom`); err != `/Users/dev/My &amp; Apps/agy-byom` {
+	if err := xmlEscape(`/Users/dev/My & Apps/elivagar-agy`); err != `/Users/dev/My &amp; Apps/elivagar-agy` {
 		t.Fatalf("unexpected xmlEscape: %s", err)
 	}
-	if q := quoteSystemdArg(`/opt/My "Apps"/agy-byom`); q != `"/opt/My \"Apps\"/agy-byom"` {
+	if q := quoteSystemdArg(`/opt/My "Apps"/elivagar-agy`); q != `"/opt/My \"Apps\"/elivagar-agy"` {
 		t.Fatalf("unexpected quoteSystemdArg: %s", q)
 	}
-	vbs := buildWindowsStartupVBS(`C:\Program Files\agy-byom\agy-byom.exe`)
-	if !strings.Contains(vbs, "\r\n") || !strings.Contains(vbs, `C:\Program Files\agy-byom\agy-byom.exe`) {
+	vbs := buildWindowsStartupVBS(`C:\Program Files\elivagar-agy\elivagar-agy.exe`)
+	if !strings.Contains(vbs, "\r\n") || !strings.Contains(vbs, `C:\Program Files\elivagar-agy\elivagar-agy.exe`) {
 		t.Fatalf("unexpected Windows VBS: %q", vbs)
 	}
 }
@@ -289,7 +289,7 @@ func TestApplySyncCleansUpWhenNoEnabledModels(t *testing.T) {
 	}
 
 	// Disabling all models/providers and re-syncing must strip Gemini proxy env overrides
-	// so native Antigravity models are not routed into a disabled BYOM gateway.
+	// so native Antigravity models are not routed into a disabled Elivagar gateway.
 	cfg.Providers[0].Models[0].Enabled = false
 	stOff, err := ApplySync(cfg)
 	if err != nil {
@@ -307,10 +307,10 @@ func TestApplySyncCleansUpWhenNoEnabledModels(t *testing.T) {
 		t.Fatalf("unmarshal IDE settings: %v", err)
 	}
 	if _, hasURL := ideDoc[ideCloudCodeURLKey]; hasURL {
-		t.Fatalf("expected %s removed when no BYOM models are enabled", ideCloudCodeURLKey)
+		t.Fatalf("expected %s removed when no Elivagar models are enabled", ideCloudCodeURLKey)
 	}
 	if _, hasEnv := ideDoc[ideLSEnvKey]; hasEnv {
-		t.Fatalf("expected %s removed when no BYOM models are enabled, got %+v", ideLSEnvKey, ideDoc[ideLSEnvKey])
+		t.Fatalf("expected %s removed when no Elivagar models are enabled, got %+v", ideLSEnvKey, ideDoc[ideLSEnvKey])
 	}
 	// Linux/macOS drop the shell hook. On Windows the launcher and the user
 	// environment stay, so an Antigravity running now still asks the gateway

@@ -1,18 +1,18 @@
-# agy-byom one-liner installer (Windows PowerShell).
+# elivagar-agy one-liner installer (Windows PowerShell).
 #
-#   irm https://raw.githubusercontent.com/minhdevtry/agy-byom/main/get.ps1 | iex
+#   irm https://raw.githubusercontent.com/elivagar-id/elivagar-agy/main/get.ps1 | iex
 #
 # Downloads the latest release binary (no Go needed), installs the background
-# service + Antigravity integration and the BYOM Studio plugin.
+# service + Antigravity integration and the Élivagar Connector plugin.
 #
 # Env overrides:
-#   $env:AGY_BYOM_VERSION         pin a tag (default: latest)
-#   $env:AGY_BYOM_SKIP_CHECKSUM=1 skip SHA-256 verification (NOT recommended)
+#   $env:ELIVAGAR_AGY_VERSION         pin a tag (default: latest)
+#   $env:ELIVAGAR_AGY_SKIP_CHECKSUM=1 skip SHA-256 verification (NOT recommended)
 
 $ErrorActionPreference = "Stop"
-$Repo = "minhdevtry/agy-byom"
-$BinDir = Join-Path $env:LOCALAPPDATA "agy-byom\bin"
-$BinPath = Join-Path $BinDir "agy-byom.exe"
+$Repo = "elivagar-id/elivagar-agy"
+$BinDir = Join-Path $env:LOCALAPPDATA "elivagar-agy\bin"
+$BinPath = Join-Path $BinDir "elivagar-agy.exe"
 $OldBinPath = "$BinPath.old"
 
 $Arch = if ([Environment]::Is64BitOperatingSystem) {
@@ -22,18 +22,18 @@ $Arch = if ([Environment]::Is64BitOperatingSystem) {
     "amd64"
 } else { throw "32-bit Windows is not supported." }
 
-if ($env:AGY_BYOM_VERSION) {
-    $BaseUrl = "https://github.com/$Repo/releases/download/$($env:AGY_BYOM_VERSION)"
-    $Tag = $env:AGY_BYOM_VERSION
+if ($env:ELIVAGAR_AGY_VERSION) {
+    $BaseUrl = "https://github.com/$Repo/releases/download/$($env:ELIVAGAR_AGY_VERSION)"
+    $Tag = $env:ELIVAGAR_AGY_VERSION
 } else {
     $BaseUrl = "https://github.com/$Repo/releases/latest/download"
     $Tag = "latest"
 }
-$Asset = "agy-byom-windows-$Arch.exe"
+$Asset = "elivagar-agy-windows-$Arch.exe"
 
-Write-Host "==> Installing agy-byom ($Tag, windows/$Arch)..."
+Write-Host "==> Installing elivagar-agy ($Tag, windows/$Arch)..."
 New-Item -ItemType Directory -Force -Path $BinDir | Out-Null
-$Tmp = Join-Path $env:TEMP "agy-byom-download.exe"
+$Tmp = Join-Path $env:TEMP "elivagar-agy-download.exe"
 
 try {
     try {
@@ -44,9 +44,9 @@ try {
 
     # Verify SHA-256 checksum. Fail closed: a missing/unreadable SHA256SUMS.txt or
     # a missing entry for this asset aborts the install, unless the user explicitly
-    # opts out with $env:AGY_BYOM_SKIP_CHECKSUM = "1".
-    if ($env:AGY_BYOM_SKIP_CHECKSUM -eq "1") {
-        Write-Warning "AGY_BYOM_SKIP_CHECKSUM=1 - skipping SHA-256 verification."
+    # opts out with $env:ELIVAGAR_AGY_SKIP_CHECKSUM = "1".
+    if ($env:ELIVAGAR_AGY_SKIP_CHECKSUM -eq "1") {
+        Write-Warning "ELIVAGAR_AGY_SKIP_CHECKSUM=1 - skipping SHA-256 verification."
         Write-Warning "The downloaded binary will be installed WITHOUT integrity checks."
     } else {
         try {
@@ -56,7 +56,7 @@ try {
             $Sums = if ($RawSums -is [byte[]]) { [System.Text.Encoding]::UTF8.GetString($RawSums) } else { [string]$RawSums }
             $Sums = $Sums.TrimStart([char]0xFEFF)
         } catch {
-            throw "Could not download $BaseUrl/SHA256SUMS.txt - refusing to install an unverified binary. Set `$env:AGY_BYOM_SKIP_CHECKSUM = '1' to skip verification (not recommended). Original error: $_"
+            throw "Could not download $BaseUrl/SHA256SUMS.txt - refusing to install an unverified binary. Set `$env:ELIVAGAR_AGY_SKIP_CHECKSUM = '1' to skip verification (not recommended). Original error: $_"
         }
         # Match the exact asset name in field 2 (same semantics as get.sh).
         $Line = ($Sums -split "\r?\n") |
@@ -68,7 +68,7 @@ try {
                 ($Name -eq $Asset) -or ($Name -eq "*$Asset")
             } | Select-Object -First 1
         if (-not $Line) {
-            throw "No checksum entry for $Asset in SHA256SUMS.txt - refusing to install an unverified binary. Set `$env:AGY_BYOM_SKIP_CHECKSUM = '1' to skip verification (not recommended)."
+            throw "No checksum entry for $Asset in SHA256SUMS.txt - refusing to install an unverified binary. Set `$env:ELIVAGAR_AGY_SKIP_CHECKSUM = '1' to skip verification (not recommended)."
         }
         $Expected = ($Line -split "\s+")[0].Trim().ToLower()
         $Actual = (Get-FileHash $Tmp -Algorithm SHA256).Hash.ToLower()
@@ -77,15 +77,15 @@ try {
     }
 
     # Windows locks a running .exe against in-place overwrite (ERROR_ACCESS_DENIED),
-    # so stop existing agy-byom process(es) and stage the old binary out of the way.
+    # so stop existing elivagar-agy process(es) and stage the old binary out of the way.
     # If an earlier .old file is still locked (e.g. by a running MCP process), fall back
     # to a unique timestamped backup path so back-to-back updates still succeed.
     $MovedOld = $false
     $BackupPath = $OldBinPath
     if (Test-Path $BinPath) {
-        $Procs = Get-Process -Name "agy-byom" -ErrorAction SilentlyContinue
+        $Procs = Get-Process -Name "elivagar-agy" -ErrorAction SilentlyContinue
         if ($Procs) {
-            Write-Host "Stopping running agy-byom process(es)..."
+            Write-Host "Stopping running elivagar-agy process(es)..."
             $Procs | Stop-Process -Force -ErrorAction SilentlyContinue
         }
 
@@ -104,7 +104,7 @@ try {
                 break
             } catch {
                 if ($Attempt -eq $MaxAttempts) {
-                    throw "Could not replace $BinPath (is agy-byom still running or locked?): $_"
+                    throw "Could not replace $BinPath (is elivagar-agy still running or locked?): $_"
                 }
                 Start-Sleep -Milliseconds 200
             }
@@ -138,9 +138,9 @@ Write-Host "==> Installing background service & Antigravity integration..."
 & $BinPath install --sync
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-Get-ChildItem -Path $BinDir -Filter "agy-byom.exe.old*" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+Get-ChildItem -Path $BinDir -Filter "elivagar-agy.exe.old*" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
 
-Write-Host "==> Installing BYOM Studio plugin..."
+Write-Host "==> Installing Élivagar Connector plugin..."
 & $BinPath install-plugin
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
@@ -149,6 +149,6 @@ Write-Host "==> Running diagnostics..."
 
 Write-Host ""
 Write-Host "Ready!"
-Write-Host "  1. Open Antigravity (App 2.0 or IDE) -> BYOM Studio sidecar"
+Write-Host "  1. Open Antigravity (App 2.0 or IDE) -> Élivagar Connector sidecar"
 Write-Host "  2. Pick a provider preset, click Detect Local (Ollama/LM Studio), or Sign in with ChatGPT."
 Write-Host "  3. Save & Apply and restart Antigravity once - your models appear in the picker, Orchestrator, and Executor."

@@ -41,8 +41,8 @@ func TestWriteGeminiStreamResponseZeroChunkSuccessIsWellFormed(t *testing.T) {
 			if got := rec.Header().Get("Content-Type"); got != tc.wantType {
 				t.Fatalf("Content-Type=%q, want %q", got, tc.wantType)
 			}
-			if got := rec.Header().Get("X-BYOM-Provider"); got != "p" {
-				t.Fatalf("X-BYOM-Provider=%q, want p", got)
+			if got := rec.Header().Get("X-Elivagar-Provider"); got != "p" {
+				t.Fatalf("X-Elivagar-Provider=%q, want p", got)
 			}
 			if got := rec.Body.String(); got != tc.wantBody {
 				t.Fatalf("body=%q, want %q", got, tc.wantBody)
@@ -58,7 +58,7 @@ func TestWriteGeminiStreamResponseEarlyFailureStaysUncommitted(t *testing.T) {
 	s := &Server{}
 	target := router.ResolvedTarget{Reason: "direct"}
 	rec := httptest.NewRecorder()
-	rec.Header().Set("X-BYOM-Account", "acct-1")
+	rec.Header().Set("X-Elivagar-Account", "acct-1")
 	failing := func(func(*protocol.GeminiResponse) error) (protocol.UsageSnapshot, error) {
 		return protocol.UsageSnapshot{}, errors.New("upstream stream ended without any valid events")
 	}
@@ -72,7 +72,7 @@ func TestWriteGeminiStreamResponseEarlyFailureStaysUncommitted(t *testing.T) {
 	if rec.Body.Len() != 0 || rec.Header().Get("Content-Type") != "" {
 		t.Fatalf("nothing may be written before the first chunk: body=%q headers=%v", rec.Body.String(), rec.Header())
 	}
-	if rec.Header().Get("X-BYOM-Account") != "" {
+	if rec.Header().Get("X-Elivagar-Account") != "" {
 		t.Fatal("staged account header leaked after an uncommitted failure")
 	}
 }

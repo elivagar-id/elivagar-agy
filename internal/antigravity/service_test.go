@@ -46,12 +46,12 @@ func TestInstallSystemdUserSuccess(t *testing.T) {
 		return nil, nil
 	})
 
-	binPath := `/opt/My "Apps"/agy-byom`
+	binPath := `/opt/My "Apps"/elivagar-agy`
 	msg, err := installSystemdUser(binPath)
 	if err != nil {
 		t.Fatalf("installSystemdUser: %v", err)
 	}
-	unitPath := filepath.Join(home, ".config", "systemd", "user", "agy-byom.service")
+	unitPath := filepath.Join(home, ".config", "systemd", "user", "elivagar-agy.service")
 	if !strings.Contains(msg, unitPath) {
 		t.Fatalf("expected success message to mention %s, got %q", unitPath, msg)
 	}
@@ -59,14 +59,14 @@ func TestInstallSystemdUserSuccess(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read written unit: %v", err)
 	}
-	if !strings.Contains(string(raw), `ExecStart="/opt/My \"Apps\"/agy-byom" serve`) {
+	if !strings.Contains(string(raw), `ExecStart="/opt/My \"Apps\"/elivagar-agy" serve`) {
 		t.Fatalf("unexpected unit content:\n%s", raw)
 	}
 
 	wantCalls := [][]string{
 		{"systemctl", "--user", "daemon-reload"},
-		{"systemctl", "--user", "enable", "agy-byom.service"},
-		{"systemctl", "--user", "restart", "agy-byom.service"},
+		{"systemctl", "--user", "enable", "elivagar-agy.service"},
+		{"systemctl", "--user", "restart", "elivagar-agy.service"},
 	}
 	if !reflect.DeepEqual(calls, wantCalls) {
 		t.Fatalf("systemctl calls = %#v, want %#v", calls, wantCalls)
@@ -93,14 +93,14 @@ func TestInstallSystemdUserFailuresSurfaceActionableErrors(t *testing.T) {
 			failStep:  "enable",
 			output:    "Failed to enable unit: permission denied\n",
 			wantCalls: 2,
-			wantCmd:   "systemctl --user enable agy-byom.service",
+			wantCmd:   "systemctl --user enable elivagar-agy.service",
 		},
 		{
 			name:      "restart fails",
 			failStep:  "restart",
-			output:    "Job for agy-byom.service failed because the control process exited with error code.\n",
+			output:    "Job for elivagar-agy.service failed because the control process exited with error code.\n",
 			wantCalls: 3,
-			wantCmd:   "systemctl --user restart agy-byom.service",
+			wantCmd:   "systemctl --user restart elivagar-agy.service",
 		},
 	}
 
@@ -119,7 +119,7 @@ func TestInstallSystemdUserFailuresSurfaceActionableErrors(t *testing.T) {
 				return nil, nil
 			})
 
-			msg, err := installSystemdUser("/usr/local/bin/agy-byom")
+			msg, err := installSystemdUser("/usr/local/bin/elivagar-agy")
 			if err == nil {
 				t.Fatalf("expected error when %s fails, got msg=%q", tc.failStep, msg)
 			}
@@ -129,12 +129,12 @@ func TestInstallSystemdUserFailuresSurfaceActionableErrors(t *testing.T) {
 			if callCount != tc.wantCalls {
 				t.Fatalf("callCount = %d, want %d", callCount, tc.wantCalls)
 			}
-			unitPath := filepath.Join(home, ".config", "systemd", "user", "agy-byom.service")
+			unitPath := filepath.Join(home, ".config", "systemd", "user", "elivagar-agy.service")
 			if _, statErr := os.Stat(unitPath); statErr != nil {
 				t.Fatalf("unit file should still be written before failure: %v", statErr)
 			}
 			errText := err.Error()
-			for _, want := range []string{unitPath, tc.wantCmd, strings.TrimSpace(tc.output), "agy-byom serve"} {
+			for _, want := range []string{unitPath, tc.wantCmd, strings.TrimSpace(tc.output), "elivagar-agy serve"} {
 				if !strings.Contains(errText, want) {
 					t.Fatalf("error %q missing expected detail %q", errText, want)
 				}
@@ -157,11 +157,11 @@ func TestInstallLaunchAgentSuccess(t *testing.T) {
 		return nil, nil
 	})
 
-	msg, err := installLaunchAgent("/usr/local/bin/agy-byom")
+	msg, err := installLaunchAgent("/usr/local/bin/elivagar-agy")
 	if err != nil {
 		t.Fatalf("installLaunchAgent: %v", err)
 	}
-	plistPath := filepath.Join(home, "Library", "LaunchAgents", "io.agy.byom.plist")
+	plistPath := filepath.Join(home, "Library", "LaunchAgents", "id.elivagar.agy.plist")
 	if !strings.Contains(msg, plistPath) {
 		t.Fatalf("expected message to mention %s, got %q", plistPath, msg)
 	}
@@ -187,11 +187,11 @@ func TestInstallLaunchAgentFallbackToLoad(t *testing.T) {
 		return nil, nil
 	})
 
-	msg, err := installLaunchAgent("/usr/local/bin/agy-byom")
+	msg, err := installLaunchAgent("/usr/local/bin/elivagar-agy")
 	if err != nil {
 		t.Fatalf("expected fallback load to succeed, got %v", err)
 	}
-	if !strings.Contains(msg, "io.agy.byom.plist") {
+	if !strings.Contains(msg, "id.elivagar.agy.plist") {
 		t.Fatalf("unexpected msg: %q", msg)
 	}
 	if len(calls) != 4 || calls[3][1] != "load" {
@@ -217,14 +217,14 @@ func TestInstallLaunchAgentFailureSurfacesActionableError(t *testing.T) {
 		return nil, nil
 	})
 
-	msg, err := installLaunchAgent("/usr/local/bin/agy-byom")
+	msg, err := installLaunchAgent("/usr/local/bin/elivagar-agy")
 	if err == nil {
 		t.Fatalf("expected error when both bootstrap and load fail, got msg=%q", msg)
 	}
 	if !errors.Is(err, loadErr) {
 		t.Fatalf("expected wrapped load fallback error, got %v", err)
 	}
-	plistPath := filepath.Join(home, "Library", "LaunchAgents", "io.agy.byom.plist")
+	plistPath := filepath.Join(home, "Library", "LaunchAgents", "id.elivagar.agy.plist")
 	if _, statErr := os.Stat(plistPath); statErr != nil {
 		t.Fatalf("plist should still be written before failure: %v", statErr)
 	}
@@ -234,7 +234,7 @@ func TestInstallLaunchAgentFailureSurfacesActionableError(t *testing.T) {
 		"Bootstrap failed: 5: Input/output error",
 		"Load failed: 125: Domain does not support specified action",
 		"launchctl bootstrap",
-		"agy-byom serve",
+		"elivagar-agy serve",
 	} {
 		if !strings.Contains(errText, want) {
 			t.Fatalf("error %q missing expected detail %q", errText, want)
@@ -274,7 +274,7 @@ func TestRestartServiceNoopWhenNotInstalled(t *testing.T) {
 func TestRestartServiceLinuxSystemd(t *testing.T) {
 	home := t.TempDir()
 	setServiceTestHome(t, home)
-	unitPath := filepath.Join(home, ".config", "systemd", "user", "agy-byom.service")
+	unitPath := filepath.Join(home, ".config", "systemd", "user", "elivagar-agy.service")
 	if err := os.MkdirAll(filepath.Dir(unitPath), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -292,7 +292,7 @@ func TestRestartServiceLinuxSystemd(t *testing.T) {
 	if err != nil || !restarted {
 		t.Fatalf("restartServiceForOS(linux) = (%v, %v), want (true, nil)", restarted, err)
 	}
-	want := [][]string{{"systemctl", "--user", "restart", "agy-byom.service"}}
+	want := [][]string{{"systemctl", "--user", "restart", "elivagar-agy.service"}}
 	if !reflect.DeepEqual(calls, want) {
 		t.Fatalf("calls = %#v, want %#v", calls, want)
 	}
@@ -387,17 +387,17 @@ func TestRestartServiceMacOSLaunchAgent(t *testing.T) {
 
 func TestWindowsStopServeScriptSparesOtherSubcommands(t *testing.T) {
 	script := windowsStopServeScript(4242)
-	for _, want := range []string{"Name='agy-byom.exe'", "$_.ProcessId -ne 4242", `-match '\sserve(\s|$)'`, "Stop-Process"} {
+	for _, want := range []string{"Name='elivagar-agy.exe'", "$_.ProcessId -ne 4242", `-match '\sserve(\s|$)'`, "Stop-Process"} {
 		if !strings.Contains(script, want) {
 			t.Fatalf("script missing %q:\n%s", want, script)
 		}
 	}
 	re := regexp.MustCompile(`\sserve(\s|$)`)
 	for cmdline, kill := range map[string]bool{
-		`"C:\Users\a\AppData\Local\agy-byom\bin\agy-byom.exe" serve`:          true,
-		`"C:\Users\a\AppData\Local\agy-byom\bin\agy-byom.exe" serve --port 1`: true,
-		`"C:\Users\a\AppData\Local\agy-byom\bin\agy-byom.exe" mcp`:            false,
-		`agy-byom.exe restart-service`:                                        false,
+		`"C:\Users\a\AppData\Local\elivagar-agy\bin\elivagar-agy.exe" serve`:          true,
+		`"C:\Users\a\AppData\Local\elivagar-agy\bin\elivagar-agy.exe" serve --port 1`: true,
+		`"C:\Users\a\AppData\Local\elivagar-agy\bin\elivagar-agy.exe" mcp`:            false,
+		`elivagar-agy.exe restart-service`:                                            false,
 	} {
 		if got := re.MatchString(cmdline); got != kill {
 			t.Errorf("%s: stopped=%v, want %v", cmdline, got, kill)
@@ -409,7 +409,7 @@ func TestRestartServiceWindowsStartup(t *testing.T) {
 	home := t.TempDir()
 	appData := filepath.Join(home, "AppData")
 	t.Setenv("APPDATA", appData)
-	vbsPath := filepath.Join(appData, "Microsoft", "Windows", "Start Menu", "Programs", "Startup", "agy-byom.vbs")
+	vbsPath := filepath.Join(appData, "Microsoft", "Windows", "Start Menu", "Programs", "Startup", "elivagar-agy.vbs")
 	if err := os.MkdirAll(filepath.Dir(vbsPath), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -487,9 +487,9 @@ func TestServiceInstalledForOS(t *testing.T) {
 		t.Fatal("unsupported OS should report false")
 	}
 
-	unit := filepath.Join(home, ".config", "systemd", "user", "agy-byom.service")
+	unit := filepath.Join(home, ".config", "systemd", "user", "elivagar-agy.service")
 	plist := filepath.Join(home, "Library", "LaunchAgents", launchAgentLabel+".plist")
-	vbs := filepath.Join(appData, "Microsoft", "Windows", "Start Menu", "Programs", "Startup", "agy-byom.vbs")
+	vbs := filepath.Join(appData, "Microsoft", "Windows", "Start Menu", "Programs", "Startup", "elivagar-agy.vbs")
 	for _, p := range []string{unit, plist, vbs} {
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 			t.Fatal(err)

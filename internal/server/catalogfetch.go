@@ -13,8 +13,8 @@ import (
 const maxCatalogFetchClients = 8
 
 // CatalogFetch is the latest model-list request one client made to the
-// gateway. The picker only shows BYOM models when the client asks the gateway
-// for its catalog and Google answers, so this is the evidence `agy-byom
+// gateway. The picker only shows Elivagar models when the client asks the gateway
+// for its catalog and Google answers, so this is the evidence `elivagar-agy
 // verify` uses to tell "the App never asked" from "Google refused".
 type CatalogFetch struct {
 	At             time.Time `json:"at"`

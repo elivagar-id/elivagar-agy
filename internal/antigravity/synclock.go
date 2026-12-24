@@ -18,7 +18,7 @@ var syncMu sync.Mutex
 
 const (
 	// syncLockName is the advisory lock file guarding read-modify-write cycles
-	// on Antigravity settings surfaces. It lives in agy-byom's OWN config dir,
+	// on Antigravity settings surfaces. It lives in elivagar-agy's OWN config dir,
 	// never inside Antigravity's directories.
 	syncLockName = "settings-sync.lock"
 	// syncLockTimeout bounds how long we wait for a peer process to finish its
