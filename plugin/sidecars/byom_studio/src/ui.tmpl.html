@@ -1711,7 +1711,7 @@
         <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--rule,#e2e2e2);">
           <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;">
             <input type="checkbox" id="chk-inline-widget" style="margin:0;">
-            <span>Tampilkan widget ringkas di atas kotak chat <span class="mut">(eksperimental)</span></span>
+            <span>Tampilkan widget ringkas di bawah kotak chat <span class="mut">(eksperimental)</span></span>
           </label>
           <div class="mut" id="inline-widget-hint" style="margin-top:4px;"></div>
         </div>
@@ -3125,12 +3125,12 @@ function renderElivagarInlineSetting() {
   const info = elivagarInlineInfo || { enabled: false, debug_port_available: false };
   chk.checked = !!info.enabled;
   if (!info.enabled) {
-    hint.textContent = 'Widget opsional di atas kotak chat. Hanya menampilkan akun/API key Élivagar — tidak mengambil data provider lain.';
+    hint.textContent = 'Widget opsional di bawah kotak chat. Hanya menampilkan akun/API key Élivagar — tidak mengambil data provider lain.';
   } else if (!info.debug_port_available) {
     hint.textContent = 'Aktif, tapi debug port Antigravity belum terdeteksi. Jalankan Antigravity lewat debug launcher (mis. milik agy-context-dashboard) lalu buka panel lagi; widget akan attach otomatis tanpa mengganggu widget lain.';
     hint.style.color = 'var(--by-warn, #b45309)';
   } else {
-    hint.textContent = 'Aktif. Widget ringkas tampil di atas kotak chat dan menyesuaikan posisi supaya tidak menumpuk panel agy-context-dashboard.';
+    hint.textContent = 'Aktif. Widget ringkas tampil di bawah kotak chat, tidak menutupi chat, dan menghindari tumpang tindih dengan panel agy-context-dashboard.';
     hint.style.color = '';
   }
 }

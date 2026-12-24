@@ -263,17 +263,24 @@ function pageBootstrap() {
     host.style.width = width + 'px';
     host.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)) + 'px';
     const height = host.offsetHeight || 34;
-    let top = rect.top - height - 8;
-    // Keep clear of another plugin's inline bar (agy-context-dashboard uses this id).
+    // Anchor underneath the composer (below the chat box) instead of above it, so the
+    // widget never covers the conversation transcript. If the companion dashboard
+    // (agy-context-dashboard) already sits below the composer, stack underneath it.
+    let top = rect.bottom + 8;
     const other = document.getElementById('ag-pulse-status-bar')
       || document.querySelector('[data-ag-pulse-turn-footer]');
     if (other) {
       const o = other.getBoundingClientRect();
-      if (o.width > 0 && o.height > 0 && o.bottom <= rect.top + 8 && o.bottom > top - 4) {
-        top = Math.min(top, o.top - height - 8);
+      if (o.width > 0 && o.height > 0 && o.top >= rect.bottom - 4) {
+        top = Math.max(top, o.bottom + 6);
       }
     }
-    host.style.top = Math.max(8, top) + 'px';
+    // If there is no room below, fall back to just above the composer (never above the
+    // companion dashboard, and never far up over the chat).
+    if (top + height > window.innerHeight - 8) {
+      top = rect.top - height - 8;
+    }
+    host.style.top = Math.max(8, Math.min(top, window.innerHeight - height - 8)) + 'px';
   }
 
   function render() {
