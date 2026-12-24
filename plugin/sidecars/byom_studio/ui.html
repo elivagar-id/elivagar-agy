@@ -7433,11 +7433,13 @@ function addProviderPreset(kind) {
   renderProviders();
   rerenderRoutingFormPreservingDrafts();
   // Bring the new provider into view and put the cursor in its API key field.
-  const added = document.querySelector('#providers-list .prov-card[data-pid="' + (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(id) : id) + '"]');
-  if (added) {
-    added.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    const keyInput = added.querySelector('.p-key');
-    if (keyInput) setTimeout(() => keyInput.focus(), 50);
+  if (typeof document !== 'undefined') {
+    const added = document.querySelector('#providers-list .prov-card[data-pid="' + (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(id) : id) + '"]');
+    if (added) {
+      if (typeof added.scrollIntoView === 'function') added.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      const keyInput = added.querySelector('.p-key');
+      if (keyInput) setTimeout(() => keyInput.focus(), 50);
+    }
   }
 }
 
@@ -7518,7 +7520,7 @@ function init() {
     setTab('connect');
     const select = $('#preset-select');
     if (select) {
-      if (!Array.from(select.options).some((o) => o.value === 'elivagar')) {
+      if (typeof document !== 'undefined' && !Array.from(select.options).some((o) => o.value === 'elivagar')) {
         const opt = document.createElement('option');
         opt.value = 'elivagar';
         opt.textContent = 'Élivagar (api.elivagar.id/v1)';
