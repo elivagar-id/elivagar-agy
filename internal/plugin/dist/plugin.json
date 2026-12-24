@@ -1,6 +1,6 @@
 {
   "name": "elivagar-agy",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "Elivagar AGY for Antigravity — browser account login, live account & usage monitoring, local gateway and read-only MCP tools for Élivagar models.",
   "logo": "assets/logo.png",
   "mcpConfig": "./mcp_config.json",

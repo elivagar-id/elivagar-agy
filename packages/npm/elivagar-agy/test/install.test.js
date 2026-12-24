@@ -152,11 +152,11 @@ test('swapIn on Windows keeps the old file as .old and stops nothing when rename
 test('runSetup runs install, install-plugin, fix, doctor, restart and stops on a fatal failure', () => {
   const seen = [];
   assert.equal(runSetup('bin', (b, args) => { seen.push(args[0]); return 0; }, quiet), 0);
-  assert.deepEqual(seen, ['install', 'install-plugin', 'fix', 'doctor', 'restart-antigravity']);
+  assert.deepEqual(seen, ['install', 'install-plugin', 'fix', 'doctor', 'restart-antigravity', 'sync-antigravity']);
 
   const noRestart = [];
   runSetup('bin', (b, args) => { noRestart.push(args[0]); return 0; }, quiet, { restart: false });
-  assert.deepEqual(noRestart, ['install', 'install-plugin', 'fix', 'doctor'], '--no-restart skips the reload');
+  assert.deepEqual(noRestart, ['install', 'install-plugin', 'fix', 'doctor', 'sync-antigravity'], '--no-restart skips the reload but still syncs');
 
   const seen2 = [];
   assert.equal(runSetup('bin', (b, args) => { seen2.push(args[0]); return args[0] === 'install' ? 3 : 0; }, quiet), 3);
@@ -164,7 +164,7 @@ test('runSetup runs install, install-plugin, fix, doctor, restart and stops on a
 
   const seen3 = [];
   assert.equal(runSetup('bin', (b, args) => { seen3.push(args[0]); return ['doctor', 'fix', 'restart-antigravity'].includes(args[0]) ? 1 : 0; }, quiet), 0, 'a failing fix, doctor or restart must not fail the install');
-  assert.deepEqual(seen3, ['install', 'install-plugin', 'fix', 'doctor', 'restart-antigravity'], 'later steps still run after a failing one');
+  assert.deepEqual(seen3, ['install', 'install-plugin', 'fix', 'doctor', 'restart-antigravity', 'sync-antigravity'], 'later steps still run after a failing one');
 });
 
 test('removeOldBinaries skips a locked .old instead of aborting the install', () => {

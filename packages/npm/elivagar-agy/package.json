@@ -1,6 +1,6 @@
 {
   "name": "elivagar-agy",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "Installer for Elivagar AGY for Antigravity — connect Élivagar models to Google Antigravity: npx elivagar-agy install",
   "license": "MIT",
   "author": "Élivagar",

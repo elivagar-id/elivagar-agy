@@ -1181,6 +1181,10 @@ func cmdInstall(args []string) error {
 	}
 	fmt.Println("✓", msg)
 
+	// Refresh the plugin BEFORE the final sync: a plugin refresh can leave
+	// Antigravity's customModelsConfig empty, and syncing first left the model
+	// list gone until the user ran `elivagar-agy sync-antigravity` by hand.
+	refreshInstalledPlugin()
 	if *syncAgy && store != nil {
 		if st, serr := antigravity.ApplySync(store.Get()); serr == nil {
 			fmt.Printf("✓ Antigravity integration active (%d models synced, %s)\n", len(st.SyncedKeys), st.SettingsPath)
@@ -1188,7 +1192,6 @@ func cmdInstall(args []string) error {
 			fmt.Fprintf(os.Stderr, "! Antigravity sync note: %v\n", serr)
 		}
 	}
-	refreshInstalledPlugin()
 	return nil
 }
 

@@ -349,6 +349,17 @@ func finishUpdate(opts finishUpdateOpts) (bool, error) {
 	if err := runTargetCmdFn(opts.TargetPath, "install-plugin", "--if-installed"); err != nil {
 		postErrs = append(postErrs, fmt.Errorf("install-plugin: %w", err))
 	}
+	restarted := false
+	if opts.Restart {
+		var rerr error
+		restarted, rerr = restartServiceFn()
+		if rerr != nil {
+			postErrs = append(postErrs, fmt.Errorf("restart service: %w", rerr))
+		}
+	}
+	// Run the model sync last, after the service restart: restarting can leave
+	// Antigravity's customModelsConfig empty (the update used to need a manual
+	// `elivagar-agy sync-antigravity` after every release).
 	if opts.Sync {
 		syncArgs := []string{"sync-antigravity"}
 		if opts.ConfigPath != "" {
@@ -356,15 +367,6 @@ func finishUpdate(opts finishUpdateOpts) (bool, error) {
 		}
 		if err := runTargetCmdFn(opts.TargetPath, syncArgs...); err != nil {
 			postErrs = append(postErrs, fmt.Errorf("sync-antigravity: %w", err))
-		}
-	}
-
-	restarted := false
-	if opts.Restart {
-		var rerr error
-		restarted, rerr = restartServiceFn()
-		if rerr != nil {
-			postErrs = append(postErrs, fmt.Errorf("restart service: %w", rerr))
 		}
 	}
 	return restarted, errors.Join(postErrs...)

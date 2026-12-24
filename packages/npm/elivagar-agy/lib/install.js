@@ -118,6 +118,10 @@ function runSetup(bin, run, log, { restart = true } = {}) {
     ['==> Running diagnostics...', ['doctor'], false],
   ];
   if (restart) steps.push(['==> Reloading Antigravity so it picks up your models...', ['restart-antigravity', '--yes'], false]);
+  // Plugin refresh and the app reload can leave Antigravity's customModelsConfig
+  // empty on disk; write the gateway models again as the final step, after the
+  // app is back, so an update never needs a manual `sync-antigravity`.
+  steps.push(['==> Syncing Antigravity models...', ['sync-antigravity'], false]);
   for (const [title, args, fatal] of steps) {
     log(title);
     const status = run(bin, args);
