@@ -6,7 +6,9 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strconv"
+	"strings"
 )
 
 func platformRestartHost(base, _ string) restartHost {
@@ -30,13 +32,36 @@ func platformRestartHost(base, _ string) restartHost {
 			return exec.Command("taskkill", "/PID", strconv.Itoa(i.PID), "/T").Run()
 		},
 		Launch: func(i appInstance, env []string) (func() bool, error) {
-			// `start` returns at once, so whether the App stayed up is not known here.
-			cmd := exec.Command("cmd", "/c", "start", "", i.Exe)
-			cmd.Env = append(os.Environ(), env...)
-			if err := cmd.Run(); err != nil {
+			// Start the executable directly (not via `cmd /c start`): the child must
+			// inherit our merged environment (CLOUD_CODE_URL, GEMINI_API_KEY, …) and
+			// keep the original flags (e.g. the debug port launcher). ShellExecute
+			// relaunches were losing the hook environment, leaving the picker empty.
+			cmd := exec.Command(i.Exe, i.Args...)
+			cmd.Env = mergeWindowsEnv(os.Environ(), env)
+			cmd.Dir = filepath.Dir(i.Exe)
+			if err := cmd.Start(); err != nil {
 				return nil, fmt.Errorf("%w", err)
 			}
 			return nil, nil
 		},
 	}
+}
+
+// mergeWindowsEnv replaces any inherited variable that the gateway also sets, so an
+// older value in the service environment cannot shadow the current gateway endpoint.
+func mergeWindowsEnv(base, overrides []string) []string {
+	overrideKeys := make(map[string]bool, len(overrides))
+	for _, entry := range overrides {
+		if key, _, ok := strings.Cut(entry, "="); ok {
+			overrideKeys[strings.ToUpper(key)] = true
+		}
+	}
+	out := make([]string, 0, len(base)+len(overrides))
+	for _, entry := range base {
+		if key, _, ok := strings.Cut(entry, "="); ok && overrideKeys[strings.ToUpper(key)] {
+			continue
+		}
+		out = append(out, entry)
+	}
+	return append(out, overrides...)
 }

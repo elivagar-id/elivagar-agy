@@ -249,6 +249,15 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("/api/v1/elivagar/device/start", s.protectAdminAPI(requireMethod(http.MethodPost, s.handleElivagarDeviceStart)))
 	s.mux.HandleFunc("/api/v1/elivagar/device/poll", s.protectAdminAPI(requireMethod(http.MethodPost, s.handleElivagarDevicePoll)))
 	s.mux.HandleFunc("/api/v1/elivagar/account", s.protectAdminAPI(requireMethod(http.MethodGet, s.handleElivagarAccount)))
+	s.mux.HandleFunc("/api/v1/elivagar/live", s.protectAdminAPI(requireMethod(http.MethodGet, s.handleElivagarLive)))
+	s.mux.HandleFunc("/api/v1/elivagar/inline", s.protectAdminAPI(func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodGet, http.MethodPost:
+			s.handleElivagarInline(w, r)
+		default:
+			writeJSON(w, http.StatusMethodNotAllowed, map[string]any{"ok": false, "error": "method not allowed"})
+		}
+	}))
 	s.mux.HandleFunc("/api/v1/elivagar/disconnect", s.protectAdminAPI(requireMethod(http.MethodPost, s.handleElivagarDisconnect)))
 	s.mux.HandleFunc("/api/v1/update/apply", s.protectAdminAPI(requireMethod(http.MethodPost, s.handleUpdateApply)))
 	s.mux.HandleFunc("/api/v1/config", s.protectAdminAPI(func(w http.ResponseWriter, r *http.Request) {

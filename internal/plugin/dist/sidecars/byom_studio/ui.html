@@ -1709,7 +1709,15 @@
           <a class="btn btn-sm" id="elivagar-dashboard-link" href="https://elivagar.id/dashboard/antigravity" target="_blank" rel="noopener noreferrer">Buka dashboard</a>
         </div>
         <div class="mut" id="elivagar-account-status" style="margin-top:8px;"></div>
+        <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--rule,#e2e2e2);">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;">
+            <input type="checkbox" id="chk-inline-widget" style="margin:0;">
+            <span>Tampilkan widget ringkas di atas kotak chat <span class="mut">(eksperimental)</span></span>
+          </label>
+          <div class="mut" id="inline-widget-hint" style="margin-top:4px;"></div>
+        </div>
       </div>
+      <div id="elivagar-live-body"></div>
       <div id="elivagar-account-body"></div>
     </section>
 
@@ -4759,6 +4767,9 @@ function renderHeaderAndAlerts() {
 let elivagarFlow = { timer: null, deviceCode: '', deadline: 0, running: false };
 let elivagarAccountCache = null;
 let elivagarAccountFetchedAt = 0;
+let elivagarLiveCache = null;
+let elivagarLiveTimer = null;
+let elivagarInlineInfo = null;
 
 function fmtRpMicros(micros) {
   const n = Number(micros || 0) / 1e6;
@@ -4864,7 +4875,10 @@ async function startElivagarDeviceFlow() {
           renderElivagarConnectionUI();
           elivagarAccountCache = null;
           elivagarAccountFetchedAt = 0;
-          if (state.tab === 'account') await loadElivagarAccount(true);
+          if (state.tab === 'account') {
+            await loadElivagarAccount(true);
+            await loadElivagarLive();
+          }
           return;
         }
         elivagarFlow.timer = setTimeout(poll, interval);
@@ -4912,6 +4926,103 @@ async function loadElivagarAccount(force = false) {
         : `Gagal memuat akun: ${esc(err.message || 'unknown error')}`;
       body.innerHTML = `<div class="card"><div class="mut" style="color:var(--by-error,#c0392b);">${friendly}</div><div class="mut" style="margin-top:6px;">Coba refresh, atau reconnect lewat tab Connect.</div></div>`;
     }
+  }
+}
+
+
+function stopElivagarLivePolling() {
+  if (elivagarLiveTimer) { clearInterval(elivagarLiveTimer); elivagarLiveTimer = null; }
+}
+function startElivagarLivePolling() {
+  stopElivagarLivePolling();
+  elivagarLiveTimer = setInterval(() => {
+    if (state.tab !== 'account') { stopElivagarLivePolling(); return; }
+    loadElivagarLive();
+  }, 8000);
+}
+async function loadElivagarLive() {
+  try {
+    const data = await api('/api/elivagar/live', 'GET');
+    elivagarLiveCache = data;
+    renderElivagarLive();
+  } catch (err) {
+    elivagarLiveCache = { ok: false, scope: 'elivagar', connected: false, state: 'gateway_offline', error: err.message || 'offline' };
+    renderElivagarLive();
+  }
+}
+function renderElivagarLive() {
+  const body = $('#elivagar-live-body');
+  if (!body) return;
+  const data = elivagarLiveCache;
+  if (!data) { body.innerHTML = ''; return; }
+  if (!data.connected) {
+    body.innerHTML = `<div class="card"><div class="ch"><span class="ch-title">Monitor Élivagar (live)</span><span class="badge b-gray">Belum terhubung</span></div><div class="mut">Belum ada API key Élivagar yang tersambung. Klik <strong>Connect with Élivagar</strong> di atas untuk mulai monitoring saldo dan pemakaian.</div></div>`;
+    return;
+  }
+  const stats = data.stats || {};
+  const account = data.account || {};
+  const accountError = account.error || '';
+  const dot = accountError ? 'b-color:#b45309;' : '';
+  const badge = accountError === 'unauthorized'
+    ? '<span class="badge b-gray" style="color:#b45309;">Perlu reconnect monitor</span>'
+    : (accountError ? '<span class="badge b-gray">Akun offline</span>' : '<span class="badge b-green">Live · Élivagar saja</span>');
+  const cards = [
+    ['Saldo', account.balance_micros != null ? fmtRpMicros(account.balance_micros) : '—'],
+    ['Request', fmtCount(stats.requests)],
+    ['Token', fmtCount(Number(stats.input_tokens || 0) + Number(stats.output_tokens || 0))],
+    ['Cache hit', Number(stats.cache_hit_pct || 0).toFixed(1) + '%'],
+    ['TTFT', Math.round(Number(stats.avg_ttft_ms || 0)) + ' ms'],
+    ['Latency', Math.round(Number(stats.avg_latency_ms || 0)) + ' ms'],
+  ].map(([label, value]) => `<div style="border:1px solid var(--rule,#d8d8d8);border-radius:8px;padding:9px 11px;"><div class="mut" style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.08em;">${esc(label)}</div><div style="font-size:18px;font-weight:600;margin-top:2px;${dot}">${esc(value)}</div></div>`).join('');
+  const last = data.last;
+  const lastLine = last
+    ? `<div class="mut" style="margin-top:8px;">Terakhir: <strong>${esc(last.model || last.model_ref || '—')}</strong> · ${esc(fmtCount(last.input_tokens))} in / ${esc(fmtCount(last.output_tokens))} out · ${esc(fmtCount(last.cache_read || 0))} cache · ${esc(fmtCount(last.latency_ms || 0))} ms · ${esc(fmtDateSec(last.at))}</div>`
+    : '<div class="mut" style="margin-top:8px;">Belum ada request Élivagar di sesi gateway ini.</div>';
+  const accountNote = accountError === 'unauthorized'
+    ? '<div class="mut" style="margin-top:6px;color:#b45309;">API key ini tidak punya izin baca akun (management:read). Reconnect lewat <strong>Connect with Élivagar</strong> supaya saldo &amp; monitor akun aktif lagi.</div>'
+    : (accountError ? `<div class="mut" style="margin-top:6px;color:#b45309;">Saldo belum bisa dibaca (${esc(accountError)}).</div>` : '');
+  body.innerHTML = `<div class="card">
+    <div class="ch"><span class="ch-title">Monitor Élivagar (live)</span>${badge}</div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">${cards}</div>
+    ${lastLine}
+    ${accountNote}
+    <div class="mut" style="margin-top:6px;">Hanya menghitung request yang lewat provider/key <strong>Élivagar</strong>; provider lain tidak dicatat di sini. Total sejak gateway berjalan.</div>
+  </div>`;
+}
+
+async function loadElivagarInlineSetting() {
+  try {
+    elivagarInlineInfo = await api('/api/elivagar/inline', 'GET');
+  } catch (err) {
+    elivagarInlineInfo = { enabled: false, debug_port_available: false, error: err.message || 'offline' };
+  }
+  renderElivagarInlineSetting();
+}
+function renderElivagarInlineSetting() {
+  const chk = $('#chk-inline-widget');
+  const hint = $('#inline-widget-hint');
+  if (!chk || !hint) return;
+  const info = elivagarInlineInfo || { enabled: false, debug_port_available: false };
+  chk.checked = !!info.enabled;
+  if (!info.enabled) {
+    hint.textContent = 'Widget opsional di atas kotak chat. Hanya menampilkan akun/API key Élivagar — tidak mengambil data provider lain.';
+  } else if (!info.debug_port_available) {
+    hint.textContent = 'Aktif, tapi debug port Antigravity belum terdeteksi. Jalankan Antigravity lewat debug launcher (mis. milik agy-context-dashboard) lalu buka panel lagi; widget akan attach otomatis tanpa mengganggu widget lain.';
+    hint.style.color = 'var(--by-warn, #b45309)';
+  } else {
+    hint.textContent = 'Aktif. Widget ringkas tampil di atas kotak chat dan menyesuaikan posisi supaya tidak menumpuk panel agy-context-dashboard.';
+    hint.style.color = '';
+  }
+}
+async function toggleElivagarInline(enabled) {
+  try {
+    elivagarInlineInfo = await api('/api/elivagar/inline', 'POST', { enabled: !!enabled });
+    renderElivagarInlineSetting();
+    toast(enabled ? 'Widget inline diaktifkan (eksperimental)' : 'Widget inline dimatikan', 'ok');
+  } catch (err) {
+    const chk = $('#chk-inline-widget');
+    if (chk) chk.checked = !enabled;
+    toast(err.message || 'Gagal menyimpan pengaturan widget', 'err');
   }
 }
 
@@ -5028,7 +5139,14 @@ function setTab(tab, subview) {
   $$('.panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + tab));
   if (tab === 'more' && subview) setSubview(subview);
   if (tab === 'usage') maybeLoadChatGPTUsage(false);
-  if (tab === 'account') loadElivagarAccount(false);
+  if (tab === 'account') {
+    loadElivagarAccount(false);
+    loadElivagarLive();
+    loadElivagarInlineSetting();
+    startElivagarLivePolling();
+  } else {
+    stopElivagarLivePolling();
+  }
   renderHeaderAndAlerts();
 }
 
@@ -7833,6 +7951,8 @@ function init() {
   $('#btn-elivagar-connect').onclick = startElivagarDeviceFlow;
   $('#btn-elivagar-connect-cancel').onclick = () => closeElivagarFlow();
   $('#btn-account-connect').onclick = () => { setTab('connect'); startElivagarDeviceFlow(); };
+  const inlineChk = $('#chk-inline-widget');
+  if (inlineChk) inlineChk.onchange = (e) => toggleElivagarInline(e.target.checked);
   $('#btn-pending-apply').onclick = (e) => applyAntigravitySync(e.currentTarget);
   $('#btn-dismiss-restart').onclick = dismissRestartHint;
 

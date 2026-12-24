@@ -1,4 +1,5 @@
 import { readFileSync, statSync } from 'node:fs';
+import { startInlineWidget } from './inline-widget.mjs';
 import { SidecarApp, Response } from 'sidecar_sdk';
 
 const GATEWAY = (process.env.ELIVAGAR_AGY_URL || 'http://127.0.0.1:24180').replace(/\/+$/, '');
@@ -53,6 +54,9 @@ app.api('/api/presets', () => proxyGateway('/api/v1/presets'), 'GET');
 app.api('/api/elivagar/device/start', () => proxyGateway('/api/v1/elivagar/device/start', { method: 'POST', body: '{}' }), 'POST');
 app.api('/api/elivagar/device/poll', (data) => proxyGateway('/api/v1/elivagar/device/poll', { method: 'POST', body: JSON.stringify(data || {}) }), 'POST');
 app.api('/api/elivagar/account', () => proxyGateway('/api/v1/elivagar/account'), 'GET');
+app.api('/api/elivagar/live', () => proxyGateway('/api/v1/elivagar/live', {}, 12000), 'GET');
+app.api('/api/elivagar/inline', () => proxyGateway('/api/v1/elivagar/inline'), 'GET');
+app.api('/api/elivagar/inline', (data) => proxyGateway('/api/v1/elivagar/inline', { method: 'POST', body: JSON.stringify(data || {}) }), 'POST');
 app.api('/api/elivagar/disconnect', () => proxyGateway('/api/v1/elivagar/disconnect', { method: 'POST', body: '{}' }), 'POST');
 app.api('/api/config/export', () => proxyGateway('/api/v1/config/export?format=json'), 'GET');
 app.api('/api/config/export/base64', () => proxyGateway('/api/v1/config/export?format=base64'), 'GET');
@@ -147,4 +151,5 @@ app.api('/api/update/apply', (data) => proxyGateway('/api/v1/update/apply', {
   body: JSON.stringify(data || {}),
 }, 120000), 'POST');
 
+startInlineWidget(GATEWAY);
 app.run();

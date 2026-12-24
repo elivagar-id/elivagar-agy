@@ -11,8 +11,10 @@ import (
 	"net/url"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 	"time"
 
 	"agy-byom/internal/antigravity"
@@ -413,6 +415,286 @@ func (s *Server) handleElivagarAccount(w http.ResponseWriter, r *http.Request) {
 		"grants":    grants,
 		"devices":   devices,
 		"fetchedAt": time.Now().Unix(),
+	})
+}
+
+// --- Live monitor + inline widget settings ------------------------------------------------
+
+type elivagarLiveCache struct {
+	mu            sync.Mutex
+	at            time.Time
+	balanceMicros *int64
+	email         string
+	err           string
+}
+
+var elivagarLiveState elivagarLiveCache
+
+const elivagarLiveCacheTTL = 15 * time.Second
+
+// handleElivagarLive powers the Account tab's live card and the optional inline widget.
+// It is strictly scoped to the Élivagar provider: other providers' traffic never appears
+// here, and account reads use the same Élivagar API key stored in the vault.
+func (s *Server) handleElivagarLive(w http.ResponseWriter, r *http.Request) {
+	cfg := s.store.Get()
+	prov, haveProvider := elivagarProvider(cfg)
+	key := ""
+	if haveProvider {
+		key = strings.TrimSpace(prov.APIKey.Expose())
+	}
+	connected := haveProvider && key != ""
+	out := map[string]any{
+		"ok":           true,
+		"scope":        "elivagar",
+		"connected":    connected,
+		"generated_at": time.Now().Unix(),
+	}
+	if !connected {
+		out["state"] = "not_connected"
+		writeJSON(w, http.StatusOK, out)
+		return
+	}
+
+	// Only request events whose provider is the Élivagar provider count toward the live card.
+	elivagarProviderIDs := map[string]bool{"elivagar": true}
+	for _, p := range cfg.Providers {
+		if p.ID == "elivagar" || strings.Contains(strings.ToLower(p.BaseURL), "elivagar.id") {
+			elivagarProviderIDs[p.ID] = true
+		}
+	}
+	summary := s.telemetry.Summary(30)
+	var stats struct {
+		requests, errors int64
+		input, output    int64
+		cacheRead        int64
+		cacheCreate      int64
+		costUSD          float64
+		latencyMs        int64
+		ttftMs           int64
+		matched          int
+	}
+	for _, p := range summary.ByProvider {
+		if !elivagarProviderIDs[p.ProviderID] {
+			continue
+		}
+		stats.requests += p.Requests
+		stats.errors += p.Errors
+		stats.input += p.InputTokens
+		stats.output += p.OutputTokens
+		stats.cacheRead += p.CacheReadTokens
+		stats.cacheCreate += p.CacheCreateTokens
+		stats.costUSD += p.EstimatedCostUSD
+		stats.latencyMs += p.AvgLatencyMs
+		stats.ttftMs += p.AvgTTFTMs
+		stats.matched++
+	}
+	avgLatency, avgTTFT := int64(0), int64(0)
+	if stats.matched > 0 {
+		avgLatency = stats.latencyMs / int64(stats.matched)
+		avgTTFT = stats.ttftMs / int64(stats.matched)
+	}
+	cacheBase := stats.input + stats.cacheRead + stats.cacheCreate
+	cacheHit := 0.0
+	if cacheBase > 0 {
+		cacheHit = float64(stats.cacheRead) / float64(cacheBase) * 100
+	}
+	lastElivagar := map[string]any(nil)
+	for i := len(summary.RecentRequests) - 1; i >= 0; i-- {
+		ev := summary.RecentRequests[i]
+		if elivagarProviderIDs[ev.ProviderID] {
+			lastElivagar = map[string]any{
+				"model":         ev.ModelID,
+				"model_ref":     ev.ModelRef,
+				"provider":      ev.ProviderID,
+				"at":            ev.Timestamp.Unix(),
+				"status":        ev.StatusCode,
+				"latency_ms":    ev.LatencyMs,
+				"ttft_ms":       ev.TTFTMs,
+				"input_tokens":  ev.InputTokens,
+				"output_tokens": ev.OutputTokens,
+				"cache_read":    ev.CacheReadTokens,
+			}
+			break
+		}
+	}
+	lastProvider, lastModel := "", ""
+	lastAt := int64(0)
+	if n := len(summary.RecentRequests); n > 0 {
+		ev := summary.RecentRequests[n-1]
+		lastProvider, lastModel, lastAt = ev.ProviderID, ev.ModelID, ev.Timestamp.Unix()
+	}
+	out["stats"] = map[string]any{
+		"requests":            stats.requests,
+		"errors":              stats.errors,
+		"input_tokens":        stats.input,
+		"output_tokens":       stats.output,
+		"cache_read_tokens":   stats.cacheRead,
+		"cache_create_tokens": stats.cacheCreate,
+		"cache_hit_pct":       cacheHit,
+		"avg_latency_ms":      avgLatency,
+		"avg_ttft_ms":         avgTTFT,
+		"cost_usd":            stats.costUSD,
+	}
+	out["last"] = lastElivagar
+	out["last_provider"] = lastProvider
+	out["last_model"] = lastModel
+	out["last_at"] = lastAt
+
+	// Account balance (cached briefly; a dashboard poll is not needed every 3 seconds).
+	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
+	defer cancel()
+	account := elivagarLiveAccountSnapshot(ctx, s.elivagarHTTPClient(), elivagarRootFromBase(prov.BaseURL), key)
+	out["account"] = account
+	if account["error"] != nil && account["error"] != "" {
+		out["state"] = "account_error"
+	} else {
+		out["state"] = "live"
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+func elivagarLiveAccountSnapshot(ctx context.Context, client *http.Client, apiRoot, key string) map[string]any {
+	elivagarLiveState.mu.Lock()
+	fresh := time.Since(elivagarLiveState.at) < elivagarLiveCacheTTL
+	balance := elivagarLiveState.balanceMicros
+	email := elivagarLiveState.email
+	lastErr := elivagarLiveState.err
+	elivagarLiveState.mu.Unlock()
+	if fresh && (balance != nil || lastErr != "") {
+		return liveAccountPayload(balance, email, lastErr)
+	}
+	fetch := func(path string) (json.RawMessage, int, error) {
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, apiRoot+path, nil)
+		if err != nil {
+			return nil, 0, err
+		}
+		req.Header.Set("Authorization", "Bearer "+key)
+		req.Header.Set("Accept", "application/json")
+		req.Header.Set("User-Agent", "elivagar-agy/"+elivagarVersionForUA())
+		resp, err := client.Do(req)
+		if err != nil {
+			return nil, 0, errors.New("Élivagar is unreachable")
+		}
+		defer resp.Body.Close()
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, 512*1024))
+		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+			return nil, resp.StatusCode, fmt.Errorf("Élivagar returned HTTP %d", resp.StatusCode)
+		}
+		return body, resp.StatusCode, nil
+	}
+	dashBody, status, err := fetch("/v1/dashboard")
+	newErr := ""
+	var newBalance *int64
+	newEmail := email
+	if err != nil {
+		if status == http.StatusUnauthorized || status == http.StatusForbidden {
+			newErr = "unauthorized"
+		} else {
+			newErr = "unreachable"
+		}
+	} else {
+		var dash struct {
+			BalanceMicros *int64 `json:"balance_micros"`
+		}
+		if json.Unmarshal(dashBody, &dash) == nil && dash.BalanceMicros != nil {
+			newBalance = dash.BalanceMicros
+		} else {
+			newErr = "unexpected_response"
+		}
+	}
+	if newErr == "" {
+		if meBody, _, merr := fetch("/v1/auth/me"); merr == nil {
+			var me struct {
+				Email string `json:"email"`
+			}
+			if json.Unmarshal(meBody, &me) == nil && strings.TrimSpace(me.Email) != "" {
+				newEmail = strings.TrimSpace(me.Email)
+			}
+		}
+	}
+	elivagarLiveState.mu.Lock()
+	if newErr == "" && newBalance != nil {
+		elivagarLiveState.balanceMicros = newBalance
+		elivagarLiveState.email = newEmail
+		elivagarLiveState.err = ""
+		balance = newBalance
+		email = newEmail
+		lastErr = ""
+	} else {
+		elivagarLiveState.err = newErr
+		if balance == nil {
+			balance = nil
+		}
+		lastErr = newErr
+	}
+	elivagarLiveState.at = time.Now()
+	elivagarLiveState.mu.Unlock()
+	return liveAccountPayload(balance, email, lastErr)
+}
+
+func liveAccountPayload(balance *int64, email, errText string) map[string]any {
+	payload := map[string]any{
+		"balance_micros": balance,
+		"email":          email,
+	}
+	if errText != "" {
+		payload["error"] = errText
+	} else {
+		payload["error"] = nil
+	}
+	return payload
+}
+
+// handleElivagarInline reads or writes the opt-in inline widget preference. The widget
+// itself is injected by the sidecar via the renderer debugging port; this endpoint only
+// stores {enabled: bool}.
+func (s *Server) handleElivagarInline(w http.ResponseWriter, r *http.Request) {
+	dir, err := config.DefaultConfigDir()
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]any{"ok": false, "error": err.Error()})
+		return
+	}
+	path := filepath.Join(dir, "inline-widget.json")
+	read := func() bool {
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			return false
+		}
+		var v struct {
+			Enabled bool `json:"enabled"`
+		}
+		return json.Unmarshal(raw, &v) == nil && v.Enabled
+	}
+	if r.Method == http.MethodPost {
+		var body struct {
+			Enabled bool `json:"enabled"`
+		}
+		if err := json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&body); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "error": "invalid body"})
+			return
+		}
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]any{"ok": false, "error": err.Error()})
+			return
+		}
+		raw, _ := json.MarshalIndent(map[string]any{"enabled": body.Enabled}, "", "  ")
+		if err := os.WriteFile(path, raw, 0o600); err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]any{"ok": false, "error": err.Error()})
+			return
+		}
+	}
+	debugAvailable := false
+	if profile := strings.TrimSpace(os.Getenv("ELIVAGAR_AGY_PROFILE")); profile != "" {
+		_, err := os.Stat(filepath.Join(profile, "DevToolsActivePort"))
+		debugAvailable = err == nil
+	} else if cfgDir, cerr := os.UserConfigDir(); cerr == nil {
+		_, err := os.Stat(filepath.Join(cfgDir, "Antigravity", "DevToolsActivePort"))
+		debugAvailable = err == nil
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"ok":                   true,
+		"enabled":              read(),
+		"debug_port_available": debugAvailable,
 	})
 }
 

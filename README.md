@@ -48,6 +48,13 @@ npx -y elivagar-agy@latest connect
 
 Panel **Account** menampilkan saldo, pemakaian 30 hari, paket aktif, dan perangkat yang terhubung. Koneksi ini hanya memberi akses inference + baca akun, dan bisa dicabut kapan pun dari dashboard.
 
+## Monitor & widget Élivagar (khusus akun/API key Élivagar)
+
+- Tab **Account** menampilkan monitor **live** Élivagar: saldo, request, token, cache hit, TTFT, latency, model terakhir, plus pemakaian 30 hari & perangkat. Hanya request yang lewat provider/key **Élivagar** yang dihitung — provider lain tidak dicatat di sini.
+- Ada toggle **“Tampilkan widget ringkas di atas kotak chat (eksperimental)”** di tab Account. Widget ini hanya menampilkan data akun/API key Élivagar (saldo, cache hit, token, model terakhir) dan **off by default**.
+- Widget inline di-attach ke renderer Antigravity lewat debug port yang **sudah berjalan** (mis. launcher debug milik `agy-context-dashboard`); Elivagar AGY tidak pernah meluncurkan/menutup Antigravity sendiri, tidak memodifikasi `app.asar`, memakai shadow DOM + id sendiri, dan menyesuaikan posisi supaya tidak menumpuk panel `agy-context-dashboard`.
+- Kalau Antigravity dijalankan tanpa debug port, widget tidak bisa tampil (hint di tab Account akan menjelaskan); side panel tetap berfungsi penuh.
+
 ### Cara manual (API key)
 
 Kalau lebih suka API key sendiri: buat di <https://elivagar.id/dashboard> → **Kunci API**, lalu di panel **Connect** pilih preset **Élivagar**, tempel key, dan **Save & Apply**. Atau:

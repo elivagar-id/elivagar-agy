@@ -76,9 +76,47 @@ func parseWindowsProcs(b []byte) ([]rawProc, error) {
 	}
 	var procs []rawProc
 	for _, r := range rows {
-		procs = append(procs, rawProc{PID: r.ProcessId, PPID: r.ParentProcessId, Exe: r.ExecutablePath, Args: strings.Fields(r.CommandLine)})
+		args := splitWindowsCommandLine(r.CommandLine)
+		// CommandLine includes the executable as the first token; keep only the
+		// switches so a relaunch can pass the original flags (debug port, profile, …).
+		if len(args) > 0 {
+			args = args[1:]
+		}
+		procs = append(procs, rawProc{PID: r.ProcessId, PPID: r.ParentProcessId, Exe: r.ExecutablePath, Args: args})
 	}
 	return procs, nil
+}
+
+// splitWindowsCommandLine parses a Windows command line the way CommandLineToArgvW
+// does for the common cases (quoted paths, backslashes, whitespace). It is only used
+// to read Antigravity's own switches for a relaunch, never to construct a shell string.
+func splitWindowsCommandLine(line string) []string {
+	var args []string
+	var cur strings.Builder
+	inQuote := false
+	hasToken := false
+	for i := 0; i < len(line); i++ {
+		c := line[i]
+		if c == '"' {
+			inQuote = !inQuote
+			hasToken = true
+			continue
+		}
+		if (c == ' ' || c == '\t') && !inQuote {
+			if hasToken {
+				args = append(args, cur.String())
+				cur.Reset()
+				hasToken = false
+			}
+			continue
+		}
+		cur.WriteByte(c)
+		hasToken = true
+	}
+	if hasToken {
+		args = append(args, cur.String())
+	}
+	return args
 }
 
 // statParentPID extracts the parent pid (4th field) of /proc/<pid>/stat.
