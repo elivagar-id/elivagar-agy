@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"os/exec"
 	"runtime"
 	"strings"
 	"time"
@@ -247,6 +248,10 @@ func (s *Server) completeElivagarConnect(ctx context.Context, token elivagarDevi
 		synced = true
 		_ = status
 	}
+	// Antigravity reads customModelsConfig and the shell environment only at startup, so the
+	// freshly synced models stay invisible until it reloads. Give the HTTP response a moment
+	// to reach the panel, then run the same graceful restart as `restart-antigravity --yes`.
+	restarting := synced && scheduleAntigravityReload()
 	return map[string]any{
 		"provider": map[string]any{
 			"id":     prov.ID,
@@ -257,9 +262,40 @@ func (s *Server) completeElivagarConnect(ctx context.Context, token elivagarDevi
 			"email":        token.User.Email,
 			"display_name": token.User.DisplayName,
 		},
-		"synced":    synced,
-		"syncError": syncError,
+		"synced":     synced,
+		"syncError":  syncError,
+		"restarting": restarting,
 	}, nil
+}
+
+// prettyElivagarModelName keeps the Antigravity label readable when the API returns no
+// display name. Antigravity's picker maps brand icons from readable family names, so raw
+// slugs like `qwen4-35b-a3b-uncensored` would otherwise render iconless.
+func prettyElivagarModelName(id string) string {
+	switch strings.ToLower(strings.TrimSpace(id)) {
+	case "elivagar":
+		return "Elivagar"
+	case "elivagar-flash":
+		return "Elivagar Flash"
+	case "deepseek-v4.1-flash-1017-fast":
+		return "DeepSeek V4.1 Flash 1017 Fast"
+	case "deepseek-v4.1-flash-1017":
+		return "DeepSeek V4.1 Flash 1017"
+	case "deepseek-v4.1-flash-1214-fast":
+		return "DeepSeek V4.1 Flash 1214 Fast"
+	case "deepseek-v4-1-flash-1214-dedicated":
+		return "DeepSeek V4.1 Flash 1214 Dedicated"
+	case "glm-5.3-flash-fast":
+		return "GLM 5.3 Flash Fast"
+	case "glm-5.3-flash":
+		return "GLM 5.3 Flash"
+	case "qwen4-35b-a3b-uncensored":
+		return "Qwen 4 35B A3B Uncensored"
+	case "muse-ember-1-1":
+		return "Muse Ember 1.1"
+	default:
+		return id
+	}
 }
 
 func modelFromDiscovery(m discoveredModel) config.ModelConfig {
@@ -276,7 +312,7 @@ func modelFromDiscovery(m discoveredModel) config.ModelConfig {
 	tools := m.SupportsTools == nil || *m.SupportsTools
 	name := strings.TrimSpace(m.Name)
 	if name == "" {
-		name = m.ID
+		name = prettyElivagarModelName(m.ID)
 	}
 	maxOut := m.MaxTokens
 	if maxOut <= 0 {
@@ -406,6 +442,28 @@ func (s *Server) handleElivagarDisconnect(w http.ResponseWriter, r *http.Request
 		"removed": removed,
 		"message": "Disconnected locally. Revoke the device key in the Élivagar dashboard if you want it invalidated.",
 	})
+}
+
+// scheduleAntigravityReload asks the installed CLI subcommand to quit and reopen Antigravity
+// gracefully so the picker picks up the synced models. Best effort and non-blocking: a machine
+// without Antigravity simply reports "not running".
+func scheduleAntigravityReload() bool {
+	if strings.TrimSpace(os.Getenv("ELIVAGAR_AGY_NO_RESTART")) == "1" {
+		return false
+	}
+	exe, err := os.Executable()
+	if err != nil || strings.TrimSpace(exe) == "" {
+		return false
+	}
+	go func() {
+		time.Sleep(1800 * time.Millisecond)
+		cmd := exec.Command(exe, "restart-antigravity", "--yes")
+		cmd.Stdin = nil
+		cmd.Stdout = nil
+		cmd.Stderr = nil
+		_ = cmd.Start()
+	}()
+	return true
 }
 
 func elivagarRootFromBase(baseURL string) string {

@@ -1724,7 +1724,7 @@
         <ol class="mut" style="margin:8px 0 10px 18px;padding:0;line-height:1.55;">
           <li>Klik tombol di bawah — browser terbuka ke halaman Élivagar.</li>
           <li>Login (kalau belum), lalu klik <strong>Hubungkan perangkat</strong>.</li>
-          <li>Kembali ke sini; panel otomatis Connected dan model langsung tersinkron.</li>
+          <li>Kembali ke sini; panel otomatis Connected, Antigravity dimuat ulang, dan model langsung muncul.</li>
         </ol>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <button type="button" class="btn btn-primary btn-sm" id="btn-elivagar-connect">Connect with Élivagar</button>
@@ -4856,8 +4856,10 @@ async function startElivagarDeviceFlow() {
         if (res.status === 'approved') {
           stopElivagarDeviceFlow();
           const email = res.user?.email || '';
-          elivagarSetConnectStatus(email ? `Terhubung sebagai ${email}. Model sinkron: ${res.provider?.models ?? 0}.` : 'Terhubung.');
-          toast(email ? `Elivagar terhubung: ${email}` : 'Elivagar terhubung', 'ok');
+          const baseMsg = email ? `Terhubung sebagai ${email}. Model sinkron: ${res.provider?.models ?? 0}.` : 'Terhubung.';
+          const restartMsg = res.restarting ? ' Antigravity dimuat ulang otomatis agar model langsung muncul…' : '';
+          elivagarSetConnectStatus(baseMsg + restartMsg);
+          toast((email ? `Elivagar terhubung: ${email}` : 'Elivagar terhubung') + (res.restarting ? ' — memuat ulang Antigravity…' : ''), 'ok');
           await loadAll(false);
           renderElivagarConnectionUI();
           elivagarAccountCache = null;

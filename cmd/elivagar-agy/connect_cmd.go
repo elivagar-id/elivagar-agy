@@ -38,8 +38,9 @@ type connectPollResp struct {
 		Name   string `json:"name"`
 		Models int    `json:"models"`
 	} `json:"provider"`
-	Synced    bool   `json:"synced"`
-	SyncError string `json:"syncError"`
+	Synced     bool   `json:"synced"`
+	SyncError  string `json:"syncError"`
+	Restarting bool   `json:"restarting"`
 }
 
 // cmdConnect logs the connector into an Élivagar account using the browser: the user
@@ -126,6 +127,8 @@ func cmdConnect(args []string) error {
 			if !poll.Synced && poll.SyncError != "" {
 				fmt.Printf("! Model tersimpan, tapi sinkronisasi Antigravity gagal: %s\n", poll.SyncError)
 				fmt.Println("  Jalankan `elivagar-agy fix` lalu buka ulang Antigravity.")
+			} else if poll.Restarting {
+				fmt.Println("Antigravity dimuat ulang otomatis — model langsung muncul setelah jendelanya terbuka lagi.")
 			} else {
 				fmt.Println("Selesai. Buka/tutup ulang Antigravity kalau model belum muncul.")
 			}

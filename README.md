@@ -36,7 +36,7 @@ Paling mudah — login lewat browser:
 2. Di Antigravity buka **Plugins → Elivagar AGY → Open in Side Pane**.
 3. Klik **Connect with Élivagar**. Browser terbuka ke halaman Élivagar.
 4. Login (kalau belum), pastikan kodenya sama dengan yang di panel, lalu klik **Hubungkan perangkat**.
-5. Kembali ke panel — status berubah **Connected** dan model Élivagar otomatis tersinkron. Kalau model belum muncul, tutup dan buka lagi Antigravity.
+5. Kembali ke panel — status berubah **Connected**, model Élivagar otomatis tersinkron, dan Antigravity dimuat ulang sendiri supaya model langsung muncul di pemilih model.
 
 Panduan bergambar/langkah lengkap ada di dashboard: <https://elivagar.id/dashboard/antigravity> (menu **Elivagar AGY**), setelah login. Halaman itu juga menampilkan ringkasan saldo, pemakaian, daftar perangkat, dan tombol cabut akses.
 
