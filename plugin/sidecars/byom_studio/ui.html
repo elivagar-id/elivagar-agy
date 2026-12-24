@@ -1705,6 +1705,7 @@
         <div class="mut" style="margin-bottom:8px;" data-i18n="provider.add_desc">Pick a preset or scan local runtimes, then enter its Base URL and API key.</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <select id="preset-select" aria-label="API provider preset" data-i18n-aria-label="provider.preset_aria" style="flex:1;min-width:170px;">
+            <option value="elivagar" selected>Élivagar (api.elivagar.id/v1)</option>
             <option value="openai">OpenAI (Chat Completions)</option>
             <option value="openai-responses">OpenAI (Responses API / GPT-5+)</option>
             <option value="anthropic">Anthropic Messages API (/v1/messages)</option>
@@ -4775,6 +4776,7 @@ function renderPresetOptions() {
   const selected = select.value;
   select.innerHTML = keys.map((key) => '<option value="' + esc(key) + '">' + esc(state.presets[key].name || key) + '</option>').join('');
   if (keys.includes(selected)) select.value = selected;
+  else if (keys.includes('elivagar')) select.value = 'elivagar';
   state.lastPresetsSig = sig;
 }
 
@@ -6239,6 +6241,21 @@ function bindProviderEvents() {
       syncProvBody(false);
       fetchModelsForProvider(pi, e.currentTarget);
     };
+    // Élivagar quick flow: once the API key is pasted, fetch the live catalogue
+    // automatically instead of pre-filling models before the key exists.
+    const keyField = card.querySelector('.p-key');
+    if (keyField) {
+      keyField.addEventListener('change', () => {
+        syncProvBody(false);
+        const p = getP();
+        if (!p) return;
+        const isElivagar = String(p.baseUrl || '').includes('api.elivagar.id');
+        const hasKey = String(p.apiKey || '').trim().length >= 8;
+        if (isElivagar && hasKey && (p.models || []).length === 0 && !state.discovered[p.id]) {
+          fetchModelsForProvider(pi, card.querySelector('.p-fetch-models'));
+        }
+      });
+    }
     card.querySelector('.p-del').onclick = async () => {
       const p = getP();
       if (!p) return;
@@ -7361,6 +7378,7 @@ function addProviderPreset(kind) {
     kiroName = 'Kiro ' + k;
   }
   const presets = {
+    elivagar: { id: 'elivagar', name: 'Élivagar', api: 'openai-compatible', auth: 'bearer', baseUrl: 'https://api.elivagar.id/v1', model: '' },
     anthropic: { id: 'anthropic-' + n, name: 'Anthropic ' + n, api: 'anthropic-messages', auth: 'apiKey', baseUrl: 'https://api.anthropic.com', model: 'claude-sonnet-4-5' },
     openai: { id: 'openai-' + n, name: 'OpenAI ' + n, api: 'openai-compatible', auth: 'bearer', baseUrl: 'https://api.openai.com/v1', model: 'gpt-4.1' },
     'openai-responses': { id: 'openai-resp-' + n, name: 'OpenAI Responses ' + n, api: 'openai-responses', auth: 'bearer', baseUrl: 'https://api.openai.com/v1', model: 'gpt-5.4' },
@@ -7384,7 +7402,11 @@ function addProviderPreset(kind) {
   let suffix = 2;
   while (usedIds.has(id.toLowerCase())) id = p.id + '-' + suffix++;
   const fallbackReasoning = p.api === 'anthropic-messages' || p.api === 'openai-responses' || p.api === 'kiro' || !!p.reasoning;
-  const defaults = p.defaultModels || (p.model ? [{ id: p.model, name: p.model, inputs: ['text'], reasoning: fallbackReasoning, contextWindow: p.contextWindow || 200000, maxTokens: p.maxTokens || 32768, defaultMaxOut: 16384, supportsTools: true }] : []);
+  // Élivagar: do not prefill models — the panel waits for the API key and then
+  // discovers the live catalogue from /v1/models (so a key sees its own shelf).
+  const defaults = kind === 'elivagar'
+    ? []
+    : (p.defaultModels || (p.model ? [{ id: p.model, name: p.model, inputs: ['text'], reasoning: fallbackReasoning, contextWindow: p.contextWindow || 200000, maxTokens: p.maxTokens || 32768, defaultMaxOut: 16384, supportsTools: true }] : []));
   const aliases = new Set();
   const models = defaults.map((m) => ({
     ...m,
@@ -7410,6 +7432,13 @@ function addProviderPreset(kind) {
   markDirty(true);
   renderProviders();
   rerenderRoutingFormPreservingDrafts();
+  // Bring the new provider into view and put the cursor in its API key field.
+  const added = document.querySelector('#providers-list .prov-card[data-pid="' + (typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(id) : id) + '"]');
+  if (added) {
+    added.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    const keyInput = added.querySelector('.p-key');
+    if (keyInput) setTimeout(() => keyInput.focus(), 50);
+  }
 }
 
 async function refreshKiroStatus() {
@@ -7485,8 +7514,22 @@ function init() {
     btn.textContent = t('common.retrying');
     try { await loadAll(false); } finally { btn.disabled = false; btn.textContent = t('common.retry'); }
   };
-  $('#btn-welcome-connect').onclick = () => { setTab('connect'); $('#connect-api-heading')?.focus(); };
-  $('#btn-connect-models').onclick = () => { setTab('connect'); $('#connect-api-heading')?.focus(); };
+  const focusElivagarConnect = () => {
+    setTab('connect');
+    const select = $('#preset-select');
+    if (select) {
+      if (!Array.from(select.options).some((o) => o.value === 'elivagar')) {
+        const opt = document.createElement('option');
+        opt.value = 'elivagar';
+        opt.textContent = 'Élivagar (api.elivagar.id/v1)';
+        select.insertBefore(opt, select.firstChild);
+      }
+      select.value = 'elivagar';
+    }
+    $('#connect-api-heading')?.focus();
+  };
+  $('#btn-welcome-connect').onclick = focusElivagarConnect;
+  $('#btn-connect-models').onclick = focusElivagarConnect;
   $('#btn-pending-apply').onclick = (e) => applyAntigravitySync(e.currentTarget);
   $('#btn-dismiss-restart').onclick = dismissRestartHint;
 

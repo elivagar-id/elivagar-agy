@@ -32,7 +32,7 @@ Downloads the release for your OS, verifies its SHA-256, installs the background
 
 1. Create an API key in the Élivagar dashboard: <https://elivagar.id/dashboard> → API keys.
 2. Open **Élivagar Connector** inside Antigravity (Plugins), or open `http://127.0.0.1:24180/studio`.
-3. In **Connect**, pick the **Élivagar** preset, paste your API key, choose **Fetch & add models**, pick what you want, then **Save & Apply**.
+3. In **Connect**, the **Élivagar** preset is already selected — paste your API key; the panel then fetches the live catalogue, pick your models and **Save & Apply**.
 4. Quit Antigravity completely and reopen it. Pick a `byom/...` model in the model picker, or in Orchestrator/Executor settings.
 
 Or from the CLI:
