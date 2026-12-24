@@ -100,6 +100,8 @@ func main() {
 		err = cmdFix(args)
 	case "restart-antigravity":
 		err = cmdRestartAntigravity(args)
+	case "ensure-app":
+		err = cmdEnsureApp(args)
 	case "report":
 		err = cmdReport(args)
 	case "mcp":
@@ -148,6 +150,7 @@ Usage:
   elivagar-agy verify [--json]                                      Check that agy actually lists your Elivagar models (and what to do if it does not)
   elivagar-agy fix [--json]                                         Check and repair what is safe to repair: service, sync, plugin, dangling fallback entries, vault permissions
   elivagar-agy restart-antigravity [--yes]                          Quit Antigravity normally and reopen it so it loads your models, then confirm the catalog request arrived
+  elivagar-agy ensure-app [--quiet]                                 At logon, restart Antigravity once if it started before the gateway was ready
   elivagar-agy report [--print]                                     Prepare a redacted problem report you can send (nothing is sent automatically)
   elivagar-agy install [--sync] [--unlock-orchestrator] [--vscode]  Install background service, refresh the Studio plugin & optionally enable Orchestrator mode / VS Code extension routing
   elivagar-agy install-plugin [--source ./plugin]        Install Elivagar AGY plugin (Sidecar UI, MCP, Rules, Skill)

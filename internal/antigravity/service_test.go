@@ -537,7 +537,7 @@ func TestRestartServiceWindowsPrefersPowerShellLauncher(t *testing.T) {
 	}
 	want := [][]string{
 		{"powershell", "-NoProfile", "-NonInteractive", "-Command", windowsStopServeScript(os.Getpid())},
-		{"powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", ps1},
+		{"powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", ps1, "-NoRestart"},
 	}
 	if !reflect.DeepEqual(calls, want) {
 		t.Fatalf("calls = %#v, want %#v", calls, want)

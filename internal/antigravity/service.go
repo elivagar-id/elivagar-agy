@@ -228,7 +228,7 @@ func restartWindowsStartup() (bool, error) {
 	// drops the elivagar-agy tools from the open IDE.
 	_, _ = runServiceCmd("powershell", "-NoProfile", "-NonInteractive", "-Command", windowsStopServeScript(os.Getpid()))
 	if havePS1 {
-		if err := startServiceCmd("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", ps1Path); err != nil {
+		if err := startServiceCmd("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", ps1Path, "-NoRestart"); err != nil {
 			return false, fmt.Errorf("relaunch Windows Startup launcher %s: %w", ps1Path, err)
 		}
 		return true, nil
@@ -692,7 +692,7 @@ func installWindowsStartup(absBin string) (string, error) {
 	_, _ = runServiceCmd("powershell", "-NoProfile", "-NonInteractive", "-Command", windowsStopServeScript(os.Getpid()))
 	time.Sleep(600 * time.Millisecond)
 	// Start background gateway immediately so Windows users don't need to log out/in first.
-	if err := exec.Command("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", ps1Path).Start(); err != nil {
+	if err := exec.Command("powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", ps1Path, "-NoRestart").Start(); err != nil {
 		if err := exec.Command(absBin, "serve").Start(); err != nil {
 			return "", fmt.Errorf("start elivagar-agy gateway: %w", err)
 		}
@@ -732,15 +732,17 @@ func registerWindowsStartupRun(ps1Path string) error {
 // depending on WScript at logon.
 func buildWindowsStartupPS1(exe string) string {
 	quoted := "'" + strings.ReplaceAll(exe, "'", "''") + "'"
-	return fmt.Sprintf(`$ErrorActionPreference = 'SilentlyContinue'
+	return fmt.Sprintf(`param([switch]$NoRestart)
+$ErrorActionPreference = 'SilentlyContinue'
 $exe = %s
 $serve = { Get-CimInstance Win32_Process -Filter "Name='elivagar-agy.exe'" | Where-Object { $_.CommandLine -match '\sserve(\s|$)' } }
 if (& $serve) { exit 0 }
 Start-Process -FilePath $exe -ArgumentList 'serve' -WindowStyle Hidden
-Start-Sleep -Milliseconds 1500
+Start-Sleep -Milliseconds 800
 if (-not (& $serve)) {
   Start-Process -FilePath $exe -ArgumentList 'serve' -WindowStyle Hidden
 }
+if (-not $NoRestart) { & $exe ensure-app --quiet }
 exit 0
 `, quoted)
 }
