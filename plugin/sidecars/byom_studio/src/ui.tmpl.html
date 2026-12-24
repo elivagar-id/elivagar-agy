@@ -1714,6 +1714,11 @@
             <span>Tampilkan widget ringkas di bawah kotak chat <span class="mut">(eksperimental)</span></span>
           </label>
           <div class="mut" id="inline-widget-hint" style="margin-top:4px;"></div>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;margin-top:10px;">
+            <input type="checkbox" id="chk-picker-icons" style="margin:0;" checked>
+            <span>Tampilkan ikon brand model di picker Antigravity</span>
+          </label>
+          <div class="mut" id="picker-icons-hint" style="margin-top:4px;">Ikon DeepSeek, Qwen, GLM, Elivagar, dan Muse ditanam lokal (tanpa request eksternal); model lain tetap memakai ikon bawaan.</div>
         </div>
       </div>
       <div id="elivagar-live-body"></div>
@@ -3146,6 +3151,27 @@ async function toggleElivagarInline(enabled) {
   }
 }
 
+
+async function loadElivagarIconSetting() {
+  try {
+    const info = await api('/api/elivagar/icons', 'GET');
+    const chk = $('#chk-picker-icons');
+    if (chk) chk.checked = info.enabled !== false;
+  } catch (_) { /* keep default checked */ }
+}
+async function toggleElivagarIconSetting(enabled) {
+  try {
+    const info = await api('/api/elivagar/icons', 'POST', { enabled: !!enabled });
+    const chk = $('#chk-picker-icons');
+    if (chk) chk.checked = info.enabled !== false;
+    toast(enabled ? 'Ikon brand di picker diaktifkan — buka ulang Antigravity untuk memuat katalog baru' : 'Ikon brand di picker dimatikan', 'ok');
+  } catch (err) {
+    const chk = $('#chk-picker-icons');
+    if (chk) chk.checked = !enabled;
+    toast(err.message || 'Gagal menyimpan pengaturan ikon', 'err');
+  }
+}
+
 function renderElivagarAccount() {
   const body = $('#elivagar-account-body');
   if (!body) return;
@@ -3263,6 +3289,7 @@ function setTab(tab, subview) {
     loadElivagarAccount(false);
     loadElivagarLive();
     loadElivagarInlineSetting();
+    loadElivagarIconSetting();
     startElivagarLivePolling();
   } else {
     stopElivagarLivePolling();
@@ -6073,6 +6100,8 @@ function init() {
   $('#btn-account-connect').onclick = () => { setTab('connect'); startElivagarDeviceFlow(); };
   const inlineChk = $('#chk-inline-widget');
   if (inlineChk) inlineChk.onchange = (e) => toggleElivagarInline(e.target.checked);
+  const pickerIconsChk = $('#chk-picker-icons');
+  if (pickerIconsChk) pickerIconsChk.onchange = (e) => toggleElivagarIconSetting(e.target.checked);
   $('#btn-pending-apply').onclick = (e) => applyAntigravitySync(e.currentTarget);
   $('#btn-dismiss-restart').onclick = dismissRestartHint;
 

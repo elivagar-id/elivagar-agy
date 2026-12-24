@@ -54,6 +54,7 @@ Panel **Account** menampilkan saldo, pemakaian 30 hari, paket aktif, dan perangk
 - Ada toggle **“Tampilkan widget ringkas di bawah kotak chat (eksperimental)”** di tab Account. Widget ini hanya menampilkan data akun/API key Élivagar (saldo, cache hit, token, model terakhir) dan **off by default**.
 - Widget inline di-attach ke renderer Antigravity lewat debug port yang **sudah berjalan** (mis. launcher debug milik `agy-context-dashboard`); Elivagar AGY tidak pernah meluncurkan/menutup Antigravity sendiri, tidak memodifikasi `app.asar`, memakai shadow DOM + id sendiri, dan diletakkan di bawah kotak chat dan menghindari tumpang tindih dengan panel `agy-context-dashboard`.
 - Kalau Antigravity dijalankan tanpa debug port, widget tidak bisa tampil (hint di tab Account akan menjelaskan); side panel tetap berfungsi penuh.
+- **Ikon model**: katalog Antigravity membawa `iconDetails.uri` (SVG lokal) untuk DeepSeek, Qwen, GLM, Elivagar, Elivagar Flash, dan Muse — tanpa request eksternal. Bisa dimatikan lewat toggle **“Tampilkan ikon brand model di picker Antigravity”** di tab Account (default aktif).
 
 ### Cara manual (API key)
 

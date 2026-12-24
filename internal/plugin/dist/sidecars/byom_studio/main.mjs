@@ -56,6 +56,8 @@ app.api('/api/elivagar/device/poll', (data) => proxyGateway('/api/v1/elivagar/de
 app.api('/api/elivagar/account', () => proxyGateway('/api/v1/elivagar/account'), 'GET');
 app.api('/api/elivagar/live', () => proxyGateway('/api/v1/elivagar/live', {}, 12000), 'GET');
 app.api('/api/elivagar/inline', () => proxyGateway('/api/v1/elivagar/inline'), 'GET');
+app.api('/api/elivagar/icons', () => proxyGateway('/api/v1/elivagar/icons'), 'GET');
+app.api('/api/elivagar/icons', (data) => proxyGateway('/api/v1/elivagar/icons', { method: 'POST', body: JSON.stringify(data || {}) }), 'POST');
 app.api('/api/elivagar/inline', (data) => proxyGateway('/api/v1/elivagar/inline', { method: 'POST', body: JSON.stringify(data || {}) }), 'POST');
 app.api('/api/elivagar/disconnect', () => proxyGateway('/api/v1/elivagar/disconnect', { method: 'POST', body: '{}' }), 'POST');
 app.api('/api/config/export', () => proxyGateway('/api/v1/config/export?format=json'), 'GET');

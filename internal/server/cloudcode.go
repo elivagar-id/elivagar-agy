@@ -1327,8 +1327,10 @@ func buildCatalogModelEntry(slot string, modelURL string, p config.ProviderConfi
 			"remainingFraction": 1.0,
 		},
 	}
-	if icon := modelIconDetails(p, m); icon != nil {
-		entry["iconDetails"] = icon
+	if !cfg.Antigravity.DisableModelIcons {
+		if icon := modelIconDetails(p, m); icon != nil {
+			entry["iconDetails"] = icon
+		}
 	}
 	if m.Reasoning {
 		entry["thinkingLevel"] = thinkingLevel

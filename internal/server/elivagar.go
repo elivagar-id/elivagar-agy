@@ -645,6 +645,31 @@ func liveAccountPayload(balance *int64, email, errText string) map[string]any {
 	return payload
 }
 
+// handleElivagarIcons reads or toggles the embedded brand icons in the Antigravity
+// model picker (iconDetails.uri on catalog entries). Enabled by default.
+func (s *Server) handleElivagarIcons(w http.ResponseWriter, r *http.Request) {
+	if r.Method == http.MethodPost {
+		var body struct {
+			Enabled bool `json:"enabled"`
+		}
+		if err := json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&body); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "error": "invalid body"})
+			return
+		}
+		cfg := s.store.Get()
+		cfg.Antigravity.DisableModelIcons = !body.Enabled
+		if err := s.store.Save(cfg); err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]any{"ok": false, "error": err.Error()})
+			return
+		}
+	}
+	cfg := s.store.Get()
+	writeJSON(w, http.StatusOK, map[string]any{
+		"ok":      true,
+		"enabled": !cfg.Antigravity.DisableModelIcons,
+	})
+}
+
 // handleElivagarInline reads or writes the opt-in inline widget preference. The widget
 // itself is injected by the sidecar via the renderer debugging port; this endpoint only
 // stores {enabled: bool}.

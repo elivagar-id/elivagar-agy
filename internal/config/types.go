@@ -208,6 +208,9 @@ type AntigravityConfig struct {
 	ExtraOrchestrators []string `json:"extraOrchestrators,omitempty"`
 	SyncedModels       []string `json:"syncedModels,omitempty"`
 	EnableContextTrim  bool     `json:"enableContextTrim,omitempty"`
+	// DisableModelIcons turns off the embedded brand icons injected into the
+	// Antigravity model catalog (iconDetails.uri). Off = icons shown.
+	DisableModelIcons bool `json:"disableModelIcons,omitempty"`
 }
 
 const (
