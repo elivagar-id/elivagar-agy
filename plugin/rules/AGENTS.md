@@ -7,3 +7,7 @@ When automating provider setup, updates, or diagnostics via CLI, prefer non-inte
 When a bug persists, follow the `elivagar-agy` skill's bug-report playbook (full version: `LLM_GUIDE.md` at the repo root): strictly opt-in, filter out external causes, check for updates, investigate install origin, redact all secrets/personal data, and get explicit user approval on the full draft before filing a `gh` issue or the email fallback.
 
 Do not claim to be a specific model or persona unless explicitly verified from the active session settings.
+
+## Subagent model selection (Élivagar)
+
+Antigravity defaults the built-in `browser` subagent to native Gemini Flash, which bypasses the Élivagar gateway and uses Google quota. When the active chat model is an Élivagar model, do not spawn the browser subagent on native `flash`. Call `invoke_subagent` for the browser subagent with `Model: "inherit"` (or the active Élivagar model name) so the child runs on Élivagar and the gateway's Subagent modes routing still applies. The same applies to other subagents unless the user explicitly asks for a native Gemini model.
