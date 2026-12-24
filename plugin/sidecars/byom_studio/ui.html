@@ -4378,6 +4378,7 @@ async function loadAll(preserveDraft = false) {
     }
     renderAll(preserveDraft || hasDraft || !writeStillCurrent);
     renderElivagarConnectionUI();
+    if (state.tab === 'account') loadElivagarAccount(false);
     refreshKiroStatus();
   } catch (err) {
     if (startedLoadSeq <= state.lastLoadSettledSeq) return;
@@ -4904,7 +4905,10 @@ async function loadElivagarAccount(force = false) {
     renderElivagarAccount();
   } catch (err) {
     if (body) {
-      body.innerHTML = `<div class="card"><div class="mut" style="color:var(--by-error,#c0392b);">Gagal memuat akun: ${esc(err.message || 'unknown error')}</div><div class="mut" style="margin-top:6px;">Coba refresh, atau reconnect lewat tab Connect.</div></div>`;
+      const friendly = (err.status === 401 || err.status === 403 || /unauthori[sz]ed/i.test(err.message || ''))
+        ? 'API key ini tidak punya izin membaca akun. Pakai <strong>Connect with Élivagar</strong> di tab Connect supaya dapat akses baca akun, lalu kembali ke tab Account.'
+        : `Gagal memuat akun: ${esc(err.message || 'unknown error')}`;
+      body.innerHTML = `<div class="card"><div class="mut" style="color:var(--by-error,#c0392b);">${friendly}</div><div class="mut" style="margin-top:6px;">Coba refresh, atau reconnect lewat tab Connect.</div></div>`;
     }
   }
 }
