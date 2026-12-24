@@ -1122,6 +1122,13 @@ func parseDiscoveredModel(raw any, kind string, isGoogleAI bool) (discoveredMode
 	if id == "" {
 		return discoveredModel{}, false
 	}
+	// A package-only model (a dedicated pass) cannot be called with an ordinary API
+	// key; offering it in the picker would only produce 403 package_required.
+	if packageOnly, ok := object["package_only"]; ok && packageOnly != nil {
+		if slug, isString := packageOnly.(string); isString && strings.TrimSpace(slug) != "" {
+			return discoveredModel{}, false
+		}
+	}
 	category := strings.ToLower(id + " " + discoveryString(object, "type", "task", "pipeline_tag", "sub_type"))
 	if isNonChatDiscoveryCategory(category) {
 		return discoveredModel{}, false
