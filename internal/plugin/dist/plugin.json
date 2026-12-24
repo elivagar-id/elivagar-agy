@@ -1,6 +1,6 @@
 {
   "name": "elivagar-agy",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Élivagar Connector for Antigravity — sidecar panel, local gateway and read-only MCP tools that connect Google Antigravity to Élivagar models.",
   "logo": "assets/logo.png",
   "mcpConfig": "./mcp_config.json"

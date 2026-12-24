@@ -1,9 +1,9 @@
 {
   "name": "elivagar-agy",
-  "version": "0.1.0",
-  "description": "Installer for \u00c9livagar Connector for Antigravity \u2014 connect \u00c9livagar models to Google Antigravity: npx elivagar-agy install",
+  "version": "0.1.1",
+  "description": "Installer for Élivagar Connector for Antigravity — connect Élivagar models to Google Antigravity: npx elivagar-agy install",
   "license": "MIT",
-  "author": "\u00c9livagar",
+  "author": "Élivagar",
   "homepage": "https://github.com/elivagar-id/elivagar-agy#readme",
   "repository": {
     "type": "git",
