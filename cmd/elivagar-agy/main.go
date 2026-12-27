@@ -130,7 +130,7 @@ func printUsage() {
 	fmt.Printf(`elivagar-agy v%s — Local model gateway & panel for Google Antigravity
 
 Usage:
-  elivagar-agy serve [--port 24180] [--config path]      Start loopback gateway (UI: Elivagar AGY plugin)
+  elivagar-agy serve [--port 24180] [--config path] [--supervise]  Start loopback gateway (UI: Elivagar AGY plugin)
   elivagar-agy connect [--no-browser]                     Log in with an Élivagar account in the browser (no API key copy)
   elivagar-agy add-provider [flags] [--account-id id]    Add or update a provider & model (great for scripts/agents)
   elivagar-agy presets [--json]                          List provider preset keys
@@ -164,7 +164,12 @@ func cmdServe(args []string) error {
 	fs := flag.NewFlagSet("serve", flag.ExitOnError)
 	cfgPath := fs.String("config", "", "Path to config.json vault")
 	portFlag := fs.Int("port", 0, "Override listen port on 127.0.0.1")
+	supervise := fs.Bool("supervise", false, "Run crash-recovery supervisor loop for the gateway")
 	_ = fs.Parse(args)
+
+	if *supervise {
+		return cmdServeSupervise(*cfgPath, *portFlag)
+	}
 
 	store, err := config.NewStore(*cfgPath)
 	if err != nil {
@@ -189,7 +194,7 @@ func cmdServe(args []string) error {
 	srv := server.New(store, tel)
 
 	addr := srv.ListenAddr()
-	tlsCfg, _, tlsErr := server.LoadDualTLSConfig(filepath.Dir(store.Path()))
+	tlsCfg, certPaths, tlsErr := server.LoadDualTLSConfig(filepath.Dir(store.Path()))
 	if tlsErr != nil {
 		fmt.Fprintf(os.Stderr, "! Warning: local TLS setup skipped (%v); HTTP-only mode\n", tlsErr)
 	}
@@ -203,7 +208,7 @@ func cmdServe(args []string) error {
 	// Windows: Antigravity has no shell hook to check the gateway at launch,
 	// so the gateway itself puts its URL in the user environment while it
 	// runs and takes it out on a clean stop.
-	releaseUserEnv, envErr := antigravity.ClaimWindowsUserEnv(cfg)
+	releaseUserEnv, envErr := antigravity.ClaimWindowsUserEnvWithBundle(cfg, certPaths.BundlePath)
 	if envErr != nil {
 		fmt.Fprintf(os.Stderr, "! Warning: could not update the Windows user environment: %v\n", envErr)
 	}
@@ -211,6 +216,12 @@ func cmdServe(args []string) error {
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+
+	stopShutdownEvent, evErr := antigravity.ListenShutdownEvent(stop)
+	if evErr != nil {
+		fmt.Fprintf(os.Stderr, "! Warning: could not create Windows shutdown event: %v\n", evErr)
+	}
+	defer stopShutdownEvent()
 
 	srv.SetShutdownFunc(stop)
 
@@ -1183,6 +1194,16 @@ func cmdInstall(args []string) error {
 		return err
 	}
 	fmt.Println("✓", msg)
+
+	if runtime.GOOS == "windows" {
+		if exe, eerr := os.Executable(); eerr == nil {
+			if added, perr := antigravity.EnsureWindowsUserPath(filepath.Dir(exe)); perr != nil {
+				fmt.Fprintf(os.Stderr, "! Warning: could not update Windows user PATH: %v\n", perr)
+			} else if added {
+				fmt.Printf("✓ Added %s to Windows user PATH\n", filepath.Dir(exe))
+			}
+		}
+	}
 
 	// Refresh the plugin BEFORE the final sync: a plugin refresh can leave
 	// Antigravity's customModelsConfig empty, and syncing first left the model

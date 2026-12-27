@@ -20,10 +20,20 @@ npx -y elivagar-agy@latest install
 curl -fsSL https://raw.githubusercontent.com/elivagar-id/elivagar-agy/main/get.sh | bash
 ```
 
-**Windows:**
+**Windows** (recommended with Node.js 18+ — use `npx.cmd` so PowerShell does not block `npx.ps1` under `ExecutionPolicy`; works in both PowerShell and Command Prompt):
 
 ```powershell
-irm https://raw.githubusercontent.com/elivagar-id/elivagar-agy/main/get.ps1 | iex
+npx.cmd -y elivagar-agy@latest install
+```
+
+Fallback if Node.js is unavailable (zero `.ps1`; Windows 11 Smart App Control may still block unsigned `elivagar-agy.exe` until releases are Authenticode-signed):
+
+```cmd
+curl.exe -fsSL https://raw.githubusercontent.com/elivagar-id/elivagar-agy/main/get.cmd -o "%TEMP%\elivagar-agy-get.cmd" && "%TEMP%\elivagar-agy-get.cmd"
+```
+
+```powershell
+curl.exe -fsSL https://raw.githubusercontent.com/elivagar-id/elivagar-agy/main/get.cmd -o "$env:TEMP\elivagar-agy-get.cmd"; if ($?) { & "$env:TEMP\elivagar-agy-get.cmd" }
 ```
 
 Downloads the release for your OS, verifies its SHA-256, installs the background service and the Antigravity plugin, and syncs the integration. Run it again to update; your configuration is kept.
@@ -89,7 +99,7 @@ Service locations:
 |---|---|
 | Linux | `systemd --user` unit `elivagar-agy.service` |
 | macOS | LaunchAgent `id.elivagar.agy` |
-| Windows | Startup entry `elivagar-agy.vbs`, user env vars |
+| Windows | Autostart `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (`elivagar-agy serve --supervise`), user env vars, log `%APPDATA%\elivagar-agy\logs\gateway.log` |
 
 Config vault: `~/.config/elivagar-agy/config.json` on Linux (`~/Library/Application Support/elivagar-agy/config.json` on macOS, `%AppData%\elivagar-agy\config.json` on Windows). Set `ELIVAGAR_AGY_CONFIG_DIR` to move it.
 

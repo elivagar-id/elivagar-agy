@@ -14,7 +14,8 @@ const { env } = process;
 const HELP = `elivagar-agy installer (npm)
 
   npx -y elivagar-agy@latest install [--binary-only]   Download, verify and install elivagar-agy, then set up the service,
-                                                    Antigravity integration and the Élivagar Connector plugin
+                                                    Antigravity integration and the BYOM Studio plugin
+                                                    (on Windows PowerShell, use npx.cmd instead of npx)
   elivagar-agy <command> ...                           Any other command runs the installed elivagar-agy binary
 
   --binary-only   Only download and verify the binary; skip the service, integration and plugin setup
@@ -38,7 +39,7 @@ function printNextSteps(log, pathResult, binDir) {
     log(`  PATH: left alone (${pathResult.detail}). Add ${binDir} to PATH to run \`elivagar-agy\` from a terminal.`);
   }
   log('Next:');
-  log('  - No provider yet? `elivagar-agy presets` lists ready-made ones, `elivagar-agy add-provider --help` shows how to add yours (or use Élivagar Connector inside Antigravity).');
+  log('  - No provider yet? `elivagar-agy presets` lists ready-made ones, `elivagar-agy add-provider --help` shows how to add yours (or use BYOM Studio inside Antigravity).');
   log('  - Plain `agy` in a terminal needs the gateway environment: start it with `elivagar-agy agy`.');
   log('  - Check anytime that your models show up: `elivagar-agy verify`. Something wrong: `elivagar-agy fix`, then `elivagar-agy report`.');
   log('  - Antigravity was reopened for you if it was running; if you passed --no-restart, quit it completely and reopen it.');

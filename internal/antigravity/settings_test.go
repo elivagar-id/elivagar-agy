@@ -124,9 +124,9 @@ func TestCrossPlatformServiceTemplates(t *testing.T) {
 	if q := quoteSystemdArg(`/opt/My "Apps"/elivagar-agy`); q != `"/opt/My \"Apps\"/elivagar-agy"` {
 		t.Fatalf("unexpected quoteSystemdArg: %s", q)
 	}
-	vbs := buildWindowsStartupVBS(`C:\Program Files\elivagar-agy\elivagar-agy.exe`)
-	if !strings.Contains(vbs, "\r\n") || !strings.Contains(vbs, `C:\Program Files\elivagar-agy\elivagar-agy.exe`) {
-		t.Fatalf("unexpected Windows VBS: %q", vbs)
+	winCmd, winArgs, err := buildWindowsRunCommand(`C:\Program Files\elivagar-agy\elivagar-agy.exe`)
+	if err != nil || !strings.Contains(winCmd, `C:\Program Files\elivagar-agy\elivagar-agy.exe`) || !strings.Contains(winCmd, `serve --supervise`) || len(winArgs) < 2 {
+		t.Fatalf("unexpected Windows Run command: %q %v (err=%v)", winCmd, winArgs, err)
 	}
 }
 
@@ -289,7 +289,7 @@ func TestApplySyncCleansUpWhenNoEnabledModels(t *testing.T) {
 	}
 
 	// Disabling all models/providers and re-syncing must strip Gemini proxy env overrides
-	// so native Antigravity models are not routed into a disabled Elivagar gateway.
+	// so native Antigravity models are not routed into a disabled BYOM gateway.
 	cfg.Providers[0].Models[0].Enabled = false
 	stOff, err := ApplySync(cfg)
 	if err != nil {
@@ -307,10 +307,10 @@ func TestApplySyncCleansUpWhenNoEnabledModels(t *testing.T) {
 		t.Fatalf("unmarshal IDE settings: %v", err)
 	}
 	if _, hasURL := ideDoc[ideCloudCodeURLKey]; hasURL {
-		t.Fatalf("expected %s removed when no Elivagar models are enabled", ideCloudCodeURLKey)
+		t.Fatalf("expected %s removed when no BYOM models are enabled", ideCloudCodeURLKey)
 	}
 	if _, hasEnv := ideDoc[ideLSEnvKey]; hasEnv {
-		t.Fatalf("expected %s removed when no Elivagar models are enabled, got %+v", ideLSEnvKey, ideDoc[ideLSEnvKey])
+		t.Fatalf("expected %s removed when no BYOM models are enabled, got %+v", ideLSEnvKey, ideDoc[ideLSEnvKey])
 	}
 	// Linux/macOS drop the shell hook. On Windows the launcher and the user
 	// environment stay, so an Antigravity running now still asks the gateway

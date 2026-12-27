@@ -2527,8 +2527,8 @@ async function loadAll(preserveDraft = false) {
 
 /* ---------- Update Notification ---------- */
 const UPDATE_DISMISS_KEY = 'elivagar-agy-sidecar-dismissed-update';
-const UPDATE_CMD_UNIX = 'curl -fsSL https://raw.githubusercontent.com/minhdevtry/elivagar-agy/main/get.sh | bash';
-const UPDATE_CMD_WIN = 'irm https://raw.githubusercontent.com/minhdevtry/elivagar-agy/main/get.ps1 | iex';
+const UPDATE_CMD_UNIX = 'curl -fsSL https://raw.githubusercontent.com/elivagar-id/elivagar-agy/main/get.sh | bash';
+const UPDATE_CMD_WIN = 'npx.cmd -y elivagar-agy@latest install';
 
 function updateInfo() {
   const info = state.overview && state.overview.update;
@@ -2661,7 +2661,7 @@ async function applyUpdate() {
   if (state.updateApplying) return;
   const info = updateInfo();
   const st = state.updateStatus;
-  const target = st?.officialRepo || 'minhdevtry/elivagar-agy';
+  const target = st?.officialRepo || 'elivagar-id/elivagar-agy';
   const cur = String(st?.currentVersion || state.overview?.version || info?.currentVersion || '').replace(/^v/i, '');
   const force = !!$('#update-force')?.checked;
   let msg;

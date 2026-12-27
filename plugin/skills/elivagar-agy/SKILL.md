@@ -47,7 +47,8 @@ When shell access is available, all common setup and diagnostics tasks run clean
   - **CLI (all OSes, SHA-256 verified + plugin refresh + service restart):** `elivagar-agy update --yes --json` (or `elivagar-agy update` interactively; `--force` reinstalls)
   - **Fresh install / fallback one-liners:**
     - macOS / Linux: `curl -fsSL https://raw.githubusercontent.com/elivagar-id/elivagar-agy/main/get.sh | bash`
-    - Windows: `irm https://raw.githubusercontent.com/elivagar-id/elivagar-agy/main/get.ps1 | iex` (lock-safe `.old` staging for running `elivagar-agy.exe`)
+    - Windows (recommended, avoids PowerShell `npx.ps1` ExecutionPolicy blocks; pass `--no-restart` when an AI agent must not reload Antigravity): `npx.cmd -y elivagar-agy@latest install`
+    - Windows (fallback without Node.js, zero `.ps1`): `curl.exe -fsSL https://raw.githubusercontent.com/elivagar-id/elivagar-agy/main/get.cmd -o "%TEMP%\elivagar-agy-get.cmd" && "%TEMP%\elivagar-agy-get.cmd"` (lock-safe `.old` staging for running `elivagar-agy.exe`)
 - `elivagar-agy update --check --json` (or `elivagar-agy check-update --json`) runs an on-demand check; `update.mode: "off"` in config/Studio or `ELIVAGAR_AGY_NO_UPDATE_CHECK=1` turns automatic checks off.
 - **Repository boundary:** HTTP updates (`POST /api/v1/update/apply` / Studio) always use the build-time official repository (`elivagar-id/elivagar-agy` by default, or `UPDATE_REPO` at build time) and reject repo overrides; only CLI `elivagar-agy update --repo owner/repo` allows an explicit override and emits a security warning. Note that `elivagar-agy` never patches Antigravity app files (`Antigravity.app`, `app.asar`, `language_server`), and release builds (`BUILD_ORIGIN=release`) automatically refresh an already-installed Studio plugin on `serve` startup when versions differ.
 

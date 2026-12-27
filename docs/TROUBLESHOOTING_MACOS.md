@@ -84,9 +84,9 @@ agy-byom doctor            # human-readable [LaunchAgent] section
 **Diagnostics (read-only, deeper drill-down).**
 
 ```bash
-launchctl print gui/$(id -u)/io.agy.byom   # state, pid, last exit code, runs
-launchctl list io.agy.byom                 # PID + LastExitStatus summary
-plutil -lint ~/Library/LaunchAgents/io.agy.byom.plist
+launchctl print gui/$(id -u)/id.elivagar.agy   # state, pid, last exit code, runs
+launchctl list id.elivagar.agy                 # PID + LastExitStatus summary
+plutil -lint ~/Library/LaunchAgents/id.elivagar.agy.plist
 ```
 
 Healthy output shows `state = running`, `last exit code = 0`, and `properties = keepalive | runatload`. Notes:
@@ -127,7 +127,7 @@ Both regenerate `env.sh` from the current binary (when at least one BYOM model i
 ```bash
 ls -l ~/Library/Logs/agy-byom.log
 tail -20 ~/Library/Logs/agy-byom.log
-launchctl list io.agy.byom    # nonzero LastExitStatus between respawns = crash-loop
+launchctl list id.elivagar.agy    # nonzero LastExitStatus between respawns = crash-loop
 agy-byom doctor --json | jq '.launchd'   # runs / pid / lastExitCode / logSizeBytes
 ```
 
@@ -186,25 +186,25 @@ or honor the `JETSKI_MCP_ENV_RESTORE_PREFIX` / `JETSKI_MCP_ENV_RESTORE_VARS` hin
 
 ## 8. `uninstall` reported removal but the gateway is still running
 
-**Symptom.** After `agy-byom uninstall`, `launchctl list io.agy.byom` still shows the job, or the uninstall command failed with an error naming the plist path.
+**Symptom.** After `agy-byom uninstall`, `launchctl list id.elivagar.agy` still shows the job, or the uninstall command failed with an error naming the plist path.
 
-**Cause.** `agy-byom uninstall` (on macOS) runs `launchctl bootout` and `launchctl unload`, then **verifies** that the job is really gone with `launchctl print`. If the job is still loaded — or the launchd domain is unreachable (for example, no GUI session), so the state cannot be verified — the uninstall **keeps the plist**, returns an error that names the plist path and the manual `launchctl bootout gui/<uid>/io.agy.byom` command, and does not claim success. The plist is removed only after the unload is confirmed.
+**Cause.** `agy-byom uninstall` (on macOS) runs `launchctl bootout` and `launchctl unload`, then **verifies** that the job is really gone with `launchctl print`. If the job is still loaded — or the launchd domain is unreachable (for example, no GUI session), so the state cannot be verified — the uninstall **keeps the plist**, returns an error that names the plist path and the manual `launchctl bootout gui/<uid>/id.elivagar.agy` command, and does not claim success. The plist is removed only after the unload is confirmed.
 
 **Diagnostics (read-only).**
 
 ```bash
-launchctl list io.agy.byom
-launchctl print gui/$(id -u)/io.agy.byom
-ls -l ~/Library/LaunchAgents/io.agy.byom.plist
+launchctl list id.elivagar.agy
+launchctl print gui/$(id -u)/id.elivagar.agy
+ls -l ~/Library/LaunchAgents/id.elivagar.agy.plist
 ```
 
 **Workaround.** Boot the job out **by label** (works even when the plist is gone):
 
 ```bash
-launchctl bootout gui/$(id -u)/io.agy.byom
+launchctl bootout gui/$(id -u)/id.elivagar.agy
 ```
 
-Then re-check `launchctl list io.agy.byom` — "Could not find service" is the expected clean state. Settings/RC cleanup is separate: uninstall strips only the agy-byom marker blocks and owned JSON entries; the one-time `.agy-byom.bak` backups remain beside each modified file if you want to inspect the pre-install state.
+Then re-check `launchctl list id.elivagar.agy` — "Could not find service" is the expected clean state. Settings/RC cleanup is separate: uninstall strips only the agy-byom marker blocks and owned JSON entries; the one-time `.agy-byom.bak` backups remain beside each modified file if you want to inspect the pre-install state.
 
 ## Update notifications
 
@@ -217,8 +217,8 @@ macOS uses the same `get.sh` update path as Linux — there is no separate macOS
 ```bash
 agy-byom doctor --json                                  # gateway/sync/providers + launchd + trust store
 agy-byom doctor                                         # same, human-readable [LaunchAgent] / [Trust Store]
-launchctl print gui/$(id -u)/io.agy.byom | head -30       # service state
-plutil -lint ~/Library/LaunchAgents/io.agy.byom.plist     # plist sanity
+launchctl print gui/$(id -u)/id.elivagar.agy | head -30       # service state
+plutil -lint ~/Library/LaunchAgents/id.elivagar.agy.plist     # plist sanity
 tail -5 ~/Library/Logs/agy-byom.log                       # recent gateway output
 grep -c VSCODE "$HOME/Library/Application Support/agy-byom/env.sh"  # hook freshness
 curl -fsS http://127.0.0.1:24180/healthz                  # liveness

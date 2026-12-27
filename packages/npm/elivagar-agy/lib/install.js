@@ -23,8 +23,9 @@ async function download(fetchFn, url, dest) {
 }
 
 // Moves tmp onto dest. A running elivagar-agy.exe cannot be overwritten on
-// Windows, so the old file is renamed aside first (and the process stopped
-// only if that fails), like get.ps1 does.
+// Windows, so the old file is renamed aside first (and the fallback kill hook
+// is invoked only if renaming fails), like get.cmd does. This avoids touching
+// running `elivagar-agy mcp` processes during normal updates.
 function swapIn(tmp, dest, platform, kill) {
   if (!fs.existsSync(dest) || platform !== 'win32') {
     fs.renameSync(tmp, dest); // POSIX: atomic replace, safe while the old binary runs
@@ -61,6 +62,9 @@ function removeOldBinaries(binDir, rm = fs.rmSync) {
   }
 }
 
+// Last-resort fallback called by swapIn only if renaming elivagar-agy.exe fails.
+// Avoids killing `elivagar-agy mcp` during normal updates because Windows allows
+// renaming a running executable aside.
 function killRunning() {
   spawnSync('taskkill', ['/IM', 'elivagar-agy.exe', '/F'], { stdio: 'ignore' });
 }
@@ -106,14 +110,14 @@ async function installBinary(opts) {
   return dest;
 }
 
-// The same follow-up steps as get.sh / get.ps1.
+// The same follow-up steps as get.sh / get.cmd.
 // restart: quit Antigravity normally and reopen it so it loads the new config
 // (it only reads the shell hook at start). Skipped with --no-restart; the
 // binary itself does nothing when Antigravity is not running.
 function runSetup(bin, run, log, { restart = true } = {}) {
   const steps = [
     ['==> Installing background service & Antigravity integration...', ['install', '--sync'], true],
-    ['==> Installing Élivagar Connector plugin...', ['install-plugin'], true],
+    ['==> Installing Elivagar AGY plugin...', ['install-plugin'], true],
     ['==> Checking and repairing...', ['fix'], false], // older pinned binaries have no `fix`; that is fine
     ['==> Running diagnostics...', ['doctor'], false],
   ];

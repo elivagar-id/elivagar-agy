@@ -76,47 +76,69 @@ func parseWindowsProcs(b []byte) ([]rawProc, error) {
 	}
 	var procs []rawProc
 	for _, r := range rows {
-		args := splitWindowsCommandLine(r.CommandLine)
-		// CommandLine includes the executable as the first token; keep only the
-		// switches so a relaunch can pass the original flags (debug port, profile, …).
-		if len(args) > 0 {
-			args = args[1:]
-		}
-		procs = append(procs, rawProc{PID: r.ProcessId, PPID: r.ParentProcessId, Exe: r.ExecutablePath, Args: args})
+		procs = append(procs, rawProc{PID: r.ProcessId, PPID: r.ParentProcessId, Exe: r.ExecutablePath, Args: strings.Fields(r.CommandLine)})
 	}
 	return procs, nil
 }
 
-// splitWindowsCommandLine parses a Windows command line the way CommandLineToArgvW
-// does for the common cases (quoted paths, backslashes, whitespace). It is only used
-// to read Antigravity's own switches for a relaunch, never to construct a shell string.
-func splitWindowsCommandLine(line string) []string {
+// windowsCommandLineArgs splits a Windows process command line and drops argv[0]
+// so the returned slice can be passed directly to exec.Command(exe, args...).
+func windowsCommandLineArgs(cmdLine string) []string {
 	var args []string
 	var cur strings.Builder
 	inQuote := false
-	hasToken := false
-	for i := 0; i < len(line); i++ {
-		c := line[i]
-		if c == '"' {
-			inQuote = !inQuote
-			hasToken = true
+	inToken := false
+	n := len(cmdLine)
+	for i := 0; i < n; i++ {
+		c := cmdLine[i]
+		if c == '\\' {
+			backslashes := 0
+			for i < n && cmdLine[i] == '\\' {
+				backslashes++
+				i++
+			}
+			if i < n && cmdLine[i] == '"' {
+				for j := 0; j < backslashes/2; j++ {
+					cur.WriteByte('\\')
+				}
+				if backslashes%2 == 1 {
+					cur.WriteByte('"')
+				} else {
+					inQuote = !inQuote
+				}
+				inToken = true
+			} else {
+				for j := 0; j < backslashes; j++ {
+					cur.WriteByte('\\')
+				}
+				inToken = true
+				i--
+			}
 			continue
 		}
-		if (c == ' ' || c == '\t') && !inQuote {
-			if hasToken {
+		if c == '"' {
+			inQuote = !inQuote
+			inToken = true
+			continue
+		}
+		if !inQuote && (c == ' ' || c == '\t' || c == '\r' || c == '\n') {
+			if inToken {
 				args = append(args, cur.String())
 				cur.Reset()
-				hasToken = false
+				inToken = false
 			}
 			continue
 		}
 		cur.WriteByte(c)
-		hasToken = true
+		inToken = true
 	}
-	if hasToken {
+	if inToken {
 		args = append(args, cur.String())
 	}
-	return args
+	if len(args) <= 1 {
+		return nil
+	}
+	return args[1:]
 }
 
 // statParentPID extracts the parent pid (4th field) of /proc/<pid>/stat.

@@ -16,7 +16,7 @@ function binaryName(platform) {
   return platform === 'win32' ? 'elivagar-agy.exe' : 'elivagar-agy';
 }
 
-// Same locations as get.sh / get.ps1, so an npx install and a script install
+// Same locations as get.sh / get.cmd, so an npx install and a script install
 // replace each other instead of living side by side.
 function defaultBinDir(platform, env, home) {
   if (env.ELIVAGAR_AGY_BIN_DIR) return env.ELIVAGAR_AGY_BIN_DIR;
